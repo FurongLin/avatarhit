@@ -1,0 +1,545 @@
+# Unity VR/MR 语音视觉交互项目说明
+
+## 中文说明
+
+### 1. 项目简介
+
+这是一个 Unity VR/MR 交互原型。机器人的名字是 **Leon**。用户可以通过语音发出类似 `Leon, put the bear on the bed` 的命令，系统会识别命令、截取玩家当前看到的画面、使用本地视觉语言模型寻找物体和目的地，然后控制角色走到物体旁边，将其抓起并放到目标位置。
+
+当前主要场景是 `Assets/Scenes/1.unity`，主要逻辑位于 `Assets/script`。
+
+### 2. 整体工作流程
+
+```text
+用户语音或空格测试命令
+          ↓
+VoiceManager：持续听写、Leon 唤醒词筛选、合并语句、显示 UI
+          ↓
+SceneVision：截取相机画面并发送给本地 Ollama
+          ↓
+视觉模型判断能否执行，并返回物体和目的地的二维坐标
+          ↓
+SceneVision：从截图对应的视角发射两条射线
+          ↓
+AvatarMove：导航、伸手、抓取、搬运并放置物体
+```
+
+为了避免重复任务，视觉请求或角色任务正在执行时，新命令会被拒绝，直到当前任务结束。
+
+### 3. 主要脚本
+
+#### `VoiceManager.cs`
+
+负责语音输入、测试输入和屏幕提示。
+
+主要功能：
+
+- 场景开始后初始化 Meta `AppDictationExperience` 并自动开始听写。
+- 使用 `multiPhrase` 保持连续听写，不在每句话后重新打开麦克风。
+- 避免听写已经活动时重复调用 `Activate()`。
+- 显示运行时语音 UI，包括 `Listening...`、处理中、超时重试和识别到的文字。任务状态单独显示物体、目的地以及启动、失败或完成的情况。
+- 在控制台定期输出 `[VoiceManager] Listening... (microphone active)`。
+- 每条语音命令需要以完整的名字 `Leon` 开头，不区分大小写，也支持 `Hey Leon`、`Hi Leon` 和 `Okay Leon`。普通背景谈话不会直接发送给视觉模型。
+- 将连续返回的语音片段临时合并；在约 **0.6 秒**没有新的识别文字后提交命令。间隔内的新片段继续拼接，累计返回的重复文字会合并，尚未结束的临时识别会等待最终转写结果。
+- 提交时移除唤醒词，再将命令内容发送给 `SceneVision.FindObject(text)`。每条新语音命令都需要重新说 `Leon`。
+- 听写请求超时后延迟重试；其他连续错误达到限制后暂停语音，避免无限重复调用。
+- 按空格时发送固定测试命令：`put the brown bear on the bed`。这是手动测试入口，不需要唤醒词，也不会操作麦克风。
+
+重要 Inspector 字段：
+
+- `Dictation`：场景中的 `AppDictationExperience`。
+- `Scene Vision`：接收识别文字的 `SceneVision`。
+- `Restart Delay`：重新开始听写前的等待时间。
+- `Command Silence Delay`：合并语音片段时等待下一段识别文字的时间，默认 0.6 秒。
+- `Request Timeout Seconds`：Wit 听写请求的超时时间。
+- `Timeout Retry Delay`：请求超时后的自动重试等待时间。
+- `Show Voice UI`：是否显示语音状态面板。
+- `Listening Log Interval`：控制台输出监听状态的间隔。
+
+组件右键菜单中的 `Send Simulated Command` 可以发送测试命令，`Resume Voice (no audio reset)` 可以在修复配置或网络问题后恢复听写。
+
+这里的筛选基于识别文字、唤醒词和命令意图，不是声纹识别或麦克风降噪。如果其他人也说出以 `Leon` 开头的有效命令，系统仍可能接收。0.6 秒按听写返回的文字计时，不包含语音服务和视觉模型本身的响应时间。
+
+#### `SceneVision.cs`
+
+负责截取场景画面、调用本地视觉模型，并把二维图像坐标转换成 Unity 场景中的物体。
+
+主要功能：
+
+- 使用 `Capture Camera` 生成 640 × 480 的 JPG 截图。
+- 将截图转换为 Base64，并通过 HTTP 发送给 Ollama。
+- 当前接口地址为 `http://localhost:11434/api/generate`。
+- 当前模型为 `qwen3.5:4b`。
+- 提示词要求模型结合画面理解搬运命令，纠正常见的同音词、拼写错误和断句问题。例如转写中的 `beer` 可以在画面明确存在玩具熊时理解为 `bear`。
+- 要求模型同时找到可搬运物体和目的地。画面与命令不足以确定两者、内容只是闲聊或噪音时，返回 `canExecute: false` 和原因，不启动角色。
+- 要求模型返回是否执行、物体和目的地标签，以及四个归一化坐标：
+
+```json
+{
+  "canExecute": true,
+  "reason": "Move the visible bear onto the bed.",
+  "objectLabel": "bear",
+  "destinationLabel": "bed",
+  "objectX": 350,
+  "objectY": 450,
+  "destinationX": 700,
+  "destinationY": 600
+}
+```
+
+坐标范围是 0 到 1000，原点位于截图左上角。标签用于说明模型选择了什么，场景物体仍通过截图坐标和射线定位。脚本会检查返回的 JSON；格式错误时会使用同一张图片重试一次。
+
+模型响应可能需要一些时间，因此脚本会保存截图时的相机视角。即使用户随后转动头部，射线仍然对应原始截图。
+
+脚本分别向物体坐标和目的地坐标发射射线。来源必须关联非 Kinematic 的 `Rigidbody`，使用该刚体 Transform 作为物理根节点。目的地有刚体时也解析到刚体根节点，没有刚体时保留命中的 Transform；目的地不需要可搬运。两个射线都成功后，脚本调用：
+
+```csharp
+avatarMove.TryStartTask(source, destination, destinationHitPoint);
+```
+
+识别、射线命中、角色启动以及后续执行结果会反馈到 UI。无法启动时会显示原因和当前识别到的 `object` / `destination`，方便看出是视觉选择、射线命中还是角色执行环节出了问题。
+
+重要 Inspector 字段：
+
+- `Capture Camera`：用于截图和生成射线的玩家相机。
+- `Avatar Move`：负责执行搬运任务的角色。
+- `Show Vision Debug`：是否显示视觉定位面板和场景命中标记，默认开启。
+
+#### `VisionDebugOverlay.cs`
+
+由 `SceneVision` 自动创建视觉定位显示，无需为调试界面手动添加组件或配置相机、Canvas。
+
+- 右下角预览显示发送给模型的同一张 640 × 480 截图。橙色 `O` 是模型选择的物体坐标，青色 `D` 是目的地坐标，使用左上角为原点的 0–1000 坐标。
+- 场景中的 `OBJECT HIT` / `DESTINATION HIT` 标记显示实际射线命中的 `hit.point`，保留在命中时的世界位置。状态文字显示命中物体名称，以及物体射线是否找到了 `Rigidbody`（`YES` / `NO`）。
+- 物体和目的地的射线结果都会显示，即使物体无法抓取，也能观察目的地命中了哪里。未命中时显示文字说明；模型拒绝命令时显示拒绝原因，不生成虚构的定位点。
+- 截图预览保持冻结，方便头显在推理期间移动后继续比较模型选择。模型二维坐标对应这张截图；实际世界命中位置通过场景标记观察。
+- 显示元素位于 UI 层，没有 Collider，也不阻挡界面点击或场景射线；发送给模型的截图会排除这些显示元素。任务启动条件沿用原有逻辑。
+
+#### `AvatarMove.cs`
+
+负责角色导航、身体与手臂 IK、接触抓取、抬起、搬运和放置。
+
+任务过程如下：
+
+1. 检查角色、目标物体、目的地、IK 和 NavMesh，按传入的真实目的地命中点和物体 Collider 底部计算放置位置。
+2. 使用 `NavMeshAgent` 走到物体附近的可行走位置。
+3. 停步并转向物体，等待约 0.25 秒，让行走动画过渡到站立。
+4. 身体配合弯腰、屈膝，右手 IK 平滑伸向物体。默认至少伸手 0.55 秒，并根据真实手骨到 Collider 表面的距离判断接触。
+5. 接触后保持物体当前的世界姿势和握持偏移，将其挂到右手下；暂时关闭重力并设为 Kinematic。
+6. 用约 0.8 秒平滑抬起物体，恢复身体姿态，再走向目的地。
+7. 在目的地附近停步，移动手部位置和旋转，将持有的物体带到计算出的放置姿势。
+8. 保持物体原本的旋转，右手 IK 带动物体接近放置姿势；若手部无法到达，按原有可达性和超时规则取消任务。
+9. 物体位置和旋转到达允许误差后，按计算出的姿势释放，不再复查放置稳定性。默认位置误差为 0.025 米，旋转误差为 3 度。
+10. 恢复物体的原父节点、世界尺寸和 Rigidbody 设置，平滑恢复站立姿态后显示任务完成。
+
+如果路径不完整、手部无法接触或到达放置姿势、必要 Collider 或引用失效、或任务超时，脚本会取消任务并向 UI 报告具体原因。占地范围、表面高差、斜率、碰撞占用或释放后的稳定性不会阻止放置。放置前取消的已抓取物体会恢复原位置、父节点、尺寸和物理状态。放置后先显示恢复站立的状态，再显示任务完成。
+
+`GetPlacementPosition` 直接使用 `destinationHit.point`，合并来源自身的实体 Collider bounds，用底部偏移把物体放到该点上方，并保留原本旋转。不会向下射线寻找目的地上表面，也不会搜索更近的替代落点。两参数 `StartTask(source, destination)` 没有命中点时，`GetDefaultDestinationPoint` 以目的地自身实体 Collider 的合并 bounds 中心 X/Z 和最高 Y 作为默认点；找不到实体 Collider 时使用目的地 Transform 的位置。
+
+物体 Collider 应与可见外形相符。如果 Collider 底部低于可见模型底部，按碰撞体放置后模型会显得悬空。主场景中 Teddy 的 BoxCollider 已将底部对齐可见脚底，并保留原来的顶部和横向尺寸，避免原有约 7.65 厘米的底部偏差造成悬空。释放后玩具恢复动态刚体和重力；落点不足以承托玩具时，它仍可能倾倒或掉落。
+
+重要 Inspector 字段：
+
+- `Agent`：角色的 `NavMeshAgent`。
+- `Animator`：角色动画控制器，需要包含 `Speed` 参数。
+- `Right Arm IK`：右手 `TwoBoneIKConstraint`。
+- `Right Hand Target`：右手 IK 目标。
+- `Right Hand`：实际右手骨骼或 IK Tip。
+- `Player`：需要把物体带回玩家时使用的玩家 Transform。
+- `Interact Distance`：原有带回玩家模式的交互距离，默认 1.5 米。
+- `Grab Distance`：真实手骨到物体 Collider 表面的接触阈值，默认 0.08 米，运行时限制在 0.02–0.12 米。旧场景中保存的较大数值也会限制到这个范围。
+- `Pickup Approach Distance`：走到物体附近的接近距离，默认 0.35 米。需要靠近物体时调节这一项。
+- `Placement Approach Distance`：走到放置位置附近的接近距离，默认 0.4 米。
+- `Hand Move Speed`：手部目标移动速度，默认 0.8 米/秒。
+- `Minimum Reach Time`：抓取或放置前的最短伸手时间，默认 0.55 秒。
+- `Lift Duration`：平滑抬起物体的时间，默认 0.8 秒。
+- `Placement Tolerance`：物体达到放置姿势时允许的位置误差，默认 0.025 米。
+- `Reach Timeout` / `Task Timeout`：伸手和整个任务的超时限制。
+- `Placement Clearance`：物体 Collider 底部与目的地命中点之间的微小间隔，默认 0.002 米。
+
+角色的走路接近距离和手部接触距离分别设置。手够不到物体时，应检查 NavMesh 接近位置、物体高度和身体 IK；`Grab Distance` 用于接触容差。
+
+#### `AvatarReachPose.cs`
+
+由 `AvatarMove` 自动创建，使用现有 Animation Rigging 在手臂 Rig 之前计算身体姿势。根据实际骨骼长度和目标位置动态弯曲腰部、降低髋部，并在腿部骨骼完整时用脚部 IK 配合屈膝。默认最大弯腰角度为 85 度，地面目标可使用按腿长计算的下蹲范围。
+
+当前 Animator 保留 Idle/Walk，抓取和放置姿势由脚本生成，无需新增动画片段。完整身体动作需要有效的 Humanoid Animator、髋部/脊柱骨骼和启用的 RigBuilder；Generic 模型保留手臂 IK 流程。
+
+### 4. 场景配置要求
+
+要让完整流程正常工作，场景需要满足以下条件：
+
+- `VoiceManager` 已关联 `AppDictationExperience` 和 `SceneVision`。
+- `SceneVision` 已关联玩家相机和 `AvatarMove`。
+- `AvatarMove` 已关联 NavMeshAgent、Animator、右手 IK、右手目标和右手骨骼。
+- 地面已经烘焙 NavMesh，并且角色开始时位于 NavMesh 上。
+- 可识别物体和目的地都具有非 Trigger 的 Collider。
+- 可搬运玩具必须在根节点上有一个非 Kinematic Rigidbody，并开启重力；网格子节点只放 Collider，不添加额外 Rigidbody。
+- 床、桌子、墙体等固定结构使用静态 Collider，或根节点的 Kinematic Rigidbody（关闭重力、冻结所有位置和旋转轴）配合贴合形状的子 Collider；其父级也不能有会带动它们的动态 Rigidbody。
+- 角色能沿 NavMesh 接近物体和目的地。视觉命中点可以位于桌面、床面等高处，但附近仍需有角色可以站立的位置。
+- Meta Wit 配置有效，并已授予麦克风权限。
+- 本机已运行 Ollama，并已安装 `qwen3.5:4b`。
+
+当前 Ollama 地址使用 `localhost`。在 Unity 编辑器或 PC VR 中，它表示运行 Unity 的电脑；如果项目直接运行在独立头显上，`localhost` 会指向头显本身，需要将地址改成运行 Ollama 的电脑局域网地址，并保证网络可以访问。
+
+### 5. 使用方法
+
+1. 启动 Ollama，确认 `qwen3.5:4b` 模型可用。
+2. 在 Unity 中打开 `Assets/Scenes/1.unity`。
+3. 确认 Inspector 引用、Collider、Rigidbody 和 NavMesh 设置完整。
+4. 进入 Play Mode。
+5. 等待屏幕左上角显示绿色 `Listening...`。
+6. 说出完整命令，例如 `Leon, put the bear on the bed`。连续片段之间的停顿尽量不要超过 0.6 秒。
+7. 观察 UI 中的 `object`、`destination` 和任务状态，等待角色完成搬运。
+8. 也可以点击 Game 窗口后按空格，发送不需要唤醒词的模拟命令。
+
+视觉定位显示默认开启。收到模型结果后，可以对照右下角冻结截图上的橙色 `O` / 青色 `D` 和场景中的实际命中标记，判断问题出在模型选点还是射线命中。需要隐藏时，取消勾选 `SceneVision` 的 `Show Vision Debug`。
+
+语音 UI 中：
+
+- `Listening...` 表示听写服务正在监听。
+- `Hearing: ...` 表示正在接收语音片段。
+- `Voice: ...` 表示完整语音命令已发送。
+- `Space simulation: ...` 表示命令来自空格测试。
+- `Processing speech...` 表示当前语音请求正在处理。
+- `Speech timeout - retrying...` 表示请求超时，稍后会自动恢复。
+- `Voice paused: ...` 表示连续出现了非超时错误，需要检查配置后手动恢复。
+- 任务反馈区域显示物体、目的地及任务启动、无法启动、取消或完成的情况；没有找到对象时会说明哪一项尚未确定。
+
+### 6. 主要依赖
+
+- Unity 6000.3.8f1
+- Meta XR SDK / Meta Voice SDK
+- Unity Input System
+- Unity AI Navigation
+- Unity Animation Rigging
+- Universal Render Pipeline
+- Newtonsoft JSON
+- 本地 Ollama 与 `qwen3.5:4b`
+
+---
+
+## English Guide
+
+### 1. Project Overview
+
+This is a Unity VR/MR interaction prototype. The robot is named **Leon**. A user can speak a command such as `Leon, put the bear on the bed`. The application transcribes the command, captures the user's current view, uses a local vision-language model to locate the source object and destination, and controls an avatar that picks up the object and places it at the selected location.
+
+The main scene is `Assets/Scenes/1.unity`, and the main runtime code is located in `Assets/script`.
+
+### 2. Runtime Flow
+
+```text
+Voice input or Space-key test command
+          ↓
+VoiceManager: continuous dictation, Leon wake-word filtering, phrase merging, and UI
+          ↓
+SceneVision: camera capture and local Ollama request
+          ↓
+The vision model decides whether to execute and returns image coordinates
+          ↓
+SceneVision: two raycasts from the saved capture view
+          ↓
+AvatarMove: navigation, reach, pickup, carry, and placement
+```
+
+While a vision request or avatar task is active, new commands are rejected so that they cannot overwrite the running task.
+
+### 3. Main Scripts
+
+#### `VoiceManager.cs`
+
+This script manages voice input, the keyboard test command, and on-screen voice feedback.
+
+Main responsibilities:
+
+- Initializes Meta `AppDictationExperience` and begins listening when the scene starts.
+- Uses `multiPhrase` dictation so the microphone does not need to be reopened after every phrase.
+- Prevents duplicate `Activate()` calls while dictation is already active.
+- Creates a runtime UI that shows listening, processing, retry, and transcription information. Separate task feedback shows the object, destination, and whether the task started, failed, or completed.
+- Periodically logs `[VoiceManager] Listening... (microphone active)` to the Console.
+- Requires each spoken command to begin with the complete name `Leon`, ignoring case. `Hey Leon`, `Hi Leon`, and `Okay Leon` are also supported. Ordinary background conversation is not sent directly to the vision model.
+- Combines consecutive transcription fragments and submits after about **0.6 seconds** without new recognized text. New fragments within that interval are joined, repeated cumulative text is merged, and an unfinished partial transcription waits for its final result.
+- Removes the wake phrase before passing the command to `SceneVision.FindObject(text)`. Each new spoken command requires `Leon` again.
+- Retries timed-out dictation requests after a delay. Other repeated errors pause dictation to prevent an endless activation loop.
+- Sends the fixed command `put the brown bear on the bed` when Space is pressed. This manual test bypasses the voice wake requirement and does not modify the microphone state.
+
+Important Inspector fields:
+
+- `Dictation`: the scene's `AppDictationExperience`.
+- `Scene Vision`: the `SceneVision` component that receives completed commands.
+- `Restart Delay`: delay before requesting another dictation activation.
+- `Command Silence Delay`: time to wait for the next transcription fragment, defaulting to 0.6 seconds.
+- `Request Timeout Seconds`: timeout used for Wit dictation requests.
+- `Timeout Retry Delay`: delay before automatically retrying a timed-out request.
+- `Show Voice UI`: enables or disables the runtime voice panel.
+- `Listening Log Interval`: interval between listening messages in the Console.
+
+The component context menu also provides `Send Simulated Command` and `Resume Voice (no audio reset)`.
+
+Filtering uses the recognized text, wake word, and command intent. It does not identify speakers or remove microphone noise. Another person speaking a valid command addressed to `Leon` may still trigger a task. The 0.6-second interval measures transcription updates and does not include speech-service or vision-model response time.
+
+#### `SceneVision.cs`
+
+This script captures the scene, calls the local vision model, and converts 2D image coordinates into Unity scene objects.
+
+Main responsibilities:
+
+- Captures a 640 × 480 JPG from `Capture Camera`.
+- Converts the image to Base64 and sends it to Ollama over HTTP.
+- Uses `http://localhost:11434/api/generate`.
+- Uses the `qwen3.5:4b` model.
+- Uses a prompt that interprets the movement command alongside the image and corrects likely sound-alike words, spelling errors, and fragmented speech. For example, a transcription of `beer` can mean `bear` when the image clearly supports a toy bear.
+- Requires both a movable source object and a destination. Ambiguous or missing targets, conversation, and noise return `canExecute: false` with a reason and do not start the avatar.
+- Requires an execution decision, object and destination labels, and four normalized coordinates in the following JSON form:
+
+```json
+{
+  "canExecute": true,
+  "reason": "Move the visible bear onto the bed.",
+  "objectLabel": "bear",
+  "destinationLabel": "bed",
+  "objectX": 350,
+  "objectY": 450,
+  "destinationX": 700,
+  "destinationY": 600
+}
+```
+
+The coordinate range is 0–1000, with the origin at the top-left of the captured image. Labels describe the model's choices; objects are still located through image coordinates and raycasts. The script validates the response and retries once with the same image if the JSON is invalid.
+
+Because model inference can take time, the script stores the camera view used for the screenshot. Raycasts therefore remain aligned with the original image even if the headset moves while waiting for the response.
+
+One raycast selects the source object and another selects the destination surface. The source must belong to a non-kinematic Rigidbody; its transform becomes the movable root. A destination with a Rigidbody resolves to that root; otherwise the hit transform is retained. Destinations do not require a Rigidbody or pickup eligibility. When both raycasts succeed, the script calls:
+
+```csharp
+avatarMove.TryStartTask(source, destination, destinationHitPoint);
+```
+
+Recognition, raycast results, task startup, and later execution results are reported to the UI. A startup failure includes its reason and the current `object` / `destination`, helping distinguish a visual selection problem from a raycast or avatar execution problem.
+
+Important Inspector fields:
+
+- `Capture Camera`: the player camera used for image capture and ray generation.
+- `Avatar Move`: the avatar controller that performs the task.
+- `Show Vision Debug`: shows the visual selection panel and world hit markers; enabled by default.
+
+#### `VisionDebugOverlay.cs`
+
+`SceneVision` creates this visual diagnostic display automatically. No manual component, camera, or Canvas setup is needed for the debug display.
+
+- The lower-right preview shows the same 640 × 480 image sent to the model. Orange `O` marks the model's source coordinates and cyan `D` marks its destination coordinates, using the 0–1000 range with a top-left origin.
+- The `OBJECT HIT` / `DESTINATION HIT` world markers show the actual raycast `hit.point` and remain at that captured world position. Status text shows the hit object's name and whether the source ray found a `Rigidbody` (`YES` / `NO`).
+- Both raycast results are shown even when the source cannot be picked up, so the destination hit remains available to inspect. Misses produce text feedback; model rejection shows its reason without inventing location points.
+- The preview stays frozen so it can be compared after the headset moves during inference. The model's 2D coordinates belong to this screenshot; world markers show the actual scene hit locations.
+- Display elements use the UI layer, have no Colliders, and do not block interface clicks or scene raycasts. They are excluded from images sent to the model. Existing task startup conditions remain in effect.
+
+#### `AvatarMove.cs`
+
+This script controls navigation, body and arm IK, contact pickup, lifting, carrying, and placement.
+
+Task sequence:
+
+1. Validate the avatar, source, destination, IK, and NavMesh, and calculate placement from the supplied world destination hit and the object's Collider bottom.
+2. Walk to a nearby reachable position with `NavMeshAgent`.
+3. Stop and face the source, allowing about 0.25 seconds for the walking animation to blend to idle.
+4. Bend and crouch as the right-hand IK smoothly reaches toward the source. The default minimum reach time is 0.55 seconds; contact is measured from the actual hand bone to the Collider surface.
+5. Parent the contacted object to the hand while preserving its world pose and grip offset. Temporarily disable gravity and make its Rigidbody kinematic.
+6. Lift the object smoothly over about 0.8 seconds, restore the body pose, and walk toward the destination.
+7. Stop nearby and move the hand's position and rotation to bring the held object to its calculated placement pose.
+8. Keep the object's original rotation while right-hand IK brings it toward the placement pose. An unreachable hand goal follows the existing reach and timeout cancellation rules.
+9. Release at the calculated pose when the object reaches the allowed pose error: 0.025 metres and 3 degrees by default. Placement stability is not checked again.
+10. Restore its original parent, world scale, and Rigidbody settings, then return smoothly to standing before reporting task completion.
+
+An incomplete path, unreachable pickup or placement pose, missing required Collider or reference, or timeout cancels the task and reports its specific reason to the UI. Footprint size, surface height differences, slope, collision occupancy, and stability after release do not prevent placement. A carried object cancelled before placement returns to its original position, parent, scale, and physics state. After placement, the UI reports standing recovery before task completion.
+
+`GetPlacementPosition` uses `destinationHit.point` directly. It combines the source object's own solid Collider bounds and uses the bottom offset to place the object above that point, retaining its original rotation. There is no downward top-surface query or search for a nearer alternative placement point. The two-argument `StartTask(source, destination)` has no raycast hit, so `GetDefaultDestinationPoint` uses the destination's own combined solid Collider bounds: centre X/Z and maximum Y. If no solid Collider is found, it uses the destination Transform position.
+
+The source Collider should match the visible shape. If it extends below the visible model, placement based on that Collider can make the model appear to hover. Teddy's BoxCollider in the main scene aligns its bottom with the visible feet while preserving its previous top and horizontal dimensions, removing the original roughly 7.65-centimetre bottom offset. Toys restore their dynamic Rigidbody and gravity on release, so a poorly supported toy can still topple or fall afterward.
+
+Important Inspector fields:
+
+- `Agent`: the avatar's `NavMeshAgent`.
+- `Animator`: the avatar Animator, with a `Speed` parameter.
+- `Right Arm IK`: the right-arm `TwoBoneIKConstraint`.
+- `Right Hand Target`: the right-hand IK target.
+- `Right Hand`: the real right-hand bone or IK tip.
+- `Player`: player Transform used by the optional return-to-player behavior.
+- `Interact Distance`: interaction distance for the existing return-to-player mode, defaulting to 1.5 metres.
+- `Grab Distance`: actual hand-to-Collider-surface contact tolerance, defaulting to 0.08 metres and limited to 0.02–0.12 metres at runtime. Larger values saved in older scenes are also limited to this range.
+- `Pickup Approach Distance`: walking approach distance near the source, defaulting to 0.35 metres. Adjust this when the avatar needs to stand closer.
+- `Placement Approach Distance`: walking approach distance near the placement point, defaulting to 0.4 metres.
+- `Hand Move Speed`: hand target movement speed, defaulting to 0.8 metres/second.
+- `Minimum Reach Time`: minimum reach time before pickup or placement, defaulting to 0.55 seconds.
+- `Lift Duration`: smooth lift duration, defaulting to 0.8 seconds.
+- `Placement Tolerance`: allowed object position error at placement, defaulting to 0.025 metres.
+- `Reach Timeout` / `Task Timeout`: reach and full-task time limits.
+- `Placement Clearance`: gap between the object's Collider bottom and the destination hit point, defaulting to 0.002 metres.
+
+Walking approach and hand contact use separate distances. If the hand cannot reach, check the NavMesh approach, source height, and body IK. `Grab Distance` controls contact tolerance.
+
+#### `AvatarReachPose.cs`
+
+`AvatarMove` creates this helper automatically. It uses the existing Animation Rigging system to calculate the body pose before the arm Rig. Measured bone lengths and the target position drive waist bending and hip lowering, with foot IK supporting a crouch when the leg bones are complete. The default maximum bend is 85 degrees; ground targets can use a crouch range derived from leg length.
+
+The Animator keeps its Idle/Walk states. Scripts generate pickup and placement poses without new animation clips. Full body motion requires a valid Humanoid Animator, hips/spine bones, and an enabled RigBuilder; Generic models retain the arm IK flow.
+
+### 4. Scene Requirements
+
+The complete pipeline requires the following setup:
+
+- `VoiceManager` references `AppDictationExperience` and `SceneVision`.
+- `SceneVision` references the player camera and `AvatarMove`.
+- `AvatarMove` references its NavMeshAgent, Animator, right-arm IK, hand target, and hand bone.
+- The floor has a baked NavMesh, and the avatar starts on it.
+- Recognizable source objects and destinations have non-trigger Colliders.
+- Movable toys require one non-kinematic root Rigidbody with gravity enabled. Do not add Rigidbodies to mesh children. Child colliders can then resolve that root through the Rigidbody.
+- Fixed beds, desks, walls, and other structures use static Colliders or a kinematic root Rigidbody with gravity disabled, all position and rotation axes frozen, and fitted child Colliders. Their ancestors must not have a dynamic Rigidbody that can move the whole structure.
+- The avatar can approach both the source and destination through the NavMesh. A vision hit may be on an elevated table or bed surface, but a reachable standing position must exist nearby.
+- The Meta Wit configuration is valid and microphone permission is granted.
+- Ollama is running and `qwen3.5:4b` is installed.
+
+The current Ollama URL uses `localhost`. In the Unity Editor or PC VR, this refers to the computer running Unity. In a standalone headset build, `localhost` refers to the headset itself, so the URL must be changed to the LAN address of the computer running Ollama, and that computer must be reachable from the headset.
+
+### 5. How to Use
+
+1. Start Ollama and make sure `qwen3.5:4b` is available.
+2. Open `Assets/Scenes/1.unity` in Unity.
+3. Check the Inspector references, Colliders, Rigidbodies, and baked NavMesh.
+4. Enter Play Mode.
+5. Wait for the green `Listening...` message in the top-left voice panel.
+6. Speak a full command such as `Leon, put the bear on the bed`. Keep pauses between consecutive fragments below 0.6 seconds where possible.
+7. Watch the UI's `object`, `destination`, and task status while the avatar completes the movement.
+8. To send a manual command without a wake word, focus the Game window and press Space.
+
+Visual diagnostics are enabled by default. After receiving a model result, compare the orange `O` / cyan `D` on the frozen lower-right preview with the world hit markers to distinguish model point selection from raycast hits. Uncheck `Show Vision Debug` on `SceneVision` to hide the display.
+
+Voice UI messages:
+
+- `Listening...`: the dictation service is listening.
+- `Hearing: ...`: partial or combined speech is being received.
+- `Voice: ...`: a completed spoken command has been submitted.
+- `Space simulation: ...`: the command came from the Space-key test.
+- `Processing speech...`: a dictation request is being processed.
+- `Speech timeout - retrying...`: the request timed out and will retry automatically.
+- `Voice paused: ...`: repeated non-timeout errors paused dictation; fix the configuration and resume it manually.
+- The task feedback area shows the object, destination, and task startup, rejection, cancellation, or completion. It identifies which target is unresolved when one cannot be found.
+
+### 6. Main Dependencies
+
+- Unity 6000.3.8f1
+- Meta XR SDK / Meta Voice SDK
+- Unity Input System
+- Unity AI Navigation
+- Unity Animation Rigging
+- Universal Render Pipeline
+- Newtonsoft JSON
+- Local Ollama with `qwen3.5:4b`
+
+## 代码与物理补充 / Code and Physics Reference
+
+### Object Hierarchy and Physics / 层级与物理
+
+这是面向 MSc 人机器人交互论文的原型。当前抓取规则是：**来源必须有非 Kinematic Rigidbody**。SceneVision 使用 `RaycastHit.rigidbody`；AvatarMove 对直接传入的子节点使用 `GetComponentInParent<Rigidbody>()` 解析物理根节点，并在接触前再次检查。没有使用物体名称、ObjectRegistry、RoomObjectInfo 或新增标记来判断资格。名称与 VLM 标签只用于日志和 UI。
+
+The pickup rule is a non-kinematic Rigidbody, checked by both SceneVision and AvatarMove and again at contact. An incorrectly configured dynamic furniture body would still qualify. A separate Pickable marker is not currently implemented.
+
+| 对象 | 根节点 Rigidbody | Collider 与行为 |
+|---|---|---|
+| 可搬运玩具 | 一个；`isKinematic=false`, `useGravity=true` | 根或子节点有实体 Collider；抓取时暂时关闭重力并变为 Kinematic，释放时恢复 |
+| 固定家具与墙体 | 可选一个；`isKinematic=true`, `useGravity=false`, `constraints=FreezeAll` | 各部件的贴合 Collider 构成 compound collider，碰撞不会推动固定结构；避免动态父级带动整体 |
+| 静态目的地 | 无 | 非 Trigger Collider；可以作为目的地，不能作为来源 |
+
+```text
+BedRoot (optional kinematic Rigidbody, gravity off)
+  Mattress / Blanket (separate fitted thin BoxColliders)
+  Headboard / Footboard (separate fitted BoxColliders)
+  Frame / Legs (separate fitted BoxColliders)
+TeddyRoot (one dynamic Rigidbody, gravity on)
+  Head / Body / Arms (Colliders, no extra Rigidbody)
+```
+
+子 Collider 归属于最近的父 Rigidbody。Teddy 自己的刚体会把它与床的 compound collider 分开，即使 Teddy 在床的层级下。不要给 Furniture、Toys 或房间总容器添加动态刚体来代替各物体根节点；动态父节点能带动床、桌子甚至墙体一起移动。不要用覆盖整个床的大 BoxCollider 填满床下或床头旁的空隙。Kinematic 防止物理推动，但其他脚本仍可移动其 Transform。
+
+`destinationHit.point` 是表面的实际世界坐标，家具 Pivot 可能在地面或模型内部，不能代替这个点。它原样传入 `TryStartTask`，AvatarMove 的 `GetPlacementPosition` 直接用来源 Collider bounds 的底部偏移和 `placementClearance` 计算物体位置。没有目的地上表面射线、占地或稳定性校验、替代落点搜索；最终 Pivot 不必等于射线点。没有刚体的目的地保留命中的 Transform，不猜测语义父节点；若需要多个子 Collider 作为一件家具，可以在家具根配置 Kinematic Rigidbody。
+
+`Assets/Scenes/1.unity` 中 Bed、Desk、Bookshelf、ToyChest 的刚体现为 Kinematic、关闭重力并设置 `FreezeAll`。已有贴合部件的子 Collider 未改变。Toys 容器的多余刚体已移除，各玩具自己的刚体保留。墙体及其父级没有动态刚体，现有 Chair/Beanbag 使用静态 Collider。两个房间 prefab 的家具原本为静态 Collider，无需修改。生成器为固定家具生成 Kinematic、关闭重力并冻结所有轴的根刚体，保留各部件 Collider。
+
+The saved `1.unity` scene fixes Bed, Desk, Bookshelf, and ToyChest with kinematic bodies, gravity disabled, and `FreezeAll` constraints. Walls are already static and have no dynamic body or ancestor. The furniture generator applies the same fixed-body settings.
+
+### Main Methods / 主要方法
+
+前面的章节介绍功能与主要 Inspector 字段。以下区分业务流程和验证、清理代码。
+
+| 脚本 | 核心方法 | 职责与通信 |
+|---|---|---|
+| VoiceManager | `SetupVoice`, `PrepareListening`, `StartListening` | 初始化 Meta 听写；SDK/Wit.ai 把语音转成文字 |
+| VoiceManager | `OnPartialTranscription`, `OnFullTranscription`, `MergeTranscription` | 显示临时文字并合并最终转写；临时文字不能启动任务 |
+| VoiceManager | `FlushVoiceCommandAfterSilence`, `TryExtractWakeCommand`, `ForwardCommand` | 等待文字间隔，去除 Leon 后调用 SceneVision.FindObject |
+| VoiceManager | `SendSimulatedCommand` | 空格/菜单发送当前固定命令 `put the brown bear on the bed` |
+| SceneVision | `FindObject`, `CaptureScene`, `TryCaptureImage` | 接收命令，帧结束时截取 JPG 并保存截图对应相机视角；URP 使用 render request |
+| SceneVision | `SendToVLM` | 发送命令和 Base64 图片；读取八字段 JSON，先检查 canExecute，再射线定位并调用 AvatarMove.TryStartTask |
+| SceneVision | `RaycastFromVLM` | `[0,1000]` 坐标转为 `x/1000`, `1-y/1000`；从截图视角发射射线，忽略 Trigger 和 UI |
+| AvatarMove | `StartTask`, `TryStartTask`, `BeginTask` | 解析来源物理根，验证可抓取性，解算放置姿势并保存恢复状态；两参数入口允许带回玩家模式 |
+| AvatarMove | `Update`, `MoveToTarget`, `ReachAndGrab`, `GrabItem` | 走近目标，右手 IK 接触 Collider；保留握持偏移并暂时停用动态物理 |
+| AvatarMove | `LiftItem`, `MoveToDestination`, `ReturnToPlayer` | 抬起、携带、走向目的地；带回玩家模式会继续持有，不自动放下 |
+| AvatarMove | `GetPlacementPosition` | 按真实命中点与来源 Collider bounds 底部偏移计算位置，保留原本旋转；不寻找上表面或替代落点 |
+| AvatarMove | `GetDefaultDestinationPoint` | 两参数入口没有真实命中点时，使用目的地自身实体 Collider bounds 中心 X/Z 与最高 Y；无实体 Collider 时使用目的地位置 |
+| AvatarMove | `ReachAndPlace`, `PlaceItem` | 伸手到已算姿势并释放，恢复父节点、尺寸与刚体，不复查稳定性 |
+| AvatarMove | `RecoverStandingPose` | 恢复身体与手部，清理任务后报告完成 |
+| AvatarReachPose | `Initialize`, `ReachToward`, `ResetPose` | AvatarMove 调用；在手臂 Rig 前生成身体姿势，弯腰、降低髋部，骨骼完整时使用脚部 IK |
+| VisionDebugOverlay | `ShowCapture`, `ShowModelPoints`, `ShowRaycastResult`, `ShowMessage`, `SetVisible` | SceneVision 调用；显示截图、模型坐标、实际命中点和状态，不决定资格 |
+| KidsRoomBuilder | `Generate`, `BuildFurniture`, `BuildToys`, `AddStationaryBody`, `AddBody` | Editor 生成器；保存房间场景/prefab，固定家具使用 Kinematic、关闭重力并 FreezeAll，玩具使用动态根刚体 |
+
+补充字段：SceneVision 的 `TaskStatusChanged` / `LastTaskStatus` 向 VoiceManager 提供状态；AvatarMove 的 `target` / `destination` 是任务引用，通常由入口赋值，`IsBusy` / `LastTaskError` / `TaskStatusChanged` 供 SceneVision 检查与显示。`ikSpeed` 调节 IK 权重速度，`playerForwardDistance` 调节带回玩家距离，`navMeshSearchDistance` 调节站立位置搜索范围。AvatarReachPose 的 `maximumBendAngle`、`crouchLegFraction`、`poseSpeed` 调节身体姿势。Overlay 无需手动绑定公开字段；Builder 使用代码常量配置生成范围与输出路径。
+
+验证和清理代码：
+
+- VoiceManager 的 `TryPrepareAudio` 检查权限、Wit 配置、音频缓冲；`OnDictationError` 处理超时和连续错误；`ForceReset` 恢复语音；事件注销和 OnDisable 清理自身听写/录音使用。
+- SceneVision 的 `CreateCoordinateSchema`、`ParseVisionResult`、`ReadText`、`ReadCoordinate` 检查字段类型、重复/缺失字段、长度和有限数值。Schema 要求 `[0,1000]`，解析器对超范围数值警告并 clamp，非有限值拒绝。无效 JSON 使用同一图片重试一次；网络失败不猜测坐标。`ReleaseRequest` / OnDisable 中止并释放请求，截图 finally 恢复相机状态与释放纹理。
+- AvatarMove 的 `ValidateReferences` / `CheckAgent` 检查组件与 NavMesh；`SetWalkingDestination` / `TryFindWalkingPath` 查找完整路径。`RejectTask` 拒绝尚未开始的请求；`AbortTask` 取消已开始任务并恢复已抓物体；`RestoreBody` / `ClearTask` 恢复物理、IK 和任务状态。没有公共取消按钮/API，禁用组件、超时、目标失效、路径或手部可达性失败会取消，支撑稳定性不再是取消条件。
+- AvatarMove 合并 Collider bounds 时只计算对象自身的实体 Collider，排除带独立 Rigidbody 的子对象；AvatarReachPose 只移除自己创建的 Rig；overlay 清理自己创建的纹理和显示对象。`Rigidbody: YES` 仅表示存在刚体，不保证可抓取。
+
+### Unity Inspector Setup / 手动检查
+
+1. 退出 Play Mode，打开已保存的 `Assets/Scenes/1.unity`，再重新进入 Play Mode。旧恢复场景 `Assets/_Recovery/0 (2).unity` 仍保留旧动态家具设置，不要用它验证当前修复。检查主场景的 prefab overrides：Bed、Desk、Bookshelf、ToyChest 根 Rigidbody 勾选 **Is Kinematic**，取消 **Use Gravity**，并在 Constraints 中勾选 **Freeze Position X/Y/Z** 与 **Freeze Rotation X/Y/Z**；子 Collider 非 Trigger，没有子部件 Rigidbody。墙体与已有静态 Chair/Beanbag 不必加刚体。沿父节点检查房间或家具容器，确保没有会带动整组对象的动态 Rigidbody；只勾选物体的 Static 标记不能冻结动态父节点。
+2. Teddy 和其他玩具根 Rigidbody：**Is Kinematic 关闭、Use Gravity 开启**。不要给 Toys 容器重新加刚体。动态 MeshCollider 应为 Convex，或改用基本形状 Collider。
+3. 展开床层级、显示 Collider，确认 Mattress/Blanket 的 BoxCollider 薄且贴合，Frame、Headboard、Footboard、Legs 分别贴合，床下空隙未被根 BoxCollider 填满。本次没有通过 Unity 画面确认拟合程度，需要人工复查。
+4. VoiceManager 绑定启用的 AppDictationExperience 与 SceneVision；Meta 配置有有效 Wit 配置和麦克风权限。SceneVision 绑定实际玩家相机与 AvatarMove。
+5. AvatarMove 绑定 Agent、Animator、Right Arm IK、Right Hand Target、Right Hand；IK Root/Mid/Tip/Target 与右臂匹配，Animator 含 Speed。完整身体姿势需要有效 Humanoid、启用的 RigBuilder 与手臂 Rig Layer。Player 仅带回玩家模式需要。
+6. 确认地面 NavMesh 已烘焙，角色位于其上，家具附近有可接近的站立位置。
+7. `Tools > Kids Room > Generate Scene` 会重建并写入 `Assets/Scenes/KidsRoom.unity` 与 `Assets/KidsRoom/KidsRoom.prefab`，不是修复手工场景的按钮。本次已修复 1.unity，不必重新生成覆盖已有布置。
+
+Exit Play Mode and reopen the saved `Assets/Scenes/1.unity` before testing. The old recovery scene `Assets/_Recovery/0 (2).unity` retains earlier dynamic furniture settings. For the fixed furniture roots, enable Is Kinematic, disable Use Gravity, and freeze Position X/Y/Z and Rotation X/Y/Z.
+
+### Testing / 手动验收
+
+以下是待执行的 Play Mode 测试，不代表已验证通过。每次等待上一任务结束。
+
+| 测试 | 操作 | 预期 |
+|---|---|---|
+| 语音识别 | 等 Listening，说 `Leon, put the brown bear on the bed`；再说不含 Leon 的背景话语 | 显示转写并发送命令；背景话语不进入 SceneVision |
+| VLM 识别 | 同时看见熊和空床面，按空格隔离语音环节 | 冻结截图 O 指向熊、D 指向床面；控制台显示 JSON 与坐标 |
+| 两条射线 | 对比 O/D 与世界命中标记、Collider 和根名称 | 来源是 Teddy 物理根而非 Head；目的地为床根，真实 hit.point 位于表面 |
+| Teddy 抓取 | 观察接触、抬起和携带，检查 Play Mode 刚体值 | 整体移动不散开；抓取时 Kinematic、关闭重力 |
+| Teddy 放床 | 让目的地射线命中床面，完成命令并观察释放后数秒 | 熊底部按真实命中点放置并恢复动态/重力，原本旋转保留，床位置和旋转不变，UI 完成；熊释放后的稳定性由物理决定 |
+| 玩具放桌 | 让射线命中桌面，说 `Leon, put the toy on the table`；有歧义时用具体描述 | 放到命中的桌面位置，桌子不被碰撞推动 |
+| 命中点保留 | 通过带命中点的任务入口指定目的地侧面点，检查释放位置 | 按该点与来源底部偏移计算位置，不向上寻找顶面或换到附近落点 |
+| 固定房间 | 在 Play Mode 中让动态玩具碰撞床、桌子和墙体，观察对应根与房间父节点 Transform | 固定结构及其父节点位置、旋转不被碰撞改变 |
+| 不稳定落点 | 指定较小、倾斜或高差明显的目的地表面，确保角色能到达放置姿势 | 不因占地、高差、斜率或占用拒绝，UI 完成；玩具释放后可能倾倒或掉落 |
+| 家具拒绝 | 说 `Leon, put the bed on the table`；若 VLM 提前拒绝，再用调试器直接调用 TryStartTask，传床根或床子部件 | SceneVision 命中家具时拒绝；直接 AvatarMove 调用返回 false，不导航、不改父节点 |
+| 静态目的地 | 临时水平 BoxCollider 不加刚体，通过视觉或直接任务入口传真实表面点 | 可作为目的地，来源规则不错误地应用到目的地 |
+| 抓取前变化 | 接近玩具时把来源刚体改为 Kinematic | 接触时取消，不挂到手下 |
+| 失败/取消 | 抓取后禁用 AvatarMove；另测没有完整 NavMesh 路径的目的地 | 取消恢复原姿势、父节点和物理；不可达路径仍报告失败 |
+
+检查 Console 和 prefab overrides，确保其他脚本没有覆盖刚体设置。本次命令行编译不是 Unity Play Mode 验证。
+
+### Known Limitations and Future Work / 已知限制与后续研究
+
+已实现连续听写、Leon 文字唤醒、命令与图片请求、本地 Qwen JSON 决策、截图对应射线、非 Kinematic 来源验证、NavMesh 导航、接触抓取、身体/右臂 IK、目的地上方几何放置和错误反馈。一次执行一个搬运任务。
+
+限制：有效 JSON 和动态刚体不证明视觉意图正确；遮挡与模型选点错误仍会失败。截图视角固定，但物体可能在推理等待时移动。家具误配为动态仍满足来源规则。无刚体静态子节点不会自动解析语义父级。放置直接使用目的地命中点，不寻找上表面或替代落点，也不会验证完整支撑、表面平整度、斜率或碰撞占用；命中侧面时也沿用该点的高度。任务完成表示已释放，不能保证玩具随后稳定，玩具可能倾倒、掉落或与其他物体发生碰撞。导航、抓取资格和手部可达性仍有限制。当前不是通用堆叠、插入或容器操作系统。语音/视觉存在网络与推理延迟。没有真实机器人控制接口。
+
+计划而非已实现：眼动/gaze correction、主动协助/proactive behavior、实验记录与评价指标、更多操作任务。以后如需区分动态非玩具物体，可增加轻量 Pickable 标记；本次没有引入。
+
+Gaze correction, proactive assistance, experiment logging/metrics, and additional manipulation tasks are future work, not present capabilities.

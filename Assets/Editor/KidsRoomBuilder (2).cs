@@ -133,6 +133,7 @@ public static class KidsRoomBuilder
 
         // ---- 床 (靠左墙, 床头朝后墙) ----
         var bed = Group("Bed", f);
+        AddStationaryBody(bed);
         P(PT.Cube, "Frame", bed, V(-3.75f, 0.3f, 2.65f), V(1.2f, 0.3f, 2.2f), blue);
         P(PT.Cube, "Mattress", bed, V(-3.75f, 0.55f, 2.65f), V(1.1f, 0.2f, 2.0f), white);
         P(PT.Cube, "Headboard", bed, V(-3.75f, 0.75f, 3.75f), V(1.2f, 0.8f, 0.1f), blue);
@@ -146,6 +147,7 @@ public static class KidsRoomBuilder
 
         // ---- 书桌 (靠右墙, 窗户下面) ----
         var desk = Group("Desk", f);
+        AddStationaryBody(desk);
         P(PT.Cube, "Top", desk, V(4.05f, 0.7f, 2.5f), V(0.7f, 0.05f, 1.4f), lightWood);
         foreach (float dx in new[] { -0.3f, 0.3f })
             foreach (float dz in new[] { -0.62f, 0.62f })
@@ -161,6 +163,7 @@ public static class KidsRoomBuilder
 
         // ---- 椅子 ----
         var chair = Group("Chair", f);
+        AddStationaryBody(chair);
         Color orange = C("#F5A623");
         P(PT.Cube, "Seat", chair, V(3.35f, 0.42f, 2.5f), V(0.42f, 0.05f, 0.42f), orange);
         P(PT.Cube, "Back", chair, V(3.16f, 0.68f, 2.5f), V(0.05f, 0.45f, 0.42f), orange);
@@ -170,6 +173,7 @@ public static class KidsRoomBuilder
 
         // ---- 书架 (靠后墙) ----
         var shelf = Group("Bookshelf", f);
+        AddStationaryBody(shelf);
         float sx = 0.8f, sz = 3.83f;
         P(PT.Cube, "SideL", shelf, V(sx - 0.7f, 0.8f, sz), V(0.04f, 1.6f, 0.3f), wood);
         P(PT.Cube, "SideR", shelf, V(sx + 0.7f, 0.8f, sz), V(0.04f, 1.6f, 0.3f), wood);
@@ -191,6 +195,7 @@ public static class KidsRoomBuilder
 
         // ---- 玩具箱 (盖子半开, 里面溢出玩具) ----
         var chest = Group("ToyChest", f);
+        AddStationaryBody(chest);
         P(PT.Cube, "Box", chest, V(-1.0f, 0.25f, 3.65f), V(0.9f, 0.5f, 0.5f), C("#E94B4B"));
         P(PT.Cube, "Lid", chest, V(-1.0f, 0.727f, 3.794f), V(0.92f, 0.05f, 0.5f), C("#F5A623"), V(65, 0, 0));
         P(PT.Cube, "Stripe", chest, V(-1.0f, 0.25f, 3.395f), V(0.9f, 0.08f, 0.02f), C("#F8D81C"), collider: false);
@@ -259,6 +264,7 @@ public static class KidsRoomBuilder
         // 懒人沙发 (前左角)
         Register(-3.7f, -3.1f, 0.6f);
         var bean = Toy("Beanbag", d, -3.7f, -3.1f, 20f);
+        AddStationaryBody(bean);
         P(PT.Sphere, "Beanbag", bean, V(0, 0.3f, 0), V(0.95f, 0.6f, 0.95f), C("#F5A623"), smooth: 0.1f);
         P(PT.Sphere, "BeanbagPillow", bean, V(0.12f, 0.58f, 0.1f), V(0.35f, 0.12f, 0.3f), C("#FFF4A8"), collider: false);
     }
@@ -728,11 +734,22 @@ public static class KidsRoomBuilder
         return t;
     }
 
+    // Keep fitted child colliders; do not add a box enclosing the whole furniture.
+    static void AddStationaryBody(Transform root)
+    {
+        var rb = root.gameObject.AddComponent<Rigidbody>();
+        rb.isKinematic = true;
+        rb.useGravity = false;
+        rb.constraints = RigidbodyConstraints.FreezeAll;
+    }
+
     static void AddBody(Transform t, float mass)
     {
         if (!PhysicsToys) return;
         var rb = t.gameObject.AddComponent<Rigidbody>();
         rb.mass = mass;
+        rb.isKinematic = false;
+        rb.useGravity = true;
     }
 
     static void Register(float x, float z, float r) { placed.Add(new Vector3(x, z, r)); }
