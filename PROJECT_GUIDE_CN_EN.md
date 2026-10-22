@@ -1,6 +1,105 @@
 # Unity VR/MR 语音视觉交互项目说明
 
-## 中文说明
+## 无人机后端 / Drone Backend
+
+> **当前只使用无人机。** 地面机器人与人形角色脚本（`RobotMove`、`MobileManipulator`、`AvatarMove`、`AvatarReachPose` 及 `RobotSceneIntegration` / `RobotIntegrationVerification` / `RobotReachDiagnostics`）已用 `#if LEGACY_GROUND_ROBOT` 整体注释掉；在 Scripting Define Symbols 中加入 `LEGACY_GROUND_ROBOT` 可恢复。`SceneVision` 在引用为空或失效时自动找到场景中的无人机，并为未挂组件的旧无人机补上 `ClawDrone` + `DroneMove`。下文关于移动底盘的章节仅作历史参考。
+> **Drone only.** Legacy ground-robot and humanoid scripts are compiled out behind `LEGACY_GROUND_ROBOT`. SceneVision finds the drone automatically.
+
+`SceneVision.robotMove` 的类型现在是公共基类 `RobotTaskRunner`，可以绑定地面机器人 `RobotMove` 或抓钩无人机 `DroneMove`。语音（`Leon, ...`）、VLM 选点、射线和澄清提问流程完全不变。
+`SceneVision.robotMove` now accepts any `RobotTaskRunner`: the ground robot (`RobotMove`) or the claw drone (`DroneMove`). Voice, VLM, raycast and clarification flow are unchanged.
+
+```text
+VoiceManager → SceneVision → DroneMove (任务状态机 / task) → ClawDrone (飞行·绞盘·三指爪 / flight, winch, claw)
+```
+
+| 项目 / Item | 行为 / Behavior |
+| --- | --- |
+| 生成与接入 / Setup | `Tools/Generate Claw Drone Robot` 生成无人机并自动加 `ClawDrone` + `DroneMove`；`Tools/Robots/Connect Drone to Voice Tasks` 把 SceneVision 指向无人机并停用地面机器人（`Connect Robot to Voice Tasks` 可切回）。已有旧版无人机也可直接 Connect，会自动补组件。保存场景后生效。 |
+| 飞行 / Flight | 无需 NavMesh。只倾斜 `DroneBody`（视觉），根节点保持竖直，绳索始终垂直。路径：直线 → 升到巡航高度（地面上 `cruiseHeight`，受天花板限制）再平飞后下降 → 巡航高度绕行。机身用 BoxCast、吊爪与所持玩具用 CapsuleCast 检测障碍；飞行中遇到新障碍会悬停重规划。 |
+| 抓取 / Pick | 飞到玩具正上方（机身底部离玩具顶 `hoverClearance`，被家具挡住时就悬得更高、用更长的绳）；先检查绳索下放路径无遮挡（如玩具在桌下或书架格里会报错），张开三指、绞盘下放、合爪。至少两根可见指尖碰到玩具网格（`fingerContactTolerance`）连续两帧才抓住；小玩具被完全合拢的爪子包住也算。失败会重新对准，最多 `maxGraspAttempts` 次。 |
+| 放置 / Place | 收绳、规划到目的地上方，物体离表面 `carryClearance` 时悬停，检查下放路径后用绞盘把玩具放到 VLM 选中的表面点，开爪释放（恢复重力），收绳；`returnHomeAfterTask` 时飞回起点再报告 `Task completed`。 |
+| 提问时 / Clarification | 整机原地转向用户相机。 |
+| 手动飞行 / Manual | 空闲时：I/K 前后、J/L 转向、U/O 升降、R/F 放绳/收绳、G 抓取/释放爪下的刚体。 |
+| 限制 / Limits | 绳长 `minCableLength`–`maxCableLength`（默认 0.12–1.6 m）；只能垂直下放，不能伸进有顶板的格子；任务取消时与地面机器人一致，把已抓玩具复位到原位置。 |
+
+## 当前版本：移动底盘与原尺寸机械臂 / Current Version: Mobile Base and Original-Size Arm
+
+当前 `Assets/Scenes/1.unity` 使用 `RobotMove` 驱动 `MobileManipulator` v4：底盘导航到合适站位，再使用原尺寸机械臂抓取和放置。`SceneVision.robotMove` 绑定机器人；旧 `AvatarRoot` 保留但未激活，`AvatarMove` / `AvatarReachPose` 不参与当前任务。下文的人形角色流程和配置是旧实现参考；共享的语音、VLM、定位标记和家具物理说明仍然适用。
+
+The active backend is `RobotMove` with `MobileManipulator` v4. The base navigates before the original-size arm reaches for the object or destination. The old humanoid remains inactive. The current workflow also supports clarification questions and visible-mesh finger contact, as described below; debug markers and furniture physics keep their existing behavior.
+
+```text
+VoiceManager → SceneVision → RobotMove → MobileManipulator
+语音 / voice → 图像选点与射线 / VLM + raycasts → 搬运状态机 / transfer task → 关节运动 / joints
+                         ↘ 目标不明确 / unclear targets → 屏幕提问与语音补充 / question + spoken reply → 新截图 / new capture
+```
+
+| 项目 / Item | 当前设置与行为 / Current setting and behavior |
+| --- | --- |
+| 底盘 / Base | NavMeshAgent 开启，底盘按完整 NavMesh 路径移动至抓取或放置站位。`RobotMove` 已删除固定底盘模式和相关半径字段。The base moves; no stationary-mode switch or task-radius field remains. |
+| 连杆与可达距离 / Links and reach | 上臂 0.55 m、前臂 0.48 m；肩部 J2 在机器人根坐标中的高度为 0.495 m。`ReachDistance` 根据实际关节与 ToolTip 位置求和，约 1.43 m，表示肩至末端的链长，不是整个场景的任务半径。 |
+| 腕端长度 / Wrist offset | `WristToTipDistance` 从实际腕部关节与 ToolTip 的位置计算，不再使用固定腕端长度常量。The wrist offset follows the generated geometry. |
+| 导航站位 / Standing positions | `approachDistance` 只是偏好；候选站位范围根据实际可达距离的 95% 和目标高度计算。向下抓取及放置时还扣除腕端长度，并按工具朝向计算腕心位置；站位评分偏向舒适伸长距离。The candidate search uses actual reach, height, and the intended wrist position. |
+| 关节范围 / Joint limits | J1：−180°～180°；J2：−100°～110°；J3：−155°～155°；J5：−150°～150°。J4/J6 保持 −180°～180°。 |
+| 接近与抓取 / Reaching and grasping | 先在抬起的姿势转动 J1 朝向目标，再以位置优先的 IK 接近；低处物体优先从上方抓取并对朝下姿态使用柔性权重，以避开车轮。抓点来自可见模型三角面，并向实际表面内伸入默认 0.015 m；进入夹口后闭爪。`grabDistance=0.06 m` 仅作 Collider 距离初筛，不能触发吸附。Visible-mesh geometry selects the grasp; coarse Collider proximity alone never attaches the object. |
+| 双指接触 / Two-finger contact | `RobotGraspGeometry` 检查左右可见 Finger / RubberTip 模型与来源三角面是否接触，默认容差 `fingerContactTolerance=0.004 m`。首次双侧接触时停止合拢并保留实际开度；须连续两帧成立，并在 Grab 前再次检查，才允许将来源挂到 ToolTip。Both visible fingers must contact the source before attachment. |
+| 不确定时提问 / Clarification | 有效搬运命令的物体或目的地不明确时，`SceneVision.IsAwaitingClarification` 等待用户补充；屏幕显示问句，头部临时朝向玩家相机，不自动启动底盘或机械臂搬运。等待没有自动超时。Unclear targets trigger a question and wait for an answer. |
+| 碰撞 / Collision guards | 相邻机械臂连杆的连接/轴承代理对排除自碰撞；非相邻部件、头部、底盘和环境检查继续生效。关节速度和运动分步检查保留。Only adjacent arm-link pairs are excluded; other guards remain active. |
+| 重试与反馈 / Retry and feedback | 伸手无进展时最多换三个站位重试，随后报告距离、`ArmMotionStatus` 和失败原因；还有伸手及整项任务超时。Up to three alternative standing positions are tried; attempts remain bounded. |
+| 放置 / Placement | 最终放置仍要求真实机械臂把物体送到目标位置和朝向后释放；不校验占地、稳定性、平整度或碰撞占用。没有 `SurfacePlacement` 脚本，也不搜索替代落点。Final pose is respected without placement-stability validation. |
+| 收臂 / Recovery | 释放后先保持 J1 方向、折叠其余关节，再让 J1 回正，避免伸展的前臂横扫头部。Fold before yawing home. |
+
+退出 Play Mode 后，可使用组件菜单 `Rebuild Robot` 重新生成原尺寸机器人，并通过 `Tools/Robots/Connect Robot to Voice Tasks` 连接当前场景。导航需要启用 NavMeshAgent、配置对应的已烘焙 NavMesh，并确保机器人位于可通行区域。
+
+Use the component's `Rebuild Robot` command and `Tools/Robots/Connect Robot to Voice Tasks` for setup. Navigation requires an enabled agent on a matching baked NavMesh.
+
+### 当前对话流程 / Current Clarification Flow
+
+VLM 的当前 JSON 在原字段上增加 `needsClarification` 和 `question`。当 `canExecute=false` 且 `needsClarification=true` 时，SceneVision 保留原搬运命令与问答历史，显示具体问句并进入等待；旧八字段响应中表达 Ambiguous、目标不明确或缺失的 `reason` 也可进入同一流程。闲聊、噪音和网络错误仍按各自原因处理。等待期间通过临时 `HeadAttentionTarget` 让头部看向 `Capture Camera` 对应的用户位置，搬运任务尚未启动；结束对话时清理该临时关注目标。
+
+平时仍需要说 `Leon, ...`。机器人提问后，可以直接回答颜色或位置，例如 `the brown bear on the left`，不必再次说 Leon。每次补充都会将原命令和累计问答结合，重新截图并请求 VLM；信息仍不足时继续提问。说 `cancel` 或 `取消` 退出等待；等待中说出完整的新搬运指令会替换原任务。澄清等待本身没有超时，不会在无人回答时猜测并执行。
+
+对话通过 Ollama `/api/chat` 的独立 `user` / `assistant` 轮次传递；每次只有最新用户消息携带新截图。最新纠正会覆盖旧语音误听词，未修改的动作和目的地继续保留。例如原命令为 `Put the bear into box number 2`，机器人建议粉色泰迪熊后回答 `Yes pink teddy bear`，应继续处理“把粉色泰迪熊放入 2 号箱子”，不再把旧的 `tattoo cat beer` 当成目标要求。每次只问一个尚未明确的目标；单一候选可以回答 `Yes`，二选一的问题只回答 `Yes` 时由程序继续询问具体选项。若模型把补充回答误判为缺少动作或无效旧词，保留待执行命令继续澄清。
+
+The current VLM JSON adds `needsClarification` and `question`. An unclear transfer request enters `IsAwaitingClarification` rather than immediately failing; legacy eight-field responses with an ambiguity or missing-target reason are also supported. The question appears on screen, and a temporary `HeadAttentionTarget` turns the head toward the user's capture camera while the base and arm wait. Ordinary commands still require `Leon`. After a question, a short answer can omit the wake word. Each answer combines the original command and conversation history with a fresh screenshot; further questions may follow. Say `cancel` or `取消` to stop, or give a complete new transfer command to replace the pending task. Clarification waiting has no automatic timeout.
+
+Ollama receives actual `/api/chat` user/assistant turns, with the fresh screenshot attached only to the latest user turn. Later corrections override superseded recognition errors while preserving the original action and unchanged destination. A single proposed candidate can be confirmed with `Yes`; a bare confirmation of an A/B question is intercepted locally and prompts for a specific choice. Recoverable model rejections of a continuing reply retain the pending task.
+
+本次上下文修复已通过编译及 42 项程序回归。本地 `qwen3.5:4b` 使用测试图重放多轮误听后确认、单候选 `Yes`、最初物体歧义和后续改成棕熊的情形，均保持正确的动作与目的地；二选一的 `Yes` 由本地规则保持等待。这些是对话与测试图验证，不代表实际房间的整段语音搬运已重新验收。结果见 `Temp/DialogueChecks/results.json` 和 `Temp/DialogueChecks/semantic-results.json`。
+
+模型回复解析支持完整外围的 Markdown JSON 代码围栏（`json`、`JSON` 或不标语言）和 BOM。纯自然语言确认/澄清问题只会进入等待，不生成坐标或执行搬运；其他无效回复最多重试一次，仍失败时保留原命令及问答继续等待。`reason` 和 `question` 超过建议长度时保留内部全文，仅缩短 UI 显示；标签、必填字段、布尔类型和有限且位于 0–1000 的坐标继续严格检查。对应真实日志格式样本和程序回归见 `Temp/DialogueChecks/model-format-fixtures.json`；目前共 88 项程序回归通过。
+
+### 可见模型抓取几何 / Visible-Mesh Grasp Geometry
+
+`RobotGraspGeometry` 只读取来源刚体所属、启用且可见的子模型：使用 `MeshRenderer` / `MeshFilter` 的实际顶点与三角形，并通过 `BakeMesh` 支持 `SkinnedMeshRenderer`。它不新增物理 Collider，不缩小或改写玩具根节点的大 BoxCollider。抓取射线命中可见三角面，双指接触使用左右可见 Finger / RubberTip 模型对应的局部几何体积与来源三角面的相交检测；根 BoxCollider 的空白区域不能当作已经夹住物体。
+
+可见 `MeshFilter` 模型需要启用导入设置中的 **Read/Write**。缺少可读取的可见 mesh 时会明确报告失败；不会退回根节点的大 BoxCollider 来确认抓取。`graspInset` 默认 15 mm，双指接触容差默认 4 mm；来源仍须有非 Kinematic Rigidbody，实际挂接前还会重新验证资格和接触。首次双指接触后保持当时的夹爪开度，避免继续闭合穿过玩具。
+
+已定位的例子是 `Car (2)`：根 BoxCollider 顶部约为 0.20 m，而可见车顶约为 0.15 m。旧逻辑再加 0.06 m 的接近容差，可能在距离可见车顶约 0.11 m 时就认为可以抓取。当前确认抓取以可见模型和双指接触为准；该例是问题分析，不代表本轮完整搬运测试已经通过。
+
+`RobotGraspGeometry` reads the selected Rigidbody's visible child meshes, using actual `MeshFilter` vertices and triangles or a baked `SkinnedMeshRenderer`. It creates no physics Colliders and leaves the toy's coarse root Collider unchanged. Grasp rays hit the visible triangles. Both visible Finger / RubberTip model volumes must intersect the source triangles within the default 4 mm tolerance for two consecutive frames, and contact is checked again immediately before attachment. Closing stops at the first two-sided contact, preserving the actual gripper opening. The default 15 mm inset brings the selected surface into the jaws. A 0.06 m Collider distance is only a coarse preliminary check.
+
+Enable **Read/Write** on visible imported `MeshFilter` meshes. An unreadable or missing visible mesh produces an explicit failure, without falling back to the oversized root BoxCollider. For `Car (2)`, the root box top is about 0.20 m while the visible roof is about 0.15 m; the former additional 0.06 m tolerance could allow attachment about 0.11 m above the roof. The new geometry checks address that mismatch; their current test results are not yet recorded here.
+
+### 当前版本测试 / Current-Version Checks
+
+以下是引入本轮澄清对话与可见模型双指校验之前的移动底盘版本结果，不代表这两项新功能已通过验收。上一轮运行时与 Editor 脚本编译通过，只有原有 `KidsRoomBuilder (2).cs` 的不可达代码警告。隔离 Unity Play Mode 搬运测试完成：玩具初始距底盘 4.5 m，实测原尺寸肩至末端链长约 1.43 m；底盘移动至抓取点和目的地，最大距初始位置约 4.716 m，完成接近、闭爪、抬起、携带、放置、分步收臂及任务结束，物体最终位置误差约 0.00270 m。测试保留自碰撞和地面碰撞保护，结果位于 `Temp/RobotTaskSmoke.results.json`，日志位于 `Temp/RobotTaskSmokeFold.log`。本轮可见模型接触及澄清流程的验证结果待补充。
+
+The previous mobile-base version passed Runtime and Editor compilation and an isolated Unity Play Mode transfer: the toy started 4.5 m away, the base moved to the source and destination, and final object position error was approximately 0.00270 m. Collision guards remained enabled. This open-floor test predates the current clarification and visible-mesh contact checks; it does not validate those additions, the furnished room, or the voice/VLM pipeline. Results for the new checks remain to be added.
+
+实际房间与语音链路的后续验收 / Remaining furnished-room and voice checks:
+
+1. 打开主场景，确认 `SceneVision.robotMove`、`RobotMove.robot` 和 ToolTip 引用有效，模型版本为 4；上臂 0.55 m、前臂 0.48 m，NavMeshAgent 开启且位于已烘焙 NavMesh 上。Check the robot dimensions, references, and navigation setup.
+2. 将动态玩具放在初始机械臂范围之外，确认底盘先移动到可达站位再伸手；分别测试低处玩具、较高目的地和需要不同最终朝向的放置。Test navigation before reaching at different heights and placement orientations.
+3. 通过空格测试入口或 `Leon, ...` 语音启动任务，核对三角形 VLM 选点和十字形射线命中点；定位错误仍需分别诊断。Check both the model's triangle and the raycast cross.
+4. 观察左右可见指尖均接触模型后才挂接，首次双侧接触停止闭爪，连续两帧验证后再抬起与携带；用大根 BoxCollider 的小车复测空白区域不会触发吸附。遇到墙体或家具阻挡时检查换站位重试、`ArmMotionStatus` 和失败反馈。Verify visible two-finger contact, preserved gripper opening, the oversized-box regression case, and bounded failure handling.
+5. 检查物体到达最终位置和朝向后才松爪，固定家具不因碰撞移动；不稳定表面不会触发放置稳定性拒绝。Verify the release pose and furniture physics separately from stability.
+6. 让画面中同时出现多个相似玩具或目的地，发出含糊的搬运指令，确认屏幕提问、头部朝向玩家且底盘不启动；直接短答、连续多轮补充、`cancel` / `取消` 和完整新指令替换都需验收，等待期间不会自动选择目标。Test clarification, fresh-image follow-ups, cancellation, replacement, and waiting without automatic execution.
+7. 关闭某个可见 MeshFilter 模型的 Read/Write 后启动抓取，确认明确失败且不会使用根 BoxCollider 代替双指接触验证；恢复导入设置后再测试。Verify an explicit unreadable-mesh failure and no coarse-Collider fallback.
+
+导航可达不代表机械臂一定可达：目标高度、最终放置朝向、关节范围和环境碰撞仍可能使任务失败。Navigation success does not guarantee a feasible arm pose or collision-free reach.
+
+## 中文说明（旧 Avatar 实现参考）
 
 ### 1. 项目简介
 
@@ -219,7 +318,7 @@ avatarMove.TryStartTask(source, destination, destinationHitPoint);
 
 ---
 
-## English Guide
+## English Guide (Legacy Avatar Reference)
 
 ### 1. Project Overview
 
@@ -438,6 +537,10 @@ Voice UI messages:
 
 ## 代码与物理补充 / Code and Physics Reference
 
+其中 `AvatarMove` / `AvatarReachPose` 的方法与 Inspector 条目属于保留的人形实现；当前机器人的入口、参数和测试以文首 v4 章节为准。Voice/VLM、标记显示及家具物理条目继续作为共享参考。
+
+Avatar-specific methods and Inspector entries below describe the retained humanoid implementation. Use the v4 section above for the active robot setup and tests.
+
 ### Object Hierarchy and Physics / 层级与物理
 
 这是面向 MSc 人机器人交互论文的原型。当前抓取规则是：**来源必须有非 Kinematic Rigidbody**。SceneVision 使用 `RaycastHit.rigidbody`；AvatarMove 对直接传入的子节点使用 `GetComponentInParent<Rigidbody>()` 解析物理根节点，并在接触前再次检查。没有使用物体名称、ObjectRegistry、RoomObjectInfo 或新增标记来判断资格。名称与 VLM 标签只用于日志和 UI。
@@ -512,7 +615,7 @@ The saved `1.unity` scene fixes Bed, Desk, Bookshelf, and ToyChest with kinemati
 
 Exit Play Mode and reopen the saved `Assets/Scenes/1.unity` before testing. The old recovery scene `Assets/_Recovery/0 (2).unity` retains earlier dynamic furniture settings. For the fixed furniture roots, enable Is Kinematic, disable Use Gravity, and freeze Position X/Y/Z and Rotation X/Y/Z.
 
-### Testing / 手动验收
+### Testing / 手动验收（旧 Avatar 回归项 / Legacy Avatar Regression）
 
 以下是待执行的 Play Mode 测试，不代表已验证通过。每次等待上一任务结束。
 

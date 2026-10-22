@@ -91,7 +91,7 @@ public class VisionDebugOverlay : MonoBehaviour
         }
     }
 
-    public void ShowRaycastResult(bool isObject, Ray ray, bool found, RaycastHit hit)
+    public void ShowRaycastResult(bool isObject, Ray ray, bool found, RaycastHit hit, string wholeName = null)
     {
         if (!CanShow() || !EnsureDisplay())
             return;
@@ -113,15 +113,17 @@ public class VisionDebugOverlay : MonoBehaviour
                 return;
             }
 
-            // hit.transform can be the Rigidbody root. Show the actual Collider name.
+            // Name the whole toy (or box) the hit belongs to; the collider that was actually hit is one of its parts.
             string colliderName = ShortText(hit.collider.transform.name, 32);
+            string objectName = string.IsNullOrEmpty(wholeName) ? colliderName : ShortText(wholeName, 32);
+            string partNote = objectName == colliderName ? "" : " (part: " + ShortText(colliderName, 16) + ")";
             Color color = isObject ? ObjectColor : DestinationColor;
             result.color = color;
-            result.text = label + " HIT: " + colliderName + "\n" + FormatWorldPoint(hit.point);
+            result.text = label + " HIT: " + objectName + partNote + "\n" + FormatWorldPoint(hit.point);
             if (isObject)
                 result.text += hit.rigidbody != null ? " | Rigidbody: YES" : " | Rigidbody: NO";
 
-            Canvas marker = CreateWorldMarker(label, colliderName, color, isObject, hit.rigidbody);
+            Canvas marker = CreateWorldMarker(label, objectName, partNote, color, isObject, hit.rigidbody != null ? objectName : null);
             marker.transform.position = hit.point;
             if (isObject)
             {
@@ -292,7 +294,7 @@ public class VisionDebugOverlay : MonoBehaviour
         uiInHeadset = headset;
     }
 
-    private Canvas CreateWorldMarker(string label, string colliderName, Color color, bool isObject, Rigidbody body)
+    private Canvas CreateWorldMarker(string label, string objectName, string partNote, Color color, bool isObject, string pickupName)
     {
         // Keep the hit fixed in world space even if this script lives on the camera rig.
         GameObject markerObject = CreateUIObject(label + " Physics Hit", null, typeof(Canvas));
@@ -313,13 +315,13 @@ public class VisionDebugOverlay : MonoBehaviour
         Image background = labelPanel.gameObject.AddComponent<Image>();
         background.color = new Color(0.02f, 0.04f, 0.07f, 0.9f);
         background.raycastTarget = false;
-        CreateText("Actual Collider", labelPanel, label + " HIT\n" + colliderName, 15,
+        CreateText("Whole Object", labelPanel, label + " HIT" + partNote + "\n" + objectName, 15,
             new Vector2(6f, -4f), new Vector2(258f, 38f), color);
         if (isObject)
         {
-            string bodyText = body != null ? "Rigidbody: YES - " + ShortText(body.name, 16) : "Rigidbody: NO (transform only)";
+            string bodyText = pickupName != null ? "Grabs whole toy: " + ShortText(pickupName, 16) : "Rigidbody: NO (cannot pick up)";
             CreateText("Pickup Rigidbody", labelPanel, bodyText, 13,
-                new Vector2(6f, -44f), new Vector2(258f, 20f), body != null ? GoodColor : BadColor);
+                new Vector2(6f, -44f), new Vector2(258f, 20f), pickupName != null ? GoodColor : BadColor);
         }
         return canvas;
     }

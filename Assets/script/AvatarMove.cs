@@ -1,3 +1,6 @@
+// LEGACY (ground robot / humanoid avatar): disabled - the voice tasks now drive the claw drone
+// (DroneMove + ClawDrone). Add LEGACY_GROUND_ROBOT to Player Settings > Scripting Define Symbols to restore.
+#if LEGACY_GROUND_ROBOT
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Animations.Rigging;
@@ -951,3 +954,4 @@ public class AvatarMove : MonoBehaviour
             AbortTask("AvatarMove was disabled.");
     }
 }
+#endif

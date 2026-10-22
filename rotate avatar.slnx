@@ -5,6 +5,7 @@
   <Project Path="Meta.XR.HandReadinessTool.Editor.csproj" />
   <Project Path="Meta.XR.MultiplayerBlocks.Shared.csproj" />
   <Project Path="Meta.WitAi.Lib.csproj" />
+  <Project Path="Unity.Pipeline.csproj" />
   <Project Path="Meta.XR.BuildingBlocks.csproj" />
   <Project Path="Meta.WitAi.csproj" />
   <Project Path="Unity.Mathematics.csproj" />
@@ -25,6 +26,8 @@
   <Project Path="Unity.VisualScripting.Flow.Editor.csproj" />
   <Project Path="Unity.XR.Interaction.Toolkit.csproj" />
   <Project Path="Unity.Animation.Rigging.csproj" />
+  <Project Path="Unity.Pipeline.Editor.csproj" />
+  <Project Path="Unity.Pipeline.IlInterpreter.csproj" />
   <Project Path="Unity.VisualStudio.Editor.csproj" />
   <Project Path="Unity.InputSystem.csproj" />
   <Project Path="Unity.Animation.Rigging.Editor.csproj" />
@@ -72,6 +75,7 @@
   <Project Path="Meta.XR.MultiplayerBlocks.Fusion.Editor.csproj" />
   <Project Path="Unity.AI.Navigation.Updater.csproj" />
   <Project Path="Meta.XR.Editor.BuildingBlocks.AIBlocks.csproj" />
+  <Project Path="Assembly-CSharp.csproj" />
   <Project Path="meta.xr.json.csproj" />
   <Project Path="Meta.XR.Editor.ToolingSupport.csproj" />
   <Project Path="Oculus.Platform.Editor.csproj" />
@@ -105,6 +109,7 @@
   <Project Path="Unity.XR.Interaction.Toolkit.Analytics.Hooks.Editor.csproj" />
   <Project Path="Meta.XR.MetaWand.Editor.csproj" />
   <Project Path="VoiceSDK.Dictation.Editor.csproj" />
+  <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="Unity.XR.Management.csproj" />
   <Project Path="Meta.XR.Editor.Guide.About.csproj" />
   <Project Path="Unity.Mathematics.Editor.csproj" />
@@ -114,7 +119,6 @@
   <Project Path="Unity.XR.Hands.Editor.csproj" />
   <Project Path="Meta.XR.EnvironmentDepth.csproj" />
   <Project Path="Meta.VoiceSDK.Mic.WebGL.csproj" />
-  <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="Meta.XR.Editor.Settings.csproj" />
   <Project Path="Meta.Voice.Hub.Editor.csproj" />
   <Project Path="Oculus.Haptics.Editor.csproj" />
@@ -128,7 +132,6 @@
   <Project Path="Meta.XR.BuildingBlocks.DepthAPI.csproj" />
   <Project Path="Unity.VisualScripting.Shared.Editor.csproj" />
   <Project Path="Meta.WitAi.TTS.Editor.csproj" />
-  <Project Path="Assembly-CSharp.csproj" />
   <Project Path="Meta.XR.EnvironmentDepth.Editor.csproj" />
   <Project Path="Oculus.Interaction.Samples.Editor.UISet.csproj" />
   <Project Path="Meta.XR.Guides.Editor.csproj" />
@@ -138,12 +141,14 @@
   <Project Path="Meta.VoiceSDK.Mic.Other.csproj" />
   <Project Path="Meta.Voice.Hub.Runtime.csproj" />
   <Project Path="Unity.XR.OpenXR.Features.MetaQuestSupport.csproj" />
+  <Project Path="Unity.Pipeline.Attributes.csproj" />
   <Project Path="Meta.XR.ImmersiveDebugger.Interface.csproj" />
   <Project Path="Meta.XR.Editor.UPST.Notifications.csproj" />
   <Project Path="Oculus.Interaction.Samples.Editor.csproj" />
   <Project Path="Meta.XR.RuntimeOptimizer.csproj" />
   <Project Path="Meta.XR.Editor.Callbacks.csproj" />
   <Project Path="Meta.Wit.Dictation.Editor.csproj" />
+  <Project Path="Unity.Pipeline.CodeGen.csproj" />
   <Project Path="Unity.XR.OpenXR.Features.RuntimeDebugger.csproj" />
   <Project Path="UnityEngine.SpatialTracking.csproj" />
   <Project Path="Unity.XR.OpenXR.Features.OculusQuestSupport.Editor.csproj" />

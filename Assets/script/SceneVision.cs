@@ -1,5 +1,7 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Text;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.Rendering;
@@ -9,53 +11,168 @@ using Newtonsoft.Json.Linq;
 public class SceneVision : MonoBehaviour
 {
     public Camera captureCamera;
-    public AvatarMove avatarMove;
+    [UnityEngine.Serialization.FormerlySerializedAs("avatarMove")]
+    [Tooltip("The claw drone (DroneMove). Found automatically when empty or inactive.")]
+    public RobotTaskRunner robotMove;
     [Header("Vision debug")]
     [SerializeField] private bool showVisionDebug = true;
+    [Header("Numbered boxes")]
+    [Tooltip("When the request names a numbered box (\"box 2\", \"2号箱子\"), put the object on that box's inside floor " +
+        "instead of trusting the VLM point, which often lands on a number sign or the neighbouring box.")]
+    [SerializeField] private bool resolveNumberedBoxes = true;
+    [Tooltip("Scene object name of box N; {0} is the number.")]
+    [SerializeField] private string numberedBoxName = "Grid_Unit_{0:D2}";
     public event System.Action<string> TaskStatusChanged;
-    public string LastTaskStatus { get; private set; } = "Task: Idle\nObject: Not selected\nDestination: Not selected";
+    public event System.Action<string> ClarificationRequested;
+    public string LastTaskStatus { get; private set; } = "Task: Idle\nObject: " + NotSelected + "\nDestination: " + NotSelected;
+    public bool IsAwaitingClarification { get; private set; }
+    public string PendingOriginalCommand { get; private set; } = string.Empty;
+    public string ClarificationQuestion { get; private set; } = string.Empty;
 
     private bool isProcessing;
     private bool commandExecutionStarted;
     private bool commandFailureReported;
     private bool trackingAvatarTask;
     private UnityWebRequest activeRequest;
-    private AvatarMove registeredAvatar;
+    private RobotTaskRunner registeredRobot;
     private VisionDebugOverlay debugOverlay;
     private string currentCommand;
-    private string objectLabel = "Not selected";
-    private string destinationLabel = "Not selected";
+    private string objectLabel = NotSelected;
+    private string destinationLabel = NotSelected;
     private string objectHitName;
     private string destinationHitName;
     private string activeObjectDescription;
     private string activeDestinationDescription;
+    private string clarificationHistory = string.Empty;
+    private readonly List<VisionMessage> conversation = new List<VisionMessage>();
+    private RobotTaskRunner attentionRobot;
+    private Transform attentionTarget;
 
     private const int LabelMaxLength = 48;
     private const int ReasonMaxLength = 120;
+    private const int QuestionMaxLength = 160;
+    private const int CaptureWidth = 640;
+    private const int CaptureHeight = 480;
+    private const int RequestTimeoutSeconds = 120;
+    private const float CoordinateScale = 1000f;
+    private const float RaycastDistance = 20f;
+    private const string NotSelected = "Not selected";
+    private static readonly char[] TerminalPunctuation = { '.', '!', '?', ',', '。', '！', '？' };
 
     private const string OllamaUrl =
-        "http://localhost:11434/api/generate";
+        "http://localhost:11434/api/chat";
 
     private const string ModelName =
         "qwen3.5:4b";
+
+    private const string ModelKeepAlive = "60m";
+
+
+    private const string SystemPrompt =
+        "You are controlling a robot in a virtual room. " +
+        "Read the user and assistant messages as ONE continuing transfer task. The first user message supplies " +
+        "the action and destination; later user replies refine or correct it, not replace it unless they give a new full task. " +
+        "A generic category is NOT a specific choice: with a pink bear and a brown bear visible, 'put the bear in box 2' " +
+        "requires asking which bear. Do not prefer a typical color, the nearest object, or an example below. " +
+        "Only a user's description or confirmation selects a candidate. " +
+        "LATEST USER CORRECTIONS OVERRIDE earlier misheard object names and qualifiers. Do not keep superseded ASR words " +
+        "as extra requirements. Preserve every part of the task the user did not change, especially its action and destination. " +
+        "A short reply does not need an action verb. 'Yes' confirms the single candidate proposed in the immediately preceding " +
+        "assistant question. 'Yes, pink teddy bear' confirms that bear and keeps the previously requested destination, e.g. box number 2. " +
+        "If the question was a choice between multiple candidates, a bare 'yes' does not select one; ask which candidate. " +
+        "Do not ask the user to reconfirm an unchanged, explicitly named destination once it is identifiable in the image. " +
+        "Resolve the latest confirmation BEFORE deciding whether the instruction can execute. Never reject a continuing task " +
+        "because a previous transcript contained words the user has since corrected. " +
+        "The supplied command is speech-recognition text and may contain misspelled or misheard words. " +
+        "First decide whether it is a clear request to pick up and move a physical object to a destination. " +
+        "Use the command context AND visible image to infer the intended source and destination. " +
+        "For example, 'beer' may mean 'bear' if only a bear is visible and that interpretation fits the task. " +
+        "This is an example, not a rule: if a beer and a bear are both plausible, ask the user which one. " +
+        "Speech correction must preserve the ACTIVE request's colors, object parts and spatial qualifiers, " +
+        "after applying the latest user corrections. " +
+        "Treat those qualifiers as required constraints for BOTH the source and destination; " +
+        "do not drop or broaden them to make a nearby object or region fit the command. " +
+        "Do not require a wake word; it has already been handled before this request. " +
+        "Use the image itself; do not rely on Unity GameObject names. " +
+        "Ignore HUD overlays or text as physical objects. Accept polite requests such as " +
+        "'could you put the bear...' and 'please move...'. Discard fillers or irrelevant background words " +
+        "if one clear transfer instruction remains. A dropped or misheard action word is acceptable " +
+        "only when the moving intention and BOTH targets remain unambiguous. Do not require exact noun spelling, " +
+        "articles, or grammar when the image supports a single interpretation. " +
+        "For a move request with ambiguous references, multiple plausible objects/destinations, missing targets, " +
+        "or a requested target/region you cannot clearly identify, set canExecute=false and needsClarification=true. " +
+        "Ask a concise question in question, naming the uncertain object or destination and useful visible choices " +
+        "such as color, left/right or near/far. Ask only ONE question about ONE unresolved target at a time: " +
+        "clarify the source first if both targets are unclear, then ask only about the remaining destination. Never choose arbitrarily. " +
+        "For example: user 'Put the bear into box number 2'; assistant 'Did you mean the pink teddy bear on the floor?'; " +
+        "user 'Yes pink teddy bear' means 'Put the pink teddy bear on the floor into box number 2'. " +
+        "The original box remains the destination; 'on the floor' describes the source's current location. " +
+        "Reject unrelated questions or conversation, greetings, noise and competing instructions with " +
+        "canExecute=false, needsClarification=false and an empty question. " +
+        "Do not invent an instruction, object, destination, or location to make the command executable. " +
+        "When rejecting, set canExecute=false, give a brief reason, use empty labels for unknown targets, " +
+        "and set all coordinates to 0 as unused placeholders. They will not be used for movement. " +
+        "When confident, set canExecute=true, needsClarification=false, question empty, give a brief reason and short visual descriptions " +
+        "in objectLabel and destinationLabel. Labels are display text only. " +
+        "Use normalized image coordinates from 0 to 1000. " +
+        "The top-left corner of the image is (0, 0). " +
+        "The bottom-right corner of the image is (1000, 1000). " +
+        "Return the CENTER POINT of the source object. For the destination, select a clear, visible " +
+        "point INSIDE the exact region requested by the user, satisfying every stated color, part and position. " +
+        "A named color or subregion takes priority over the center of the whole destination object. " +
+        "For a ring, border, rim or outer area, choose a point within the visible band itself; " +
+        "the center of the whole object may belong to a different region and is not a valid substitute. " +
+        "Only when no subregion is requested may you choose any clear point on the destination. " +
+        "Choose a destination point away from the source and other objects that occlude the surface; " +
+        "do not point at a toy sitting on the destination or an obstructed surface. " +
+        "Before returning JSON, check the image pixels around your chosen destination coordinates: " +
+        "they must visually match the requested color AND spatial region, not just the object category. " +
+        "Keep the identifying color and region in destinationLabel when specified. A correct label with " +
+        "coordinates in a different colored region is an incorrect answer. If the exact requested region " +
+        "cannot be clearly identified in the image, return canExecute=false rather than another region. " +
+        "All four coordinates MUST be between 0 and 1000. " +
+        "Keep labels within 48 characters, reason within 120 characters, question within 160 characters. " +
+        "Return ONLY JSON with exactly these ten fields: " +
+        "{\"canExecute\":false,\"needsClarification\":false,\"question\":\"\",\"reason\":\"No clear move instruction\",\"objectLabel\":\"\",\"destinationLabel\":\"\"," +
+        "\"objectX\":0,\"objectY\":0,\"destinationX\":0,\"destinationY\":0}.";
+
+    private const string RetryHint =
+        " The previous output was invalid. Include EACH key exactly once: " +
+        "canExecute, needsClarification, question, reason, objectLabel, destinationLabel, objectX, objectY, destinationX, destinationY. " +
+        "canExecute/needsClarification must be booleans, question/reason/labels strings, and all coordinates numbers. " +
+        "Return one JSON object only, without Markdown fences or explanatory text. " +
+        "Ask about uncertain targets with needsClarification=true; reject noise without asking. Do not guess.";
 
 
     [System.Serializable]
     public class VisionRequest
     {
         public string model;
-        public string prompt;
-        public string[] images;
+        public VisionMessage[] messages;
         public bool stream;
         public bool think;
         public JObject format;
+        public JObject options;
+        // How long Ollama keeps the model loaded after a request (default 5m). Reloading it later can fail
+        // once VR and the Editor have taken the GPU memory.
+        public string keep_alive = ModelKeepAlive;
+    }
+
+
+    [System.Serializable]
+    public class VisionMessage
+    {
+        public string role;
+        public string content;
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public string[] images;
     }
 
 
     [System.Serializable]
     public class OllamaResponse
     {
-        public string response;
+        public VisionMessage message;
     }
 
 
@@ -63,6 +180,8 @@ public class SceneVision : MonoBehaviour
     public class VisionCommandResult
     {
         public bool canExecute;
+        public bool needsClarification;
+        public string question;
         public string reason;
         public string objectLabel;
         public string destinationLabel;
@@ -120,7 +239,72 @@ public class SceneVision : MonoBehaviour
 
     void OnEnable()
     {
-        RegisterAvatarEvents();
+        ResolveDrone();
+        RegisterRobotEvents();
+    }
+
+
+    void Start()
+    {
+        // Scene objects may not exist yet during OnEnable.
+        ResolveDrone();
+        RegisterRobotEvents();
+        StartCoroutine(PreloadModel());
+    }
+
+
+    // Load the model now instead of at the first command, and report a load failure before anyone speaks.
+    IEnumerator PreloadModel()
+    {
+        string json = JsonConvert.SerializeObject(new JObject { ["model"] = ModelName, ["keep_alive"] = ModelKeepAlive, ["messages"] = new JArray() });
+        using (UnityWebRequest request = new UnityWebRequest(OllamaUrl, "POST"))
+        {
+            request.timeout = RequestTimeoutSeconds;
+            request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(json));
+            request.downloadHandler = new DownloadHandlerBuffer();
+            request.SetRequestHeader("Content-Type", "application/json");
+            yield return request.SendWebRequest();
+            if (request.result == UnityWebRequest.Result.Success)
+                Debug.Log("[SceneVision] VLM model " + ModelName + " is loaded and kept for " + ModelKeepAlive + ".");
+            else
+                Debug.LogWarning("[SceneVision] Could not preload VLM model " + ModelName + " (HTTP " + request.responseCode + "): " +
+                    request.error + OllamaErrorDetail(request));
+        }
+    }
+
+
+    // Ollama puts the real reason in the response body, e.g. {"error":"memory layout cannot be allocated"}.
+    static string OllamaErrorDetail(UnityWebRequest request)
+    {
+        string body = request.downloadHandler != null ? request.downloadHandler.text : null;
+        if (string.IsNullOrWhiteSpace(body))
+            return string.Empty;
+        string message = body;
+        try
+        {
+            JToken error = JObject.Parse(body)["error"];
+            if (error != null) message = error.ToString();
+        }
+        catch (JsonException) { }
+        message = message.Length > 200 ? message.Substring(0, 200) + "..." : message;
+        bool memory = message.IndexOf("memory", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+            message.IndexOf("allocate", System.StringComparison.OrdinalIgnoreCase) >= 0;
+        return " - Ollama: " + message + (memory
+            ? " (not enough GPU/RAM to load the model: close other programs, or load the model before starting VR)"
+            : string.Empty);
+    }
+
+
+    // Voice tasks are driven by the claw drone; replace a missing or disabled legacy robot reference.
+    void ResolveDrone()
+    {
+        if (robotMove != null && robotMove.isActiveAndEnabled)
+            return;
+        DroneMove drone = DroneMove.FindInScene(captureCamera != null ? captureCamera.transform : null);
+        if (drone == null)
+            return;
+        robotMove = drone;
+        Debug.Log("[SceneVision] Voice tasks routed to drone: " + drone.name);
     }
 
 
@@ -145,26 +329,26 @@ public class SceneVision : MonoBehaviour
     }
 
 
-    void RegisterAvatarEvents()
+    void RegisterRobotEvents()
     {
-        if (registeredAvatar == avatarMove)
+        if (registeredRobot == robotMove)
             return;
-        UnregisterAvatarEvents();
-        registeredAvatar = avatarMove;
-        if (registeredAvatar != null)
-            registeredAvatar.TaskStatusChanged += OnAvatarTaskStatusChanged;
+        UnregisterRobotEvents();
+        registeredRobot = robotMove;
+        if (registeredRobot != null)
+            registeredRobot.TaskStatusChanged += OnRobotTaskStatusChanged;
     }
 
 
-    void UnregisterAvatarEvents()
+    void UnregisterRobotEvents()
     {
-        if (registeredAvatar != null)
-            registeredAvatar.TaskStatusChanged -= OnAvatarTaskStatusChanged;
-        registeredAvatar = null;
+        if (registeredRobot != null)
+            registeredRobot.TaskStatusChanged -= OnRobotTaskStatusChanged;
+        registeredRobot = null;
     }
 
 
-    void OnAvatarTaskStatusChanged(string status)
+    void OnRobotTaskStatusChanged(string status)
     {
         if (!trackingAvatarTask)
             return;
@@ -189,18 +373,18 @@ public class SceneVision : MonoBehaviour
             "SceneVision received command: " +
             userCommand
         );
-        PublishTaskStatus("Command received. Checking the scene...", "Not selected", "Not selected");
-
         if (!isActiveAndEnabled)
         {
             Debug.LogWarning("SceneVision is disabled. Command cancelled.");
             LogCommandCannotExecute(userCommand, "SceneVision is disabled.", false);
             return;
         }
-        if (captureCamera == null || avatarMove == null)
+        ResolveDrone();
+        if (captureCamera == null || robotMove == null)
         {
-            Debug.LogError("Assign SceneVision captureCamera and avatarMove in the Inspector.");
-            LogCommandCannotExecute(userCommand, "Capture camera or AvatarMove is not assigned.", false);
+            Debug.LogError("Assign SceneVision captureCamera, and add a claw drone (Tools/Generate Claw Drone Robot).");
+            LogCommandCannotExecute(userCommand, captureCamera == null
+                ? "Capture camera is not assigned." : "No claw drone found in the scene.", false);
             return;
         }
         if (string.IsNullOrWhiteSpace(userCommand))
@@ -209,20 +393,52 @@ public class SceneVision : MonoBehaviour
             LogCommandCannotExecute(userCommand, "The command is empty.", false);
             return;
         }
-        if (isProcessing || avatarMove.IsBusy)
+        if (isProcessing || robotMove.IsBusy)
         {
-            Debug.LogWarning("A vision request or avatar task is already running. Please wait.");
-            LogCommandCannotExecute(userCommand, "Another vision request or avatar task is already running.", false);
+            Debug.LogWarning("A vision request or drone task is already running. Please wait.");
             return;
         }
+
+        userCommand = userCommand.Trim();
+        if (IsAwaitingClarification && IsCancellation(userCommand))
+        {
+            EndClarification();
+            PublishTaskStatus("Cancelled. Say Leon + a new command.", NotSelected, NotSelected);
+            if (debugOverlay != null)
+                debugOverlay.ShowMessage("Task cancelled. Say Leon + a new command.");
+            return;
+        }
+        if (IsAwaitingClarification && IsAmbiguousConfirmation(ClarificationQuestion, userCommand))
+        {
+            string previousQuestion = ClarificationQuestion;
+            AppendClarification(userCommand);
+            BeginClarification(new VisionCommandResult {
+                needsClarification = true,
+                question = "Please name one option. " + ShortText(previousQuestion, 130)
+            });
+            return;
+        }
+        if (IsAwaitingClarification && !IsNewTransferCommand(userCommand))
+        {
+            Debug.Log("[SceneVision] Continuing transfer: " + PendingOriginalCommand + "; latest reply: " + userCommand);
+            userCommand = AppendClarification(userCommand);
+        }
+        else
+        {
+            EndClarification();
+            PendingOriginalCommand = userCommand;
+            conversation.Add(new VisionMessage { role = "user", content = userCommand });
+        }
+
+        PublishTaskStatus("Command received. Checking the scene...", NotSelected, NotSelected);
 
         commandExecutionStarted = false;
         commandFailureReported = false;
         currentCommand = userCommand;
-        objectLabel = destinationLabel = "Not selected";
+        objectLabel = destinationLabel = NotSelected;
         objectHitName = destinationHitName = null;
         PrepareDebugDisplay();
-        RegisterAvatarEvents();
+        RegisterRobotEvents();
         isProcessing = true;
         StartCoroutine(
             CaptureScene(userCommand)
@@ -244,10 +460,136 @@ public class SceneVision : MonoBehaviour
         }
         finally
         {
-            if (!commandExecutionStarted && !commandFailureReported)
-                LogCommandCannotExecute(userCommand, "The avatar task could not be started.");
+            if (!commandExecutionStarted && !commandFailureReported && !IsAwaitingClarification)
+                LogCommandCannotExecute(userCommand, "The robot task could not be started.");
             isProcessing = false;
+            if (!IsAwaitingClarification)
+                EndClarification();
         }
+    }
+
+    static bool IsCancellation(string text)
+    {
+        string command = text.Trim().TrimEnd(TerminalPunctuation).Trim();
+        return Regex.IsMatch(command,
+            @"^(?:cancel(?: the (?:task|command))?|never mind|nevermind|stop|forget it|取消|取消任务|算了|停止|不用了)$",
+            RegexOptions.IgnoreCase);
+    }
+
+    string AppendClarification(string answer)
+    {
+        clarificationHistory += "\nRobot question: " + ClarificationQuestion +
+            "\nUser clarification: " + answer;
+        conversation.Add(new VisionMessage { role = "user", content = answer });
+        IsAwaitingClarification = false;
+        return "Original transfer command: " + PendingOriginalCommand +
+            "\nClarification conversation:" + clarificationHistory;
+    }
+
+    static bool IsNewTransferCommand(string text)
+    {
+        return Regex.IsMatch(text,
+            @"^(?:(?:please|could you|can you|would you)\s+)*(?:put|place|move|take|bring|pick up|set)\b|^(?:请)?(?:把|将|拿|放|移动)",
+            RegexOptions.IgnoreCase);
+    }
+
+    static bool IsAmbiguousConfirmation(string question, string answer)
+    {
+        string reply = (answer ?? string.Empty).Trim().TrimEnd(TerminalPunctuation).Trim();
+        bool onlyYes = Regex.IsMatch(reply,
+            @"^(?:yes|yeah|yep|sure|ok|okay|correct|that'?s right|是|是的|对|对的|好的|没错)$",
+            RegexOptions.IgnoreCase);
+        return onlyYes && Regex.IsMatch(question ?? string.Empty,
+            @"\bor\b|还是|或者|或是|二选一", RegexOptions.IgnoreCase);
+    }
+
+    static bool NeedsTargetClarification(VisionCommandResult result)
+    {
+        if (result.canExecute) return false;
+        if (result.needsClarification) return true;
+        // Old eight-field model responses have no explicit clarification flag.
+        // Rejecting a non-task or transport error must not open a conversation.
+        string reason = result.reason ?? string.Empty;
+        if (Regex.IsMatch(reason,
+            @"unrelated|greeting|noise|no (?:clear )?(?:move|transfer|task) instruction|competing instructions|network|HTTP|empty command",
+            RegexOptions.IgnoreCase)) return false;
+        return Regex.IsMatch(reason,
+            @"ambig|(?:unclear|uncertain) (?:which|target|object|source|destination|reference)|not clear which|cannot determine (?:which|the intended)|missing (?:source|destination|object|target)|(?:source|destination|target|object).*(?:missing|unspecified|not specified|not visible|not found|cannot be (?:clearly )?(?:located|identified))|cannot (?:clearly )?(?:locate|identify|see) (?:the |a |which )?(?:source|destination|target|object|requested region)|不明确|无法确定|多个.*(?:物体|目标|床|熊)",
+            RegexOptions.IgnoreCase);
+    }
+
+    static bool IsRecoverableClarificationRejection(VisionCommandResult result)
+    {
+        if (result.canExecute || result.needsClarification) return false;
+        string reason = result.reason ?? string.Empty;
+        if (Regex.IsMatch(reason,
+            @"unrelated|greeting|noise|competing instructions|network|HTTP",
+            RegexOptions.IgnoreCase)) return false;
+        return Regex.IsMatch(reason,
+            @"invalid terms|does not (?:match|exist)|do not (?:match|exist)|no (?:clear )?(?:action|move|transfer|task)|lacks? (?:an? )?(?:action|verb)|missing (?:an? )?(?:action|verb)|not (?:a |an? )?(?:complete |clear )?(?:command|instruction)|cannot.*(?:identify|locate)|不匹配|不存在|没有.*(?:动作|指令)",
+            RegexOptions.IgnoreCase);
+    }
+
+    VisionMessage[] BuildMessages(string systemPrompt, string base64Image)
+    {
+        var messages = new List<VisionMessage> { new VisionMessage { role = "system", content = systemPrompt } };
+        for (int i = 0; i < conversation.Count; i++)
+        {
+            VisionMessage turn = conversation[i];
+            messages.Add(new VisionMessage { role = turn.role, content = turn.content,
+                images = i == conversation.Count - 1 && turn.role == "user" && !string.IsNullOrEmpty(base64Image)
+                    ? new[] { base64Image } : null });
+        }
+        return messages.ToArray();
+    }
+
+    void BeginClarification(VisionCommandResult result)
+    {
+        IsAwaitingClarification = true;
+        ClarificationQuestion = string.IsNullOrWhiteSpace(result.question)
+            ? "Which object should I move? Describe its color or position."
+            : result.question;
+        conversation.Add(new VisionMessage { role = "assistant", content = ClarificationQuestion });
+        if (attentionRobot != null)
+            attentionRobot.ClearHeadAttentionTarget(attentionTarget);
+        attentionRobot = robotMove;
+        attentionTarget = captureCamera != null ? captureCamera.transform : robotMove != null ? robotMove.player : null;
+        if (attentionRobot != null && attentionTarget != null)
+            attentionRobot.SetHeadAttentionTarget(attentionTarget);
+        LastTaskStatus = "Task: Waiting for clarification\nQuestion: " + ShortText(ClarificationQuestion, 160) +
+            "\nReply with a color or position; say cancel to stop.";
+        TaskStatusChanged?.Invoke(LastTaskStatus);
+        ClarificationRequested?.Invoke(ClarificationQuestion);
+        if (debugOverlay != null)
+            debugOverlay.ShowMessage("Waiting for clarification: " + ShortText(ClarificationQuestion, 160));
+        Debug.Log("[SceneVision] Waiting for user clarification: " + ClarificationQuestion);
+    }
+
+    void EndClarification()
+    {
+        if (attentionRobot != null)
+            attentionRobot.ClearHeadAttentionTarget(attentionTarget);
+        attentionRobot = null;
+        attentionTarget = null;
+        IsAwaitingClarification = false;
+        PendingOriginalCommand = string.Empty;
+        ClarificationQuestion = string.Empty;
+        clarificationHistory = string.Empty;
+        conversation.Clear();
+    }
+
+    void RecoverFromInvalidResponse(string reason)
+    {
+        // Parsing failure is not cancellation: a second spoken answer still belongs
+        // to the same pending transfer and its earlier user/assistant messages.
+        Debug.LogWarning("[SceneVision] Model response could not be read; keeping the pending task. " + reason);
+        BeginClarification(new VisionCommandResult {
+            needsClarification = true,
+            reason = "Model response format was invalid; original task kept.",
+            question = string.IsNullOrWhiteSpace(ClarificationQuestion)
+                ? "Please describe the object and destination again, or say cancel."
+                : ClarificationQuestion
+        });
     }
 
 
@@ -263,8 +605,8 @@ public class SceneVision : MonoBehaviour
             return false;
         }
 
-        int width = 640;
-        int height = 480;
+        int width = CaptureWidth;
+        int height = CaptureHeight;
         RenderTexture rt = null;
         Texture2D image = null;
         RenderTexture previousTarget = camera.targetTexture;
@@ -329,7 +671,8 @@ public class SceneVision : MonoBehaviour
 
     void OnDisable()
     {
-        UnregisterAvatarEvents();
+        UnregisterRobotEvents();
+        EndClarification();
         if (isProcessing && !commandExecutionStarted)
         {
             Debug.LogWarning("SceneVision was disabled. Pending command cancelled.");
@@ -375,67 +718,18 @@ public class SceneVision : MonoBehaviour
             {
                 model = ModelName,
 
-                prompt =
-                    "You are controlling a robot in a virtual room. " +
-                    "The supplied command is speech-recognition text and may contain misspelled or misheard words. " +
-                    "First decide whether it is a clear request to pick up and move a physical object to a destination. " +
-                    "Use the command context AND visible image to infer the intended source and destination. " +
-                    "For example, 'beer' may mean 'bear' if only a bear is visible and that interpretation fits the task. " +
-                    "This is an example, not a rule: if a beer and a bear are both plausible, reject the ambiguity. " +
-                    "Speech correction must preserve explicit colors, object parts and spatial qualifiers. " +
-                    "Treat those qualifiers as required constraints for BOTH the source and destination; " +
-                    "do not drop or broaden them to make a nearby object or region fit the command. " +
-                    "Do not require a wake word; it has already been handled before this request. " +
-                    "Use the image itself; do not rely on Unity GameObject names. " +
-                    "Ignore HUD overlays or text as physical objects. Accept polite requests such as " +
-                    "'could you put the bear...' and 'please move...'. Discard fillers or irrelevant background words " +
-                    "if one clear transfer instruction remains. A dropped or misheard action word is acceptable " +
-                    "only when the moving intention and BOTH targets remain unambiguous. Do not require exact noun spelling, " +
-                    "articles, or grammar when the image supports a single interpretation. " +
-                    "Reject unrelated questions or conversation, greetings, noise, competing instructions, " +
-                    "ambiguous references, missing source/destination, or any target that cannot be clearly located in the image. " +
-                    "Do not invent an instruction, object, destination, or location to make the command executable. " +
-                    "When rejecting, set canExecute=false, give a brief reason, use empty labels for unknown targets, " +
-                    "and set all coordinates to 0 as unused placeholders. They will not be used for movement. " +
-                    "When confident, set canExecute=true, give a brief reason and short visual descriptions " +
-                    "in objectLabel and destinationLabel. Labels are display text only. " +
-                    "Use normalized image coordinates from 0 to 1000. " +
-                    "The top-left corner of the image is (0, 0). " +
-                    "The bottom-right corner of the image is (1000, 1000). " +
-                    "Return the CENTER POINT of the source object. For the destination, select a clear, visible " +
-                    "point INSIDE the exact region requested by the user, satisfying every stated color, part and position. " +
-                    "A named color or subregion takes priority over the center of the whole destination object. " +
-                    "For a ring, border, rim or outer area, choose a point within the visible band itself; " +
-                    "the center of the whole object may belong to a different region and is not a valid substitute. " +
-                    "Only when no subregion is requested may you choose any clear point on the destination. " +
-                    "Choose a destination point away from the source and other objects that occlude the surface; " +
-                    "do not point at a toy sitting on the destination or an obstructed surface. " +
-                    "Before returning JSON, check the image pixels around your chosen destination coordinates: " +
-                    "they must visually match the requested color AND spatial region, not just the object category. " +
-                    "Keep the identifying color and region in destinationLabel when specified. A correct label with " +
-                    "coordinates in a different colored region is an incorrect answer. If the exact requested region " +
-                    "cannot be clearly identified in the image, return canExecute=false rather than another region. " +
-                    "All four coordinates MUST be between 0 and 1000. " +
-                    "Keep labels within 48 characters and reason within 120 characters. " +
-                    "Return ONLY JSON with exactly these eight fields: " +
-                    "{\"canExecute\":false,\"reason\":\"No clear move instruction\",\"objectLabel\":\"\",\"destinationLabel\":\"\"," +
-                    "\"objectX\":0,\"objectY\":0,\"destinationX\":0,\"destinationY\":0}. " +
-                    "Speech-recognition command: \"" + userCommand + "\".",
-
-                images =
-                    new string[]
-                    {
-                        base64Image
-                    },
+                messages = BuildMessages(SystemPrompt, base64Image),
 
                 stream = false,
 
                 think = false,
 
-                format = CreateCoordinateSchema()
+                format = CreateCoordinateSchema(),
+                options = new JObject { ["temperature"] = 0 }
             };
 
         VisionCommandResult result = null;
+        string lastResponseError = string.Empty;
         // Invalid JSON gets one retry with the SAME image; never guess missing fields.
         for (int attempt = 0; attempt < 2; attempt++)
         {
@@ -445,7 +739,7 @@ public class SceneVision : MonoBehaviour
             activeRequest = request;
             try
             {
-                request.timeout = 120;
+                request.timeout = RequestTimeoutSeconds;
                 request.uploadHandler = new UploadHandlerRaw(body);
                 request.downloadHandler = new DownloadHandlerBuffer();
                 request.SetRequestHeader("Content-Type", "application/json");
@@ -458,9 +752,10 @@ public class SceneVision : MonoBehaviour
 
                 if (request.result != UnityWebRequest.Result.Success)
                 {
+                    string detail = OllamaErrorDetail(request);
                     Debug.LogError("VLM Error (HTTP " + request.responseCode + "): " +
-                        request.error + ". Avatar task cancelled.");
-                    LogCommandCannotExecute(userCommand, "VLM request failed (HTTP " + request.responseCode + "): " + request.error);
+                        request.error + detail + ". Drone task cancelled.");
+                    LogCommandCannotExecute(userCommand, "VLM request failed (HTTP " + request.responseCode + "): " + request.error + detail);
                     yield break;
                 }
 
@@ -469,22 +764,20 @@ public class SceneVision : MonoBehaviour
                     if (string.IsNullOrWhiteSpace(request.downloadHandler.text))
                         throw new System.FormatException("Ollama response is empty.");
 
-                    OllamaResponse response = JsonUtility.FromJson<OllamaResponse>(request.downloadHandler.text);
-                    if (response == null || string.IsNullOrWhiteSpace(response.response))
+                    OllamaResponse response = JsonConvert.DeserializeObject<OllamaResponse>(request.downloadHandler.text);
+                    if (response == null || response.message == null || string.IsNullOrWhiteSpace(response.message.content))
                         throw new System.FormatException("Ollama returned no VLM JSON.");
 
-                    Debug.Log("===== RAW VLM RESPONSE =====\n" + response.response);
-                    result = ParseVisionResult(response.response);
+                    Debug.Log("===== RAW VLM RESPONSE =====\n" + response.message.content);
+                    result = ParseVisionResult(response.message.content);
                 }
                 catch (System.Exception exception)
                 {
+                    lastResponseError = exception.Message;
                     if (attempt == 0)
                         Debug.LogWarning("Invalid VLM JSON: " + exception.Message + " Retrying once.");
                     else
-                    {
-                        Debug.LogError("Invalid VLM JSON. Avatar task cancelled: " + exception.Message);
-                        LogCommandCannotExecute(userCommand, "Invalid model response: " + exception.Message);
-                    }
+                        Debug.LogWarning("VLM response is still invalid after retry; the pending task will be kept.");
                 }
             }
             finally
@@ -494,22 +787,32 @@ public class SceneVision : MonoBehaviour
 
             if (result != null)
                 break;
-            data.prompt += " The previous output was invalid. Include EACH key exactly once: " +
-                "canExecute, reason, objectLabel, destinationLabel, objectX, objectY, destinationX, destinationY. " +
-                "canExecute must be boolean, reason/labels strings, and all coordinates numbers. " +
-                "Reject noise or uncertain commands with canExecute=false; do not guess to fill the fields.";
+            data.messages[0].content += RetryHint;
         }
 
         if (result == null)
+        {
+            RecoverFromInvalidResponse(lastResponseError);
             yield break;
+        }
 
-        objectLabel = string.IsNullOrEmpty(result.objectLabel) ? "Not selected" : result.objectLabel;
-        destinationLabel = string.IsNullOrEmpty(result.destinationLabel) ? "Not selected" : result.destinationLabel;
+        HandleDecision(result, userCommand, capturedView);
+    }
+
+
+    void HandleDecision(VisionCommandResult result, string userCommand, CapturedView capturedView)
+    {
+        objectLabel = string.IsNullOrEmpty(result.objectLabel) ? NotSelected : result.objectLabel;
+        destinationLabel = string.IsNullOrEmpty(result.destinationLabel) ? NotSelected : result.destinationLabel;
         PublishTaskStatus("Model decision: " + result.reason);
         if (!result.canExecute)
         {
-            LogCommandCannotExecute(userCommand, result.reason);
-            yield break;
+            if (NeedsTargetClarification(result) ||
+                (conversation.Count > 1 && IsRecoverableClarificationRejection(result)))
+                BeginClarification(result);
+            else
+                LogCommandCannotExecute(userCommand, result.reason);
+            return;
         }
 
         if (debugOverlay != null)
@@ -518,49 +821,73 @@ public class SceneVision : MonoBehaviour
 
         Debug.Log("Object normalized coordinate: " + result.objectX + ", " + result.objectY);
         Debug.Log("Destination normalized coordinate: " + result.destinationX + ", " + result.destinationY);
-        if (avatarMove == null)
+        if (robotMove == null)
         {
-            Debug.LogError("AvatarMove is no longer available. Task cancelled.");
-            LogCommandCannotExecute(userCommand, "AvatarMove is no longer available.");
-            yield break;
+            Debug.LogError("The drone is no longer available. Task cancelled.");
+            LogCommandCannotExecute(userCommand, "The drone is no longer available.");
+            return;
         }
 
-        bool objectFound = RaycastFromVLM(result.objectX, result.objectY, "OBJECT", capturedView, out RaycastHit objectHit);
-        // Always inspect both points, even when the source cannot be picked up.
-        bool destinationFound = RaycastFromVLM(result.destinationX, result.destinationY, "DESTINATION", capturedView, out RaycastHit destinationHit);
+        bool objectFound = RaycastFromVLM(result.objectX, result.objectY, "OBJECT", capturedView, null, out RaycastHit objectHit);
+        // The whole toy, whichever of its parts the ray hit.
+        Rigidbody sourceBody = objectFound ? WholeBody(objectHit.collider) : null;
+        // Always inspect both points, even when the source cannot be picked up. The destination ray looks
+        // past the toy being moved, which may stand in front of its box.
+        bool destinationFound = RaycastFromVLM(result.destinationX, result.destinationY, "DESTINATION", capturedView,
+            sourceBody != null && !sourceBody.isKinematic ? sourceBody.transform : null, out RaycastHit destinationHit);
+        // A numbered box named in the request is taken from the scene rather than from the VLM point: the small
+        // model often lands on a number sign or the neighbouring box (e.g. on the sign of box 3 for "box 2").
+        if (resolveNumberedBoxes && TryRequestedBox(result.destinationLabel, out Transform requestedBox, out int boxNumber) &&
+            (!destinationFound || !destinationHit.collider.transform.IsChildOf(requestedBox)) &&
+            TryBoxFloor(requestedBox, sourceBody != null ? sourceBody.transform : null, out RaycastHit boxFloor))
+        {
+            Debug.Log("[SceneVision] Destination set to box " + boxNumber + " (" + requestedBox.name + ") from the request; the VLM point hit " +
+                (destinationFound ? WholeObject(destinationHit.collider).name + " at " + destinationHit.point : "nothing") + ".");
+            destinationHit = boxFloor;
+            destinationFound = true;
+            if (debugOverlay != null)
+                debugOverlay.ShowRaycastResult(false, new Ray(boxFloor.point + Vector3.up * 0.5f, Vector3.down), true, boxFloor,
+                    requestedBox.name + " (box " + boxNumber + ")");
+        }
         if (objectFound)
-            objectHitName = objectHit.rigidbody != null ? objectHit.rigidbody.transform.name : objectHit.transform.name;
+            objectHitName = HitRootName(objectHit);
         if (destinationFound)
-            destinationHitName = destinationHit.rigidbody != null ? destinationHit.rigidbody.transform.name : destinationHit.transform.name;
+            destinationHitName = HitRootName(destinationHit);
         PublishTaskStatus("Object and destination raycasts checked.");
         if (!objectFound)
         {
             LogCommandCannotExecute(userCommand, "The selected object could not be reached by a scene raycast.");
-            yield break;
+            return;
         }
 
         Debug.Log("VLM OBJECT resolved to collider: " + objectHit.collider.transform.name +
-            (objectHit.rigidbody != null
-                ? "; Rigidbody root: " + objectHit.rigidbody.transform.name
+            (sourceBody != null
+                ? "; whole toy: " + sourceBody.transform.name
                 : "; no Rigidbody"));
-        Rigidbody sourceBody = objectHit.rigidbody;
         if (sourceBody == null || sourceBody.isKinematic)
         {
             Debug.LogWarning("Hit object is not pickable: " + objectHit.transform.name);
             LogCommandCannotExecute(userCommand, "The selected object is not pickable (requires a non-kinematic Rigidbody).");
-            yield break;
+            return;
         }
 
         if (!destinationFound)
         {
             LogCommandCannotExecute(userCommand, "The selected destination could not be reached by a scene raycast.");
-            yield break;
+            return;
+        }
+
+        // Things can only be put down on a surface that faces up, not on a wall or the side of a box.
+        if (destinationHit.normal.y < 0.5f)
+        {
+            LogCommandCannotExecute(userCommand, "The destination point is on the side of " + WholeObject(destinationHit.collider).name +
+                ", not on a surface to put things on. Please say the destination again.");
+            return;
         }
 
         Transform source = sourceBody.transform;
-        // Group compound furniture colliders, but static destinations need no Rigidbody.
-        Transform destination = destinationHit.rigidbody != null
-            ? destinationHit.rigidbody.transform : destinationHit.transform;
+        // Group compound furniture and boxes, but static destinations need no Rigidbody.
+        Transform destination = WholeObject(destinationHit.collider);
         Debug.Log("VLM DESTINATION resolved to: " + destination.name);
         Debug.Log("Parsed command targets - object: " + source.name +
             "; destination: " + destination.name);
@@ -568,32 +895,33 @@ public class SceneVision : MonoBehaviour
         {
             Debug.LogWarning("Source and destination resolve to the same object. Task cancelled.");
             LogCommandCannotExecute(userCommand, "Source and destination resolve to the same object. Choose a clear destination surface.");
-            yield break;
+            return;
         }
-        if (avatarMove.IsBusy)
+        if (robotMove.IsBusy)
         {
-            Debug.LogWarning("Avatar is already handling an object. Task cancelled.");
-            LogCommandCannotExecute(userCommand, "The avatar is already handling another object.");
-            yield break;
+            Debug.LogWarning("Robot is already handling an object. Task cancelled.");
+            LogCommandCannotExecute(userCommand, "The robot is already handling another object.");
+            return;
         }
 
-        RegisterAvatarEvents();
+        RegisterRobotEvents();
         activeObjectDescription = TargetDescription(objectLabel, objectHitName);
         activeDestinationDescription = TargetDescription(destinationLabel, destinationHitName);
         trackingAvatarTask = true;
-        if (avatarMove.TryStartTask(source, destination, destinationHit.point))
+        if (robotMove.TryStartTask(source, destination, destinationHit.point))
         {
             commandExecutionStarted = true;
-            Debug.Log("Starting Avatar task...");
+            Debug.Log("Starting robot task...");
         }
         else
         {
-            Debug.LogWarning("Avatar rejected the task. Check the AvatarMove error above.");
+            Debug.LogWarning("Robot rejected the task. Check the DroneMove error above.");
             trackingAvatarTask = false;
-            LogCommandCannotExecute(userCommand, string.IsNullOrWhiteSpace(avatarMove.LastTaskError)
-                ? "Avatar rejected the task. Check its rig and NavMesh configuration."
-                : avatarMove.LastTaskError);
+            LogCommandCannotExecute(userCommand, string.IsNullOrWhiteSpace(robotMove.LastTaskError)
+                ? "Drone rejected the task. Check its hierarchy and flight space."
+                : robotMove.LastTaskError);
         }
+    
     }
 
     private void LogCommandCannotExecute(string command, string reason, bool pendingCommand = true)
@@ -609,8 +937,8 @@ public class SceneVision : MonoBehaviour
         }
         Debug.LogError("Command could not be executed: \"" + command + "\". " + reason);
         PublishTaskStatus("Cannot execute: " + reason,
-            pendingCommand ? TargetDescription(objectLabel, objectHitName) : "Not selected",
-            pendingCommand ? TargetDescription(destinationLabel, destinationHitName) : "Not selected");
+            pendingCommand ? TargetDescription(objectLabel, objectHitName) : NotSelected,
+            pendingCommand ? TargetDescription(destinationLabel, destinationHitName) : NotSelected);
     }
 
 
@@ -623,6 +951,138 @@ public class SceneVision : MonoBehaviour
             return;
         LastTaskStatus = feedback;
         TaskStatusChanged?.Invoke(feedback);
+    }
+
+
+    // The whole toy behind a hit part: the outermost movable Rigidbody above the collider. A Rigidbody that
+    // only groups other bodies and has no colliders of its own (e.g. the "Toys" folder) is never a toy.
+    static Rigidbody WholeBody(Collider collider)
+    {
+        Rigidbody body = collider != null ? collider.attachedRigidbody : null;
+        if (body == null || body.isKinematic)
+            return body;
+        for (Transform parent = body.transform.parent; parent != null; parent = parent.parent)
+        {
+            Rigidbody outer = parent.GetComponent<Rigidbody>();
+            if (outer != null && !outer.isKinematic && OwnsCollider(outer))
+                body = outer;
+        }
+        return body;
+    }
+
+    static bool OwnsCollider(Rigidbody body)
+    {
+        foreach (Collider shape in body.GetComponentsInChildren<Collider>())
+            if (shape.attachedRigidbody == body)
+                return true;
+        return false;
+    }
+
+    // The whole object a hit belongs to: the toy, an object marked to select as a whole, a scene-root group of
+    // parts such as a box (Grid_Unit_02 for its Bottom_Board), or the collider itself.
+    static Transform WholeObject(Collider collider)
+    {
+        Rigidbody body = WholeBody(collider);
+        if (body != null)
+            return body.transform;
+        SelectAsWhole whole = collider.GetComponentInParent<SelectAsWhole>();
+        if (whole != null)
+            return whole.transform;
+        Transform parent = collider.transform.parent;
+        return parent != null && parent.parent == null ? parent : collider.transform;
+    }
+
+    static string HitRootName(RaycastHit hit)
+    {
+        return WholeObject(hit.collider).name;
+    }
+
+    static readonly string[] NumberWords =
+        { "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve" };
+    static readonly Regex BoxNumberPattern = new Regex(
+        @"\b(?:box|bin|crate|basket)\s*(?:number|no\.?|num|#)?\s*(?<n>\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b" +
+        @"|\b(?:number|no\.?)\s*(?<n>\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:box|bin|crate|basket)\b" +
+        @"|(?<n>\d{1,2}|[一二两三四五六七八九十]{1,3})\s*号\s*(?:箱|格|盒)" +
+        @"|(?:箱子?|格子|盒子?)\s*(?<n>\d{1,2}|[一二两三四五六七八九十]{1,3})",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    // Box numbers named in a piece of text: "box 2", "box number two", "2号箱子", "箱子2".
+    static HashSet<int> BoxNumbers(string text)
+    {
+        var numbers = new HashSet<int>();
+        if (string.IsNullOrWhiteSpace(text))
+            return numbers;
+        foreach (Match match in BoxNumberPattern.Matches(text))
+        {
+            int number = ParseBoxNumber(match.Groups["n"].Value);
+            if (number > 0)
+                numbers.Add(number);
+        }
+        return numbers;
+    }
+
+    static int ParseBoxNumber(string token)
+    {
+        if (int.TryParse(token, out int value))
+            return value;
+        int word = System.Array.IndexOf(NumberWords, token.ToLowerInvariant());
+        if (word >= 0)
+            return word;
+        const string Digits = "零一二三四五六七八九";
+        token = token.Replace('两', '二');
+        int ten = token.IndexOf('十');
+        if (ten < 0)
+            return token.Length == 1 ? Digits.IndexOf(token[0]) : -1;
+        int tens = ten == 0 ? 1 : Digits.IndexOf(token[0]);
+        int ones = ten == token.Length - 1 ? 0 : Digits.IndexOf(token[ten + 1]);
+        return tens < 0 || ones < 0 ? -1 : tens * 10 + ones;
+    }
+
+    // The one box this request is about: the VLM's destination label when it agrees with the user's own words,
+    // otherwise the single box the user named across the command and clarification replies.
+    bool TryRequestedBox(string destinationLabel, out Transform box, out int number)
+    {
+        box = null;
+        number = 0;
+        var spoken = new HashSet<int>();
+        foreach (VisionMessage turn in conversation)
+            if (turn.role == "user")
+                spoken.UnionWith(BoxNumbers(turn.content));
+        HashSet<int> labelled = BoxNumbers(destinationLabel);
+        if (labelled.Count == 1 && (spoken.Count == 0 || spoken.IsSupersetOf(labelled)))
+            foreach (int only in labelled) number = only;
+        else if (spoken.Count == 1)
+            foreach (int only in spoken) number = only;
+        else
+            return false;
+        GameObject found = GameObject.Find(string.Format(numberedBoxName, number));
+        box = found != null ? found.transform : null;
+        return box != null;
+    }
+
+    // The middle of a box's inside floor (or the top of whatever already lies there), seen from straight above.
+    static bool TryBoxFloor(Transform box, Transform ignore, out RaycastHit floor)
+    {
+        floor = default;
+        Collider[] boards = box.GetComponentsInChildren<Collider>();
+        if (boards.Length == 0)
+            return false;
+        Bounds extent = boards[0].bounds;
+        foreach (Collider board in boards)
+            extent.Encapsulate(board.bounds);
+        Vector3 above = new Vector3(extent.center.x, extent.max.y + 0.5f, extent.center.z);
+        bool found = false;
+        foreach (RaycastHit hit in Physics.RaycastAll(above, Vector3.down, extent.size.y + 1f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            if (hit.normal.y < 0.5f || (ignore != null && hit.collider.transform.IsChildOf(ignore)))
+                continue;
+            if (!found || hit.distance < floor.distance)
+            {
+                floor = hit;
+                found = true;
+            }
+        }
+        return found;
     }
 
 
@@ -644,14 +1104,15 @@ public class SceneVision : MonoBehaviour
         float y,
         string label,
         CapturedView capturedView,
+        Transform ignore,
         out RaycastHit hit
     )
     {
         float viewportX =
-            x / 1000f;
+            x / CoordinateScale;
 
         float viewportY =
-            1f - (y / 1000f);
+            1f - (y / CoordinateScale);
 
 
         Debug.Log(
@@ -668,7 +1129,7 @@ public class SceneVision : MonoBehaviour
 
         Debug.DrawRay(
             ray.origin,
-            ray.direction * 20f,
+            ray.direction * RaycastDistance,
             label == "OBJECT" ? new Color(1f, 0.55f, 0.1f) : Color.cyan,
             5f
         );
@@ -679,21 +1140,28 @@ public class SceneVision : MonoBehaviour
         int uiLayer = LayerMask.NameToLayer("UI");
         if (uiLayer >= 0)
             raycastLayers &= ~(1 << uiLayer);
-        bool found = Physics.Raycast(
-                ray,
-                out hit,
-                20f,
-                raycastLayers,
-                QueryTriggerInteraction.Ignore
-            );
+        // Nearest hit, looking past the ignored object (the toy being moved may stand in front of its box).
+        bool found = false;
+        hit = default;
+        foreach (RaycastHit candidate in Physics.RaycastAll(ray, RaycastDistance, raycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            if (ignore != null && candidate.collider.transform.IsChildOf(ignore))
+                continue;
+            if (!found || candidate.distance < hit.distance)
+            {
+                hit = candidate;
+                found = true;
+            }
+        }
         if (debugOverlay != null)
-            debugOverlay.ShowRaycastResult(label == "OBJECT", ray, found, hit);
+            debugOverlay.ShowRaycastResult(label == "OBJECT", ray, found, hit, found ? WholeObject(hit.collider).name : null);
         if (found)
         {
             Debug.Log(
                 "===== " + label + " HIT =====\n" +
                 "Object: " +
-                hit.collider.transform.name +
+                WholeObject(hit.collider).name +
+                " (part: " + hit.collider.transform.name + ")" +
                 "\n" +
                 "Hit Position: " +
                 hit.point +
@@ -703,23 +1171,22 @@ public class SceneVision : MonoBehaviour
             );
             return true;
         }
-        else
-        {
-            Debug.LogWarning(
-                label + " raycast hit nothing within 20 metres. Avatar task cancelled."
-            );
-            return false;
-        }
+        Debug.LogWarning(
+            label + " raycast hit nothing within " + RaycastDistance + " metres. Drone task cancelled."
+        );
+        return false;
     }
 
 
     JObject CreateCoordinateSchema()
     {
-        string[] fields = { "canExecute", "reason", "objectLabel", "destinationLabel",
+        string[] fields = { "canExecute", "needsClarification", "question", "reason", "objectLabel", "destinationLabel",
             "objectX", "objectY", "destinationX", "destinationY" };
         JObject properties = new JObject
         {
             ["canExecute"] = new JObject { ["type"] = "boolean" },
+            ["needsClarification"] = new JObject { ["type"] = "boolean" },
+            ["question"] = new JObject { ["type"] = "string", ["maxLength"] = QuestionMaxLength },
             ["reason"] = new JObject { ["type"] = "string", ["minLength"] = 1, ["maxLength"] = ReasonMaxLength },
             ["objectLabel"] = new JObject { ["type"] = "string", ["maxLength"] = LabelMaxLength },
             ["destinationLabel"] = new JObject { ["type"] = "string", ["maxLength"] = LabelMaxLength }
@@ -730,7 +1197,7 @@ public class SceneVision : MonoBehaviour
             {
                 ["type"] = "number",
                 ["minimum"] = 0,
-                ["maximum"] = 1000
+                ["maximum"] = (int)CoordinateScale
             };
         }
         return new JObject
@@ -743,21 +1210,85 @@ public class SceneVision : MonoBehaviour
     }
 
 
+    static string NormalizeModelJson(string text)
+    {
+        text = (text ?? string.Empty).Trim().TrimStart('\uFEFF').Trim();
+        if (text.StartsWith("```", System.StringComparison.Ordinal))
+        {
+            int lineEnd = text.IndexOf('\n');
+            if (lineEnd < 0 || !text.EndsWith("```", System.StringComparison.Ordinal))
+                throw new System.FormatException("Model returned an incomplete JSON code block.");
+            string header = text.Substring(0, lineEnd).Trim();
+            if (header != "```" && !string.Equals(header, "```json", System.StringComparison.OrdinalIgnoreCase))
+                throw new System.FormatException("Model returned an unsupported code block.");
+            int bodyStart = lineEnd + 1;
+            int bodyLength = text.Length - 3 - bodyStart;
+            if (bodyLength < 0)
+                throw new System.FormatException("Model returned an empty JSON code block.");
+            text = text.Substring(bodyStart, bodyLength).Trim().TrimStart('\uFEFF').Trim();
+        }
+        if (text.Length == 0)
+            throw new System.FormatException("Model response is empty.");
+        return text;
+    }
+
+    static bool TryReadPlainClarification(string text, out VisionCommandResult result)
+    {
+        result = null;
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        text = text.Trim();
+        if ("{[\"`<".IndexOf(text[0]) >= 0) return false;
+        bool asking = text.IndexOf('?') >= 0 || text.IndexOf('？') >= 0 ||
+            Regex.IsMatch(text,
+                @"\b(?:please|could you|can you)\s+(?:clarify|specify|confirm|describe|tell)|请.*(?:说明|确认|选择|描述)|你指的是",
+                RegexOptions.IgnoreCase);
+        if (!asking) return false;
+        // Natural-language output can only ask for clarification. It can never
+        // authorize movement or supply invented object/destination coordinates.
+        result = new VisionCommandResult {
+            canExecute = false, needsClarification = true,
+            question = Regex.Replace(text, @"\s+", " ").Trim(),
+            reason = "Model requested clarification in text.",
+            objectLabel = string.Empty, destinationLabel = string.Empty
+        };
+        return true;
+    }
+
     VisionCommandResult ParseVisionResult(string json)
     {
+        json = NormalizeModelJson(json);
+        if (json[0] != '{')
+        {
+            if (TryReadPlainClarification(json, out VisionCommandResult clarification)) return clarification;
+            throw new System.FormatException("Model returned text instead of a decision JSON object.");
+        }
         JObject values = JObject.Parse(json, new JsonLoadSettings
         {
             DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error
         });
-        if (values.Count != 8)
-            throw new System.FormatException("Expected exactly eight decision and coordinate fields.");
+        bool hasClarificationFields = values["needsClarification"] != null || values["question"] != null;
+        if (values.Count != (hasClarificationFields ? 10 : 8))
+            throw new System.FormatException("Expected ten decision/coordinate fields (or eight legacy fields).");
         JToken decision = values["canExecute"];
         if (decision == null || decision.Type != JTokenType.Boolean)
             throw new System.FormatException("Missing or non-boolean canExecute.");
         bool canExecute = decision.Value<bool>();
+        bool needsClarification = false;
+        string question = string.Empty;
+        if (hasClarificationFields)
+        {
+            if (values["needsClarification"] == null || values["needsClarification"].Type != JTokenType.Boolean)
+                throw new System.FormatException("Missing or non-boolean needsClarification.");
+            needsClarification = values["needsClarification"].Value<bool>();
+            if (canExecute && needsClarification)
+                throw new System.FormatException("A task cannot execute while awaiting clarification.");
+            question = ReadText(values, "question", QuestionMaxLength, needsClarification);
+        }
         return new VisionCommandResult
         {
             canExecute = canExecute,
+            needsClarification = needsClarification,
+            question = question,
             reason = ReadText(values, "reason", ReasonMaxLength, true),
             objectLabel = ReadText(values, "objectLabel", LabelMaxLength, canExecute),
             destinationLabel = ReadText(values, "destinationLabel", LabelMaxLength, canExecute),
@@ -774,10 +1305,11 @@ public class SceneVision : MonoBehaviour
         JToken value = values[field];
         if (value == null || value.Type != JTokenType.String)
             throw new System.FormatException("Missing or non-string field: " + field);
-        string text = value.Value<string>();
-        if (text.Length > maxLength)
+        string text = Regex.Replace(value.Value<string>(), @"\s+", " ").Trim();
+        // Questions and reasons are conversation content. Preserve their full text
+        // for later confirmations; only the on-screen display is shortened.
+        if (field != "reason" && field != "question" && text.Length > maxLength)
             throw new System.FormatException(field + " exceeds " + maxLength + " characters.");
-        text = text.Replace('\r', ' ').Replace('\n', ' ').Trim();
         if (requiredText && string.IsNullOrEmpty(text))
             throw new System.FormatException("Empty required text: " + field);
         return text;
@@ -792,8 +1324,8 @@ public class SceneVision : MonoBehaviour
         float coordinate = value.Value<float>();
         if (float.IsNaN(coordinate) || float.IsInfinity(coordinate))
             throw new System.FormatException("Non-finite coordinate: " + field);
-        if (coordinate < 0f || coordinate > 1000f)
-            Debug.LogWarning(field + " is outside [0,1000]; clamping: " + coordinate);
-        return Mathf.Clamp(coordinate, 0f, 1000f);
+        if (coordinate < 0f || coordinate > CoordinateScale)
+            throw new System.FormatException(field + " is outside [0," + CoordinateScale + "].");
+        return coordinate;
     }
 }
