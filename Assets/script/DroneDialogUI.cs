@@ -1,0 +1,303 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+// The drone's own display: a speech bubble beside it, a tag over the thing it asks about when it cannot point at
+// it, and a meter that fills while the user stares at it. Everything sits on the UI layer, which VLM captures and
+// raycasts skip, and turns to face the user at a constant angular size so it reads the same near and far.
+[DisallowMultipleComponent]
+public class DroneDialogUI : MonoBehaviour
+{
+    [Tooltip("The user's head; the display faces it. Falls back to the main camera.")]
+    public Transform viewer;
+    [Tooltip("Height of the bubble's title text as seen by the user, in degrees.")]
+    [Range(.5f, 3f)] public float titleDegrees = 1.5f;
+
+    const int TitleSize = 44, DetailSize = 34, HintSize = 28, TagSize = 64;
+    const float BubbleWidth = 560f, BubbleGap = .15f, MeterAbove = .45f, TagAbove = .08f;
+    const float MinScale = .0004f, MaxScale = .004f, CurrentTagEmphasis = 1.35f;
+    static readonly Color PanelColor = new Color(.03f, .05f, .08f, .92f);
+    static readonly Color DetailColor = new Color(.6f, .9f, 1f), HintColor = new Color(1f, 1f, 1f, .7f);
+    static readonly Color TagNormal = new Color(1f, 1f, 1f, .9f), TagCurrent = new Color(1f, .82f, .2f);
+    static readonly Color MeterColor = new Color(1f, .7f, .2f);
+
+    sealed class Tag
+    {
+        public Transform target;
+        public Renderer[] renderers;
+        public RectTransform rect;
+        public Image background, pointer;
+        public Text label;
+        public float emphasis = 1f;
+    }
+
+    Transform root;
+    Font font;
+    ClawDrone drone;
+    RectTransform bubble, tail, meter, meterFill;
+    Text title, detail, hint;
+    readonly List<Tag> tags = new List<Tag>();
+    float clearAt = -1f;
+    bool bubbleOnLeft;
+
+    public void Say(string titleText, string detailText = null, string hintText = null)
+    {
+        Build();
+        clearAt = -1f;
+        SetText(title, titleText); SetText(detail, detailText); SetText(hint, hintText);
+        bubble.gameObject.SetActive(true);
+    }
+
+    // A short acknowledgement that disappears by itself.
+    public void Flash(string titleText, float seconds = 2f)
+    {
+        Say(titleText);
+        clearAt = Time.time + seconds;
+    }
+
+    // keepFlash leaves a running acknowledgement (e.g. "Sorry, I can't do that.") to time out by itself.
+    public void Clear(bool keepFlash = false)
+    {
+        if (keepFlash && clearAt >= 0f) return;
+        clearAt = -1f;
+        if (bubble) bubble.gameObject.SetActive(false);
+    }
+
+    // 0..1 while the user stares at the drone; negative hides the meter.
+    public void SetGazeProgress(float fraction)
+    {
+        if (fraction < 0f) { if (meter) meter.gameObject.SetActive(false); return; }
+        Build();
+        meterFill.anchorMax = new Vector2(Mathf.Clamp01(fraction), 1f);
+        meter.gameObject.SetActive(true);
+    }
+
+    // Tags "1", "2", ... over the targets, or the same text over each when given.
+    public void ShowTags(IList<Transform> targets, string text = null)
+    {
+        ClearTags();
+        Build();
+        for (int i = 0; i < targets.Count; i++)
+            if (targets[i]) tags.Add(CreateTag(targets[i], text ?? (i + 1).ToString()));
+        HighlightTag(-1);
+    }
+
+    public void HighlightTag(int index)
+    {
+        for (int i = 0; i < tags.Count; i++)
+        {
+            Tag marker = tags[i];
+            marker.background.color = marker.pointer.color = i == index ? TagCurrent : TagNormal;
+            marker.emphasis = i == index ? CurrentTagEmphasis : 1f;
+        }
+    }
+
+    public void ClearTags()
+    {
+        foreach (Tag marker in tags)
+            if (marker.rect) Destroy(marker.rect.gameObject);
+        tags.Clear();
+    }
+
+    void LateUpdate()
+    {
+        if (clearAt >= 0f && Time.time >= clearAt) Clear();
+        Transform eye = viewer ? viewer : Camera.main ? Camera.main.transform : null;
+        if (!eye || !root) return;
+        if (bubble.gameObject.activeSelf) PlaceBubble(eye);
+        if (meter.gameObject.activeSelf) Place(meter, transform.position + Vector3.up * MeterAbove, eye, 1f);
+        foreach (Tag marker in tags)
+        {
+            bool visible = marker.target && marker.target.gameObject.activeInHierarchy;
+            if (marker.rect.gameObject.activeSelf != visible) marker.rect.gameObject.SetActive(visible);
+            if (visible) Place(marker.rect, TagAnchor(marker, eye), eye, marker.emphasis);
+        }
+    }
+
+    // Beside the drone at its own height: above it, a drone flying near the ceiling would push its words into it.
+    // The bubble keeps its side until a wall gets in the way and the other side is open.
+    void PlaceBubble(Transform eye)
+    {
+        if (!drone) drone = GetComponent<ClawDrone>();
+        Vector3 centre = drone ? transform.TransformPoint(drone.bodyCenter) : transform.position;
+        float radius = drone ? Mathf.Max(drone.bodyHalfExtents.x, drone.bodyHalfExtents.z) : .5f;
+        Vector3 away = centre - eye.position;
+        Vector3 right = Vector3.Cross(Vector3.up, away);
+        right = right.sqrMagnitude > 1e-6f ? right.normalized : eye.right;
+        float width = BubbleWidth * ScaleAt(away.magnitude);
+        float reach = radius + BubbleGap + width;
+        Vector3 side = bubbleOnLeft ? -right : right;
+        if (Blocked(centre, side, reach) && !Blocked(centre, -side, reach)) bubbleOnLeft = !bubbleOnLeft;
+        Place(bubble, centre + (bubbleOnLeft ? -right : right) * (radius + BubbleGap + width * .5f), eye, 1f);
+        // The tail points back at the drone.
+        tail.anchoredPosition = new Vector2((bubbleOnLeft ? .5f : -.5f) * BubbleWidth, 0f);
+    }
+
+    bool Blocked(Vector3 from, Vector3 direction, float distance)
+    {
+        foreach (RaycastHit hit in Physics.RaycastAll(from, direction, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            if (!hit.collider.transform.IsChildOf(transform)) return true;
+        return false;
+    }
+
+    // Keep TitleSize pixels at titleDegrees from the eye, so text neither shrinks far away nor swells up close.
+    void Place(RectTransform rect, Vector3 position, Transform eye, float emphasis)
+    {
+        Vector3 away = position - eye.position;
+        rect.position = position;
+        rect.localScale = Vector3.one * ScaleAt(away.magnitude) * emphasis;
+        if (away.sqrMagnitude > 1e-4f) rect.rotation = Quaternion.LookRotation(away, Vector3.up);
+    }
+
+    float ScaleAt(float distance)
+    {
+        return Mathf.Clamp(distance * Mathf.Tan(titleDegrees * Mathf.Deg2Rad) / TitleSize, MinScale, MaxScale);
+    }
+
+    // Over the thing and a little toward the user, so a claw pointing down at it does not hide the tag.
+    static Vector3 TagAnchor(Tag marker, Transform eye)
+    {
+        bool found = false; Bounds bounds = default;
+        foreach (Renderer part in marker.renderers)
+        {
+            if (!part || !part.enabled || !part.gameObject.activeInHierarchy) continue;
+            if (found) bounds.Encapsulate(part.bounds); else { bounds = part.bounds; found = true; }
+        }
+        if (!found) return marker.target.position + Vector3.up * TagAbove;
+        Vector3 top = new Vector3(bounds.center.x, bounds.max.y + TagAbove, bounds.center.z);
+        Vector3 toward = eye.position - top;
+        toward.y = 0f;
+        if (toward.sqrMagnitude > 1e-4f) top += toward.normalized * Mathf.Min(bounds.extents.x, bounds.extents.z);
+        return top;
+    }
+
+    // ---------- Construction ----------
+
+    void Build()
+    {
+        if (root) return;
+        font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        root = new GameObject(name + " Display").transform;
+
+        bubble = CreateCanvas("Bubble", new Vector2(BubbleWidth, 10f), new Vector2(.5f, .5f));
+        // A diamond on the edge facing the drone makes the panel read as the drone speaking.
+        tail = CreateImage("Tail", bubble, new Vector2(34f, 34f), PanelColor).rectTransform;
+        tail.localRotation = Quaternion.Euler(0f, 0f, 45f);
+        Image panel = CreateImage("Panel", bubble, new Vector2(BubbleWidth, 10f), PanelColor);
+        VerticalLayoutGroup layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+        layout.padding = new RectOffset(28, 28, 18, 22);
+        layout.spacing = 6f;
+        layout.childAlignment = TextAnchor.UpperCenter;
+        layout.childControlWidth = layout.childControlHeight = true;
+        layout.childForceExpandWidth = true;
+        layout.childForceExpandHeight = false;
+        panel.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        title = CreateText("Title", panel.rectTransform, TitleSize, Color.white, FontStyle.Bold);
+        detail = CreateText("Detail", panel.rectTransform, DetailSize, DetailColor, FontStyle.Normal);
+        hint = CreateText("Hint", panel.rectTransform, HintSize, HintColor, FontStyle.Italic);
+        bubble.gameObject.SetActive(false);
+
+        meter = CreateCanvas("Gaze Meter", new Vector2(240f, 74f), new Vector2(.5f, 0f));
+        RectTransform meterPanel = CreateImage("Panel", meter, new Vector2(240f, 74f), PanelColor).rectTransform;
+        meterPanel.anchorMin = meterPanel.anchorMax = meterPanel.pivot = new Vector2(.5f, 0f);
+        Text stop = CreateText("Label", meterPanel, 30, Color.white, FontStyle.Bold);
+        stop.text = "Stop?";
+        Stretch(stop.rectTransform, new Vector2(0f, .45f), Vector2.one);
+        RectTransform track = CreateImage("Track", meterPanel, Vector2.zero, new Color(1f, 1f, 1f, .2f)).rectTransform;
+        Stretch(track, new Vector2(.08f, .14f), new Vector2(.92f, .34f));
+        meterFill = CreateImage("Fill", track, Vector2.zero, MeterColor).rectTransform;
+        Stretch(meterFill, Vector2.zero, new Vector2(0f, 1f));
+        meter.gameObject.SetActive(false);
+    }
+
+    Tag CreateTag(Transform target, string text)
+    {
+        var marker = new Tag { target = target, renderers = target.GetComponentsInChildren<Renderer>() };
+        marker.rect = CreateCanvas("Tag " + text + " " + target.name, new Vector2(100f, 130f), new Vector2(.5f, 0f));
+        marker.pointer = CreateImage("Pointer", marker.rect, new Vector2(30f, 30f), TagNormal);
+        marker.pointer.rectTransform.anchorMin = marker.pointer.rectTransform.anchorMax = new Vector2(.5f, 0f);
+        marker.pointer.rectTransform.anchoredPosition = new Vector2(0f, 22f);
+        marker.pointer.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+        marker.background = CreateImage("Background", marker.rect, new Vector2(100f, 100f), TagNormal);
+        RectTransform square = marker.background.rectTransform;
+        square.anchorMin = square.anchorMax = square.pivot = new Vector2(.5f, 0f);
+        square.anchoredPosition = new Vector2(0f, 22f);
+        marker.label = CreateText("Number", square, TagSize, Color.black, FontStyle.Bold);
+        marker.label.text = text;
+        marker.label.alignment = TextAnchor.MiddleCenter;
+        Stretch(marker.label.rectTransform, Vector2.zero, Vector2.one);
+        return marker;
+    }
+
+    RectTransform CreateCanvas(string canvasName, Vector2 size, Vector2 pivot)
+    {
+        GameObject canvasObject = new GameObject(canvasName, typeof(RectTransform), typeof(Canvas));
+        canvasObject.layer = UILayer;
+        canvasObject.transform.SetParent(root, false);
+        Canvas canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        canvas.sortingOrder = 130;
+        RectTransform rect = canvasObject.GetComponent<RectTransform>();
+        rect.sizeDelta = size;
+        rect.pivot = pivot;
+        return rect;
+    }
+
+    Image CreateImage(string imageName, Transform parent, Vector2 size, Color color)
+    {
+        GameObject imageObject = new GameObject(imageName, typeof(RectTransform), typeof(Image));
+        imageObject.layer = UILayer;
+        RectTransform rect = imageObject.GetComponent<RectTransform>();
+        rect.SetParent(parent, false);
+        rect.sizeDelta = size;
+        Image image = imageObject.GetComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+        return image;
+    }
+
+    Text CreateText(string textName, Transform parent, int size, Color color, FontStyle style)
+    {
+        GameObject textObject = new GameObject(textName, typeof(RectTransform), typeof(Text));
+        textObject.layer = UILayer;
+        textObject.transform.SetParent(parent, false);
+        Text text = textObject.GetComponent<Text>();
+        text.font = font;
+        text.fontSize = size;
+        text.fontStyle = style;
+        text.color = color;
+        text.alignment = TextAnchor.UpperCenter;
+        text.horizontalOverflow = HorizontalWrapMode.Wrap;
+        text.verticalOverflow = VerticalWrapMode.Overflow;
+        text.supportRichText = false;
+        text.raycastTarget = false;
+        return text;
+    }
+
+    static void Stretch(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax)
+    {
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+    }
+
+    static void SetText(Text text, string value)
+    {
+        text.text = value ?? string.Empty;
+        text.gameObject.SetActive(!string.IsNullOrWhiteSpace(value));
+    }
+
+    static int UILayer => Mathf.Max(0, LayerMask.NameToLayer("UI"));
+
+    void OnDisable()
+    {
+        Clear();
+        SetGazeProgress(-1f);
+        ClearTags();
+    }
+
+    void OnDestroy()
+    {
+        if (root) Destroy(root.gameObject);
+    }
+}

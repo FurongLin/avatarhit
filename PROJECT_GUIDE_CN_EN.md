@@ -1,5 +1,31 @@
 # Unity VR/MR 语音视觉交互项目说明
 
+## 语音识别：本地 Whisper / Speech Recognition: Local Whisper
+
+`VoiceManager.speechEngine` 默认为 **Whisper**（可切回 Wit.ai）。`WhisperSpeechInput` 录麦克风、在约 1 秒停顿处切句，发给本地服务 `WhisperServer/whisper_server.py`（faster-whisper，CPU int8）；转写结果照常经过唤醒词、澄清和命令流程。进入 Play 时若服务未运行会自动启动（日志在 `WhisperServer/server.log`），退出 Unity 时自动关闭；也可用 `Tools/Voice/Stop Whisper Server`、`start_whisper_server.bat`。
+
+`VoiceManager.speechEngine` defaults to **Whisper** (Wit.ai remains selectable). `WhisperSpeechInput` records the microphone, cuts utterances at ~1 s pauses and sends them to the local server; results go through the same wake-word, clarification and command flow. The server starts with Play mode and stops when the Editor quits.
+
+| 模型 / Model (int8, CPU) | 每句耗时 / per sentence | 内存 / RAM | 说明 / Note |
+| --- | --- | --- | --- |
+| `small.en`（默认 / default） | ~1.5 s | ~0.4 GB | 合成语音测试中关键词 0 错 / 0 key-word errors on synthetic tests |
+| `medium.en` | ~3.9 s | ~0.9 GB | 真人识别不够准时再换 / switch if real speech needs it |
+| `large-v3-turbo` | ~4.7 s | ~0.9 GB | 在本机 CPU 上太慢 / too slow on this CPU |
+
+`vocabularyPrompt`（Leon、颜色、玩具名、box number …）显著减少唤醒词和物体名的误识别；`microphoneName` 可指定头显麦克风（Quest Link 下通常含 "Oculus"）。依赖：Python 3.14 + `faster-whisper`（已安装）。
+
+## 视觉模型：Gemini / Vision Model: Gemini
+
+`SceneVision.visionBackend` 默认为 **Gemini**（`geminiModel = gemini-3.8-flash`，`geminiThinkingLevel = low`），可切回本地 **Ollama**（`qwen3.5:4b`）。所有请求经 `SceneVisionModel.cs` 的 `AskModel`：主决策、精确定位、候选列表共用。API key 在 <https://aistudio.google.com/apikey> 创建，保存到 `UserSettings/GeminiApiKey.txt`（已被 git 忽略，改完无需重启），或设环境变量 `GEMINI_API_KEY`。精确定位和候选使用 Gemini 原生坐标（点 `[y, x]`，框 `[ymin, xmin, ymax, xmax]`，0–1000）。遇到 429 限流会按服务器给的等待时间自动重试一次；免费层的内容会被 Google 用于改进产品，正式实验前请对照伦理审批，必要时在 AI Studio 开通计费（付费层不用于训练、限额更高）。
+
+`SceneVision.visionBackend` defaults to **Gemini** (`gemini-3.8-flash`, thinking `low`); **Ollama** (`qwen3.5:4b`) stays selectable. Create a key at AI Studio and save it in `UserSettings/GeminiApiKey.txt` (git-ignored) or `GEMINI_API_KEY`. Location questions use Gemini's native `[y, x]` points and `[ymin, xmin, ymax, xmax]` boxes. A 429 is retried once after the server's retry delay. Free-tier content may be used by Google to improve its products; check this against the study's ethics approval, or enable billing.
+
+## 无人机的提问与纠正 / Drone Questions and Corrections
+
+- **无人机显示 / Drone display**：`DroneDialogUI`（运行时自动加到无人机上）在无人机侧面显示对话气泡，在 UI 层上，不进 VLM 截图也不挡射线，按距离保持固定视角大小。任务进行中不显示文字，避免"读字"被当成凝视。
+- **候选巡游 / Candidate tour**：目标不明确时，`SceneVisionShowing.cs` 让模型列出最多 `maxCandidates`（3）个候选包围框，每个框 9 条射线投票确定物体（或盒子），无人机按可能性依次飞到候选上方、放下爪子指着它、转向用户，问 "Is it this one?"。回答 yes / 序号（"number two"）→ 选定并直接执行（复用模型已给出的另一目标，只做一次精确定位）；no / next → 下一个；描述 → 模型带着整段对话重新判断；cancel → 取消。全部否定后改为文字提问。
+- **凝视纠正 / Gaze correction**：飞向物体途中（`FlyToSource`、`LowerClaw`），用户头部朝向对准无人机连续 `gazeDwellSeconds`（2 s）即停下、收爪、转向用户，问 "Is this the one you want?"（Quest 3 无眼动追踪，用头部朝向）。下达指令后须先移开视线 0.5 s 才开始计时；看无人机下方的物体不算看无人机；`showGazeMeter` 控制 "Stop?" 进度条。回答 yes / continue → 继续；no 或描述 → 静默取消并按对话重新判断（被否定的物体不再被选）；等待期间不计超时。
+
 ## 无人机后端 / Drone Backend
 
 > **当前只使用无人机。** 地面机器人与人形角色脚本（`RobotMove`、`MobileManipulator`、`AvatarMove`、`AvatarReachPose` 及 `RobotSceneIntegration` / `RobotIntegrationVerification` / `RobotReachDiagnostics`）已用 `#if LEGACY_GROUND_ROBOT` 整体注释掉；在 Scripting Define Symbols 中加入 `LEGACY_GROUND_ROBOT` 可恢复。`SceneVision` 在引用为空或失效时自动找到场景中的无人机，并为未挂组件的旧无人机补上 `ClawDrone` + `DroneMove`。下文关于移动底盘的章节仅作历史参考。
@@ -17,7 +43,7 @@ VoiceManager → SceneVision → DroneMove (任务状态机 / task) → ClawDron
 | 生成与接入 / Setup | `Tools/Generate Claw Drone Robot` 生成无人机并自动加 `ClawDrone` + `DroneMove`；`Tools/Robots/Connect Drone to Voice Tasks` 把 SceneVision 指向无人机并停用地面机器人（`Connect Robot to Voice Tasks` 可切回）。已有旧版无人机也可直接 Connect，会自动补组件。保存场景后生效。 |
 | 飞行 / Flight | 无需 NavMesh。只倾斜 `DroneBody`（视觉），根节点保持竖直，绳索始终垂直。路径：直线 → 升到巡航高度（地面上 `cruiseHeight`，受天花板限制）再平飞后下降 → 巡航高度绕行。机身用 BoxCast、吊爪与所持玩具用 CapsuleCast 检测障碍；飞行中遇到新障碍会悬停重规划。 |
 | 抓取 / Pick | 飞到玩具正上方（机身底部离玩具顶 `hoverClearance`，被家具挡住时就悬得更高、用更长的绳）；先检查绳索下放路径无遮挡（如玩具在桌下或书架格里会报错），张开三指、绞盘下放、合爪。至少两根可见指尖碰到玩具网格（`fingerContactTolerance`）连续两帧才抓住；小玩具被完全合拢的爪子包住也算。失败会重新对准，最多 `maxGraspAttempts` 次。 |
-| 放置 / Place | 收绳、规划到目的地上方，物体离表面 `carryClearance` 时悬停，检查下放路径后用绞盘把玩具放到 VLM 选中的表面点，开爪释放（恢复重力），收绳；`returnHomeAfterTask` 时飞回起点再报告 `Task completed`。 |
+| 放置 / Place | 收绳、规划到目的地上方，物体离表面 `carryClearance` 时悬停，检查下放路径后用绞盘把玩具放到 VLM 选中的表面点，开爪释放（恢复重力），收绳；随后在原地升到至少巡航高度并转向用户，报告 `Task completed` 后悬停、持续面向用户等待下一条指令（勾选 `returnHomeAfterTask` 则改为飞回起点）。物体放下后若再被打断，仍按完成处理。 / After placing, rise to cruise height in place, turn to the user and hover facing them until the next command (`returnHomeAfterTask` restores flying back to the start). |
 | 提问时 / Clarification | 整机原地转向用户相机。 |
 | 手动飞行 / Manual | 空闲时：I/K 前后、J/L 转向、U/O 升降、R/F 放绳/收绳、G 抓取/释放爪下的刚体。 |
 | 限制 / Limits | 绳长 `minCableLength`–`maxCableLength`（默认 0.12–1.6 m）；只能垂直下放，不能伸进有顶板的格子；任务取消时与地面机器人一致，把已抓玩具复位到原位置。 |

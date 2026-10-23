@@ -1,0 +1,610 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Text;
+using System.Text.RegularExpressions;
+using UnityEngine;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+
+// Clarifying by showing instead of words alone. When the model cannot tell which object (or box) the user means,
+// the drone flies to the likeliest candidates one by one and asks "Is it this one?" on its own display. When the
+// user stares at the drone on its way to the object, the task pauses and the user can confirm or correct it.
+public partial class SceneVision
+{
+    [Header("Clarify by showing")]
+    [Tooltip("When the target is unclear, the drone points at the likeliest candidates one by one and asks about each.")]
+    [SerializeField] private bool showCandidatesWithDrone = true;
+    [SerializeField, Range(1, 5)] private int maxCandidates = 3;
+
+    private struct Candidate
+    {
+        public string label;
+        public Transform target;
+        public Vector3 point;   // where to put things, for a destination
+    }
+
+    // A target the model located earlier in this conversation, with the image its point belongs to,
+    // so a choice from the candidates needs no new full decision.
+    private sealed class Evidence
+    {
+        public string label;
+        public float x, y;
+        public string image;
+        public CapturedView view;
+    }
+
+    private readonly List<Candidate> tour = new List<Candidate>();
+    private int tourIndex = -1;
+    private bool tourForDestination, waitingForShowArrival;
+    private Transform pinnedSource, pinnedDestination;
+    private Vector3 pinnedDestinationPoint;
+    private Evidence knownObject, knownDestination;
+    private readonly HashSet<Transform> rejectedTargets = new HashSet<Transform>();
+    private readonly List<string> rejectedLabels = new List<string>();
+    private DroneDialogUI dialog;
+
+    // The running task's conversation, restored when the user stops the drone to correct it.
+    private readonly List<VisionMessage> taskConversation = new List<VisionMessage>();
+    private string taskCommand = string.Empty, taskHistory = string.Empty;
+    private Transform taskSource;
+
+    private bool Touring => tourIndex >= 0;
+    private const float CandidateTolerance = 0.06f;
+
+    // Whole replies only, after trailing punctuation is removed: "yes, the pink one" is a description, not a bare yes.
+    private static readonly Regex YesReply = new Regex(
+        @"^(?:yes|yeah|yep|yup|sure|ok|okay|correct|right|exactly|this one|that one|it is|that'?s (?:it|right|correct|the one)|是|是的|对|对的|没错|就是它|就是这个|好的?)" +
+        @"(?:[\s,.!]+(?:please|thanks|thank you|this one|that one|it is|that'?s (?:it|right|the one)|go ahead|continue))*$",
+        RegexOptions.IgnoreCase);
+    private static readonly Regex NoReply = new Regex(
+        @"^(?:no|nope|nah|not (?:this|that|it)(?: one)?|wrong(?: one)?|next(?: one)?|the next one|another one|不是|不对|错了|下一个|换一个)" +
+        @"(?:[\s,.!]+(?:please|thanks|no|nope|next(?: one)?|not (?:this|that|it)(?: one)?|wrong(?: one)?|another one))*$",
+        RegexOptions.IgnoreCase);
+    private static readonly Regex BackReply = new Regex(@"^(?:go back|back|(?:the )?previous(?: one)?|上一个)$", RegexOptions.IgnoreCase);
+    private static readonly Regex ContinueReply = new Regex(
+        @"^(?:continue|go on|go ahead|keep going|carry on|proceed|fine|it'?s fine|that'?s fine|继续|没事|没问题)(?:[\s,.!]+(?:please|thanks))*$",
+        RegexOptions.IgnoreCase);
+    private static readonly Regex NumberReply = new Regex(
+        @"^(?:(?:it'?s|it is|i mean|the)\s+)*(?:(?:number|option|candidate|no\.?|#)\s*)?(1|2|3|4|5|one|two|three|four|five|first|second|third|fourth|fifth|last|1st|2nd|3rd|4th|5th)(?:\s+one)?(?:[\s,.!]+please)?$" +
+        @"|^第?([一二三四五12345])(?:个|号)$",
+        RegexOptions.IgnoreCase);
+    // "No" or "no, the brown one": either way the one shown is not it.
+    private static readonly Regex StartsWithNo = new Regex(@"^(?:(?:no|nope|nah|not (?:this|that|it)|wrong)\b|不是|不对|错了)", RegexOptions.IgnoreCase);
+    private static readonly Regex MentionsPlace = new Regex(@"\b(?:in|into|on|onto|to|inside)\b|里|上", RegexOptions.IgnoreCase);
+
+
+    void Update()
+    {
+        if (Touring && waitingForShowArrival && robotMove != null && robotMove.IsShowingTarget)
+            AskAboutCandidate();
+    }
+
+
+    // ---------- Finding candidates ----------
+
+    // Ask the model which things the user could mean, then keep those a ray reaches: whole toys for the object,
+    // boxes (their inside floor) for the destination. Candidates the user turned down are left out.
+    IEnumerator FindCandidates(string base64Image, CapturedView view, VisionCommandResult result)
+    {
+        // The model asks about the object first; it is settled once picked or named, then the box is unclear.
+        tourForDestination = pinnedSource != null || (pinnedDestination == null &&
+            !string.IsNullOrWhiteSpace(result.objectLabel) && string.IsNullOrWhiteSpace(result.destinationLabel));
+        PublishTaskStatus("Finding the likeliest " + (tourForDestination ? "boxes" : "objects") + " to show you...");
+        Say("Hmm, which one?", "Let me find the likeliest ones...");
+        if (debugOverlay != null)
+            debugOverlay.ShowMessage("Finding candidates to show the user...");
+
+        string said = "A user gave this instruction to a flying drone: \"" + PendingOriginalCommand + "\"";
+        string latest = LatestUserReply();
+        if (latest.Length > 0 && latest != PendingOriginalCommand)
+            said += " and then said: \"" + latest + "\"";
+        string question = tourForDestination
+            ? said + ". The drone knows which object to move but not where to put it, so it asked: \"" + result.question + "\". " +
+              "List up to " + maxCandidates + " numbered boxes the user may mean, most likely first. Each box has a white sign " +
+              "above it that shows its number. For each box give the label \"box N\" and the bounding box of its white number sign. "
+            : said + ". It is not clear which object the user means; the drone asked: \"" + result.question + "\". " +
+              "List up to " + maxCandidates + " different objects in the image that the user could mean, most likely first. " +
+              "Each must match every word the user said about the object (its kind, color and position). Give each a short " +
+              "label that tells it apart from the others by color and position, e.g. \"brown teddy bear next to box 2\", " +
+              "and its bounding box. ";
+        if (rejectedLabels.Count > 0)
+            question += "The user already said it is not: " + string.Join("; ", rejectedLabels) + ". ";
+        question += BoxWording + " Ignore text overlays and the flying drone itself; toy robots are ordinary toys.";
+
+        JObject reply = null;
+        yield return AskAboutImage(question, base64Image, CreateCandidateSchema(), answer => reply = answer);
+        JArray listed = reply != null ? reply["candidates"] as JArray : null;
+        if (listed == null)
+            yield break;
+        Debug.Log("[SceneVision] Candidates from the model: " + listed.ToString(Formatting.None));
+        foreach (JToken item in listed)
+        {
+            if (!(item is JObject entry))
+                continue;
+            try
+            {
+                string label = Regex.Replace(entry.Value<string>("label") ?? string.Empty, @"\s+", " ").Trim();
+                if (label.Length > 0 && TryReadBox(entry, out Rect box))
+                    AddCandidate(ShortText(label, LabelMaxLength), box, view);
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning("[SceneVision] Skipping an unreadable candidate: " + exception.Message);
+            }
+        }
+    }
+
+    string LatestUserReply()
+    {
+        for (int i = conversation.Count - 1; i > 0; i--)
+            if (conversation[i].role == "user")
+            {
+                string text = conversation[i].content.Trim().TrimEnd(TerminalPunctuation).Trim();
+                if (!YesReply.IsMatch(text) && !NoReply.IsMatch(text))
+                    return conversation[i].content.Trim();
+            }
+        return string.Empty;
+    }
+
+    // Rays across the model's box vote for what it means (the centre counts twice): its centre alone often lands on
+    // a neighbouring toy. A box that mostly covers something already turned down is not a new candidate.
+    void AddCandidate(string label, Rect box, CapturedView view)
+    {
+        if (tour.Count >= maxCandidates || box.xMin < 0f || box.xMax > CoordinateScale || box.yMin < 0f || box.yMax > CoordinateScale)
+            return;
+        var votes = new Dictionary<Transform, int>();
+        var places = new Dictionary<Transform, Vector3>();
+        for (int i = 1; i <= 3; i++)
+            for (int j = 1; j <= 3; j++)
+            {
+                Ray ray = view.ViewportPointToRay(Mathf.Lerp(box.xMin, box.xMax, i / 4f) / CoordinateScale,
+                    1f - Mathf.Lerp(box.yMin, box.yMax, j / 4f) / CoordinateScale);
+                Vector3 point = Vector3.zero;
+                if (!(tourForDestination ? TryBoxAlong(ray, out Transform target, out point) : TryToyAlong(ray, out target)))
+                    continue;
+                votes.TryGetValue(target, out int count);
+                votes[target] = count + (i == 2 && j == 2 ? 2 : 1);
+                places[target] = point;
+            }
+        Transform best = null;
+        foreach (KeyValuePair<Transform, int> vote in votes)
+            if (best == null || vote.Value > votes[best])
+                best = vote.Key;
+        // A small toy the box only just misses.
+        if (best == null && !tourForDestination && TryToyNear(view.ViewportPointToRay(box.center.x / CoordinateScale,
+                1f - box.center.y / CoordinateScale), out Transform near))
+            best = near;
+        if (best == null)
+        {
+            Debug.Log("[SceneVision] Candidate \"" + label + "\" in " + box + " reached no " + (tourForDestination ? "box." : "pickable toy."));
+            return;
+        }
+        if (rejectedTargets.Contains(best) || best == pinnedSource)
+            return;
+        foreach (Candidate known in tour)
+            if (known.target == best)
+                return;
+        tour.Add(new Candidate { label = label, target = best, point = places.TryGetValue(best, out Vector3 place) ? place : Vector3.zero });
+        Debug.Log("[SceneVision] Candidate " + tour.Count + ": \"" + label + "\" -> " + best.name +
+            (votes.Count > 0 ? " (" + votes[best] + " of 10 votes)" : " (near miss)"));
+    }
+
+    // The toy the ray reaches first.
+    bool TryToyAlong(Ray ray, out Transform toy)
+    {
+        toy = null;
+        if (!NearestVisionHit(ray, out RaycastHit hit))
+            return false;
+        Rigidbody body = WholeBody(hit.collider);
+        if (body == null || body.isKinematic)
+            return false;
+        toy = body.transform;
+        return true;
+    }
+
+    bool TryToyNear(Ray ray, out Transform toy)
+    {
+        toy = null;
+        float best = float.PositiveInfinity;
+        foreach (RaycastHit near in Physics.SphereCastAll(ray, CandidateTolerance, RaycastDistance, VisionLayers, QueryTriggerInteraction.Ignore))
+        {
+            Rigidbody body = WholeBody(near.collider);
+            if (body == null || body.isKinematic || IsRobotPart(near.collider) || near.distance >= best)
+                continue;
+            best = near.distance;
+            toy = body.transform;
+        }
+        return toy != null;
+    }
+
+    // The first box along the ray, looking past toys in front of it but not through walls or the floor.
+    bool TryBoxAlong(Ray ray, out Transform box, out Vector3 point)
+    {
+        box = null;
+        point = Vector3.zero;
+        RaycastHit[] hits = Physics.RaycastAll(ray, RaycastDistance, VisionLayers, QueryTriggerInteraction.Ignore);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        foreach (RaycastHit hit in hits)
+        {
+            if (IsRobotPart(hit.collider) || (pinnedSource != null && hit.collider.transform.IsChildOf(pinnedSource)))
+                continue;
+            if (TryBoxOf(hit.collider, out box))
+            {
+                if (!TryBoxFloor(box, pinnedSource, out RaycastHit floor))
+                    return false;
+                point = floor.point;
+                return true;
+            }
+            if (WholeBody(hit.collider) == null)
+                return false;
+        }
+        return false;
+    }
+
+    bool NearestVisionHit(Ray ray, out RaycastHit nearest)
+    {
+        nearest = default;
+        bool found = false;
+        foreach (RaycastHit hit in Physics.RaycastAll(ray, RaycastDistance, VisionLayers, QueryTriggerInteraction.Ignore))
+        {
+            if (IsRobotPart(hit.collider) || (found && hit.distance >= nearest.distance))
+                continue;
+            nearest = hit;
+            found = true;
+        }
+        return found;
+    }
+
+    // The robot itself is never what the user points at.
+    bool IsRobotPart(Collider collider)
+    {
+        return robotMove != null && collider.transform.IsChildOf(robotMove.transform);
+    }
+
+    static int VisionLayers
+    {
+        get
+        {
+            // Debug canvases and the drone's display use UI; they must never become a target.
+            int uiLayer = LayerMask.NameToLayer("UI");
+            return uiLayer >= 0 ? Physics.DefaultRaycastLayers & ~(1 << uiLayer) : Physics.DefaultRaycastLayers;
+        }
+    }
+
+    JObject CreateCandidateSchema()
+    {
+        return new JObject
+        {
+            ["type"] = "object",
+            ["properties"] = new JObject
+            {
+                ["candidates"] = new JObject { ["type"] = "array", ["maxItems"] = 5, ["items"] = BoxItemSchema() }
+            },
+            ["required"] = new JArray("candidates")
+        };
+    }
+
+
+    // ---------- Showing candidates ----------
+
+    void BeginTour(VisionCommandResult result)
+    {
+        IsAwaitingClarification = true;
+        AttendToUser();
+        var intro = new StringBuilder("I will show you the possible " + (tourForDestination ? "boxes" : "ones") + " one at a time: ");
+        for (int i = 0; i < tour.Count; i++)
+            intro.Append(i == 0 ? "" : ", ").Append(i + 1).Append(") ").Append(tour[i].label);
+        Debug.Log("[SceneVision] Showing " + tour.Count + " candidates instead of only asking: " + result.question);
+        ShowCandidate(0, intro.Append(". ").ToString());
+        ClarificationRequested?.Invoke(ClarificationQuestion);
+    }
+
+    void ShowCandidate(int index, string intro = "")
+    {
+        tourIndex = index;
+        Candidate candidate = tour[index];
+        ClarificationQuestion = "Is it this one: " + candidate.label + "?";
+        conversation.Add(new VisionMessage { role = "assistant", content = intro + ClarificationQuestion });
+        waitingForShowArrival = robotMove != null && robotMove.TryShowTarget(candidate.target);
+        // The drone pointing at it is the marker; only when it cannot fly there does a tag mark the candidate.
+        DroneDialogUI display = Dialog();
+        if (display != null)
+        {
+            if (waitingForShowArrival)
+                display.ClearTags();
+            else
+            {
+                display.ShowTags(new[] { candidate.target }, "?");
+                display.HighlightTag(0);
+            }
+        }
+        if (waitingForShowArrival)
+            Say(index == 0 ? "Let me show you..." : "Then maybe this one...", candidate.label + "  " + Counter());
+        else
+            AskAboutCandidate();
+        LastTaskStatus = "Task: Is it this one? " + Counter() + "\n" + (tourForDestination ? "Destination: " : "Object: ") +
+            candidate.label + "\nSay yes or no, or describe it; say cancel to stop.";
+        TaskStatusChanged?.Invoke(LastTaskStatus);
+        if (debugOverlay != null)
+            debugOverlay.ShowMessage("Showing candidate " + Counter() + ": " + candidate.label);
+    }
+
+    void AskAboutCandidate()
+    {
+        waitingForShowArrival = false;
+        Say("Is it this one?", tour[tourIndex].label + "  " + Counter(), "Say yes or no, or describe the one you want");
+    }
+
+    string Counter()
+    {
+        return "(" + (tourIndex + 1) + " of " + tour.Count + ")";
+    }
+
+    // Returns false when the reply belongs to the normal path: cancel, a new command, or a description for the model.
+    bool HandleTourReply(string reply)
+    {
+        string text = reply.Trim().TrimEnd(TerminalPunctuation).Trim();
+        if (IsCancellation(reply))
+            return false;
+        if (IsNewTransferCommand(text) && MentionsPlace.IsMatch(text))
+        {
+            EndTour();
+            return false;
+        }
+        Match number = NumberReply.Match(text);
+        int chosen = number.Success ? CandidateNumber(number) : 0;
+        if (chosen > 0 && chosen <= tour.Count)
+            ChooseCandidate(chosen - 1, reply);
+        else if (YesReply.IsMatch(text))
+            ChooseCandidate(tourIndex, reply);
+        else if (NoReply.IsMatch(text))
+            RejectCandidate(reply);
+        else if (BackReply.IsMatch(text) && tourIndex > 0)
+        {
+            RecordReply(reply);
+            ShowCandidate(tourIndex - 1);
+        }
+        else
+        {
+            // A description: let the model decide from a fresh look, with the whole conversation.
+            if (StartsWithNo.IsMatch(text))
+                Reject(tour[tourIndex].target, tour[tourIndex].label);
+            EndTour();
+            Say("Let me look again...");
+            return false;
+        }
+        return true;
+    }
+
+    void Reject(Transform target, string label)
+    {
+        rejectedTargets.Add(target);
+        rejectedLabels.Add(label);
+    }
+
+    int CandidateNumber(Match match)
+    {
+        string word = (match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value).ToLowerInvariant();
+        switch (word)
+        {
+            case "1": case "one": case "first": case "1st": case "一": return 1;
+            case "2": case "two": case "second": case "2nd": case "二": return 2;
+            case "3": case "three": case "third": case "3rd": case "三": return 3;
+            case "4": case "four": case "fourth": case "4th": case "四": return 4;
+            case "5": case "five": case "fifth": case "5th": case "五": return 5;
+            case "last": return tour.Count;
+            default: return 0;
+        }
+    }
+
+    void RejectCandidate(string reply)
+    {
+        Reject(tour[tourIndex].target, tour[tourIndex].label);
+        RecordReply(reply);
+        for (int next = tourIndex + 1; next < tour.Count; next++)
+            if (!rejectedTargets.Contains(tour[next].target))
+            {
+                ShowCandidate(next);
+                return;
+            }
+        // Every candidate was turned down: ask in words, and the model looks again with the whole conversation.
+        EndTour();
+        BeginClarification(new VisionCommandResult
+        {
+            needsClarification = true,
+            question = "Which one do you want then? Please describe it, for example its color or what it is next to."
+        });
+    }
+
+    void ChooseCandidate(int index, string reply)
+    {
+        Candidate chosen = tour[index];
+        bool choseDestination = tourForDestination;
+        if (choseDestination)
+        {
+            pinnedDestination = chosen.target;
+            pinnedDestinationPoint = chosen.point;
+            destinationLabel = chosen.label;
+        }
+        else
+        {
+            pinnedSource = chosen.target;
+            objectLabel = chosen.label;
+        }
+        Debug.Log("[SceneVision] The user chose candidate " + (index + 1) + ": " + chosen.label + " (" + chosen.target.name + ")");
+        RecordReply(reply + " (the " + chosen.label + ")");
+        IsAwaitingClarification = false;
+        EndTour();
+        Say("OK, this one!", chosen.label);
+        string command = "Original transfer command: " + PendingOriginalCommand + "\nClarification conversation:" + clarificationHistory;
+        StartVisionStep(command, ChoiceStep(command, choseDestination), "Chosen: " + chosen.label);
+    }
+
+    // Use what the model already located for the other target; ask it again with the whole conversation only when
+    // nothing usable is known. The chosen target stays pinned either way.
+    IEnumerator ChoiceStep(string command, bool choseDestination)
+    {
+        bool otherPinned = choseDestination ? pinnedSource != null : pinnedDestination != null;
+        Evidence other = otherPinned ? null : choseDestination ? knownObject : knownDestination;
+        if (!otherPinned && other == null)
+        {
+            yield return CaptureAndAsk(command);
+            yield break;
+        }
+        var result = new VisionCommandResult
+        {
+            canExecute = true,
+            reason = "Chosen by the user from the candidates the drone showed.",
+            objectLabel = objectLabel == NotSelected ? string.Empty : objectLabel,
+            destinationLabel = destinationLabel == NotSelected ? string.Empty : destinationLabel
+        };
+        CapturedView view = default;
+        if (other != null)
+        {
+            view = other.view;
+            if (choseDestination)
+            {
+                result.objectLabel = other.label; result.objectX = other.x; result.objectY = other.y;
+            }
+            else
+            {
+                result.destinationLabel = other.label; result.destinationX = other.x; result.destinationY = other.y;
+            }
+            if (refinePointsWithShortQuestions)
+            {
+                PublishTaskStatus("Locating the " + (choseDestination ? "object" : "destination") + " precisely...");
+                yield return RefinePoint(other.image, result, !choseDestination);
+            }
+        }
+        HandleDecision(result, command, view);
+    }
+
+    void EndTour()
+    {
+        if (!Touring && tour.Count == 0)
+            return;
+        tour.Clear();
+        tourIndex = -1;
+        waitingForShowArrival = false;
+        if (dialog != null)
+            dialog.ClearTags();
+        if (robotMove != null)
+            robotMove.StopShowing();
+    }
+
+    void RememberEvidence(VisionCommandResult result, string image, CapturedView view)
+    {
+        if (!string.IsNullOrWhiteSpace(result.objectLabel) && (result.objectX > 0f || result.objectY > 0f))
+            knownObject = new Evidence { label = result.objectLabel, x = result.objectX, y = result.objectY, image = image, view = view };
+        if (!string.IsNullOrWhiteSpace(result.destinationLabel) && (result.destinationX > 0f || result.destinationY > 0f))
+            knownDestination = new Evidence { label = result.destinationLabel, x = result.destinationX, y = result.destinationY, image = image, view = view };
+    }
+
+
+    // ---------- Correction after a stare ----------
+
+    void RememberTask(Transform source)
+    {
+        taskCommand = PendingOriginalCommand;
+        taskHistory = clarificationHistory;
+        taskConversation.Clear();
+        taskConversation.AddRange(conversation);
+        taskSource = source;
+    }
+
+    // The drone stopped because the user stared at it: continue the task's conversation with a question.
+    void OnCorrectionRequested()
+    {
+        if (!trackingAvatarTask || robotMove == null || !robotMove.IsAwaitingCorrection)
+            return;
+        conversation.Clear();
+        conversation.AddRange(taskConversation);
+        PendingOriginalCommand = taskCommand;
+        clarificationHistory = taskHistory;
+        BeginClarification(new VisionCommandResult
+        {
+            needsClarification = true,
+            question = "You looked at me, so I stopped. I was going to pick up the " + objectLabel + ". Is this the one you want?"
+        });
+        Say("Is this the one you want?", objectLabel, "Say yes to continue, no, or tell me which one");
+        DroneDialogUI display = Dialog();
+        if (display != null && taskSource != null)
+        {
+            display.ShowTags(new[] { taskSource }, "?");
+            display.HighlightTag(0);
+        }
+    }
+
+    // Returns false when the reply belongs to the normal path, after the paused task has been dropped.
+    bool HandleCorrectionReply(string reply)
+    {
+        string text = reply.Trim().TrimEnd(TerminalPunctuation).Trim();
+        if (YesReply.IsMatch(text) || ContinueReply.IsMatch(text))
+        {
+            EndClarification();
+            Flash("OK, continuing.");
+            if (robotMove.TryResumeTask())
+                PublishTaskStatus("Continuing to the object.");
+            return true;
+        }
+        // Cancel, a new command, "no" or a description of the right one: the paused task is not a failure.
+        trackingAvatarTask = false;
+        robotMove.CancelTask("Stopped for a correction.");
+        if (dialog != null)
+            dialog.ClearTags();
+        if (StartsWithNo.IsMatch(text) && taskSource != null)
+            Reject(taskSource, objectLabel);
+        if (!IsCancellation(reply) && !IsNewTransferCommand(text))
+            Say("Let me look again...");
+        return false;
+    }
+
+
+    // ---------- Shared ----------
+
+    // Keep the drone's face on the user while it asks.
+    void AttendToUser()
+    {
+        if (attentionRobot != null)
+            attentionRobot.ClearHeadAttentionTarget(attentionTarget);
+        attentionRobot = robotMove;
+        attentionTarget = captureCamera != null ? captureCamera.transform : robotMove != null ? robotMove.player : null;
+        if (attentionRobot != null && attentionTarget != null)
+            attentionRobot.SetHeadAttentionTarget(attentionTarget);
+    }
+
+    void RecordReply(string reply)
+    {
+        clarificationHistory += "\nRobot question: " + ClarificationQuestion + "\nUser clarification: " + reply;
+        conversation.Add(new VisionMessage { role = "user", content = reply });
+    }
+
+    DroneDialogUI Dialog()
+    {
+        if (robotMove == null)
+            return null;
+        if (dialog == null || dialog.gameObject != robotMove.gameObject)
+        {
+            dialog = robotMove.GetComponent<DroneDialogUI>();
+            if (dialog == null)
+                dialog = robotMove.gameObject.AddComponent<DroneDialogUI>();
+        }
+        if (dialog.viewer == null && captureCamera != null)
+            dialog.viewer = captureCamera.transform;
+        return dialog;
+    }
+
+    void Say(string title, string detail = null, string hint = null)
+    {
+        DroneDialogUI display = Dialog();
+        if (display != null)
+            display.Say(title, detail, hint);
+    }
+
+    void Flash(string title, float seconds = 2.5f)
+    {
+        DroneDialogUI display = Dialog();
+        if (display != null)
+            display.Flash(title, seconds);
+    }
+}

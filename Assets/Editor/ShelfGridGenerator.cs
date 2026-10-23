@@ -71,13 +71,13 @@ public class ShelfGridGenerator : EditorWindow
             insideAnchor.transform.SetParent(gridUnit.transform);
             insideAnchor.transform.localPosition = new Vector3(0, boardThickness + 0.08f, 0);
 
-            // 4. 顶部大号牌（关闭碰撞体 hasCollider: false，防止挡住机械臂或射线）
+            // 4. 顶部大号牌：带碰撞体，VLM 射线点到号牌时 SceneVision 把它当成这个格子（放进格子内底）
             float signCenterY = cellHeight + (signHeight / 2f) + 0.01f;
             float signFrontZ  = -cellDepth / 2f + 0.02f;
 
             CreateBox($"SignBoard_{i:D2}", gridUnit.transform,
                 new Vector3(0, signCenterY, signFrontZ),
-                new Vector3(signWidth, signHeight, 0.02f), matSignPlate, hasCollider: false);
+                new Vector3(signWidth, signHeight, 0.02f), matSignPlate, hasCollider: true);
 
             // 5. 超大数字
             GameObject textObj = new GameObject($"Big_Number_Text_{i:D2}");
@@ -117,15 +117,10 @@ public class ShelfGridGenerator : EditorWindow
                 BoxCollider parentCol = gridUnit.GetComponent<BoxCollider>();
                 if (parentCol != null) Undo.DestroyObjectImmediate(parentCol);
 
-                // 2. 确保 5 面墙壁有独立薄片 BoxCollider，且号牌没有碰撞体
+                // 2. 确保 5 面墙壁和号牌都有独立 BoxCollider（射线点到号牌也算这个格子）
                 foreach (Transform child in gridUnit.transform)
                 {
-                    if (child.name.StartsWith("SignBoard"))
-                    {
-                        Collider signCol = child.GetComponent<Collider>();
-                        if (signCol != null) Undo.DestroyObjectImmediate(signCol);
-                    }
-                    else if (child.name.Contains("Wall") || child.name.Contains("Board"))
+                    if (child.name.Contains("Wall") || child.name.Contains("Board"))
                     {
                         if (child.GetComponent<BoxCollider>() == null)
                             Undo.AddComponent<BoxCollider>(child.gameObject);

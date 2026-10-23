@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-public class SceneVision : MonoBehaviour
+public partial class SceneVision : MonoBehaviour
 {
     public Camera captureCamera;
     [UnityEngine.Serialization.FormerlySerializedAs("avatarMove")]
@@ -16,12 +16,14 @@ public class SceneVision : MonoBehaviour
     public RobotTaskRunner robotMove;
     [Header("Vision debug")]
     [SerializeField] private bool showVisionDebug = true;
-    [Header("Numbered boxes")]
-    [Tooltip("When the request names a numbered box (\"box 2\", \"2号箱子\"), put the object on that box's inside floor " +
-        "instead of trusting the VLM point, which often lands on a number sign or the neighbouring box.")]
-    [SerializeField] private bool resolveNumberedBoxes = true;
-    [Tooltip("Scene object name of box N; {0} is the number.")]
-    [SerializeField] private string numberedBoxName = "Grid_Unit_{0:D2}";
+    [Header("Boxes")]
+    [Tooltip("Scene objects whose name starts with this are boxes: a destination ray hitting any of their parts " +
+        "(number sign, side, rim) places the object on the box's inside floor.")]
+    [SerializeField] private string boxNamePrefix = "Grid_Unit_";
+    [Header("Precise points")]
+    [Tooltip("After the model decides what to move and where, ask it once more per target with a short, location-only " +
+        "question on the same image. A small model locates far better this way than inside the long task prompt.")]
+    [SerializeField] private bool refinePointsWithShortQuestions = true;
     public event System.Action<string> TaskStatusChanged;
     public event System.Action<string> ClarificationRequested;
     public string LastTaskStatus { get; private set; } = "Task: Idle\nObject: " + NotSelected + "\nDestination: " + NotSelected;
@@ -51,8 +53,9 @@ public class SceneVision : MonoBehaviour
     private const int LabelMaxLength = 48;
     private const int ReasonMaxLength = 120;
     private const int QuestionMaxLength = 160;
-    private const int CaptureWidth = 640;
-    private const int CaptureHeight = 480;
+    // Qwen-VL needs at least ~1024 image tokens to ground small targets; 1280x960 gives about 1200 (640x480 gave 300).
+    private const int CaptureWidth = 1280;
+    private const int CaptureHeight = 960;
     private const int RequestTimeoutSeconds = 120;
     private const float CoordinateScale = 1000f;
     private const float RaycastDistance = 20f;
@@ -94,7 +97,8 @@ public class SceneVision : MonoBehaviour
         "do not drop or broaden them to make a nearby object or region fit the command. " +
         "Do not require a wake word; it has already been handled before this request. " +
         "Use the image itself; do not rely on Unity GameObject names. " +
-        "Ignore HUD overlays or text as physical objects. Accept polite requests such as " +
+        "Ignore HUD overlays or text as physical objects. The quadcopter drone hovering in the air carries out the task and is " +
+        "not a toy: never choose it as the object or the destination. Toy robots on the floor are ordinary toys. Accept polite requests such as " +
         "'could you put the bear...' and 'please move...'. Discard fillers or irrelevant background words " +
         "if one clear transfer instruction remains. A dropped or misheard action word is acceptable " +
         "only when the moving intention and BOTH targets remain unambiguous. Do not require exact noun spelling, " +
@@ -249,7 +253,7 @@ public class SceneVision : MonoBehaviour
         // Scene objects may not exist yet during OnEnable.
         ResolveDrone();
         RegisterRobotEvents();
-        StartCoroutine(PreloadModel());
+        StartCoroutine(PrepareModel());
     }
 
 
@@ -336,14 +340,20 @@ public class SceneVision : MonoBehaviour
         UnregisterRobotEvents();
         registeredRobot = robotMove;
         if (registeredRobot != null)
+        {
             registeredRobot.TaskStatusChanged += OnRobotTaskStatusChanged;
+            registeredRobot.CorrectionRequested += OnCorrectionRequested;
+        }
     }
 
 
     void UnregisterRobotEvents()
     {
         if (registeredRobot != null)
+        {
             registeredRobot.TaskStatusChanged -= OnRobotTaskStatusChanged;
+            registeredRobot.CorrectionRequested -= OnCorrectionRequested;
+        }
         registeredRobot = null;
     }
 
@@ -359,10 +369,12 @@ public class SceneVision : MonoBehaviour
         {
             commandFailureReported = true;
             trackingAvatarTask = false;
+            Flash("Sorry, I couldn't finish that.", 3f);
         }
         else if (status == "Task completed")
         {
             trackingAvatarTask = false;
+            Flash("Done!");
         }
     }
 
@@ -393,19 +405,25 @@ public class SceneVision : MonoBehaviour
             LogCommandCannotExecute(userCommand, "The command is empty.", false);
             return;
         }
+        userCommand = userCommand.Trim();
+        // Answers to the drone's own questions: a task it stopped after a stare, or candidates it is showing.
+        if (!isProcessing && robotMove.IsAwaitingCorrection && HandleCorrectionReply(userCommand))
+            return;
+        if (!isProcessing && Touring && HandleTourReply(userCommand))
+            return;
         if (isProcessing || robotMove.IsBusy)
         {
             Debug.LogWarning("A vision request or drone task is already running. Please wait.");
             return;
         }
 
-        userCommand = userCommand.Trim();
         if (IsAwaitingClarification && IsCancellation(userCommand))
         {
             EndClarification();
             PublishTaskStatus("Cancelled. Say Leon + a new command.", NotSelected, NotSelected);
             if (debugOverlay != null)
                 debugOverlay.ShowMessage("Task cancelled. Say Leon + a new command.");
+            Flash("OK, cancelled.");
             return;
         }
         if (IsAwaitingClarification && IsAmbiguousConfirmation(ClarificationQuestion, userCommand))
@@ -430,33 +448,33 @@ public class SceneVision : MonoBehaviour
             conversation.Add(new VisionMessage { role = "user", content = userCommand });
         }
 
-        PublishTaskStatus("Command received. Checking the scene...", NotSelected, NotSelected);
-
-        commandExecutionStarted = false;
-        commandFailureReported = false;
-        currentCommand = userCommand;
         objectLabel = destinationLabel = NotSelected;
-        objectHitName = destinationHitName = null;
-        PrepareDebugDisplay();
-        RegisterRobotEvents();
-        isProcessing = true;
-        StartCoroutine(
-            CaptureScene(userCommand)
-        );
+        StartVisionStep(userCommand, CaptureAndAsk(userCommand), "Command received. Checking the scene...");
+        Say("Let me see...");
     }
 
 
-    IEnumerator CaptureScene(string userCommand)
+    void StartVisionStep(string command, IEnumerator step, string status)
     {
-        Debug.Log("Capturing scene...");
+        objectHitName = destinationHitName = null;
+        PublishTaskStatus(status);
+        commandExecutionStarted = false;
+        commandFailureReported = false;
+        currentCommand = command;
+        PrepareDebugDisplay();
+        RegisterRobotEvents();
+        isProcessing = true;
+        StartCoroutine(RunVisionStep(command, step));
+    }
+
+
+    // Every vision step ends the same way: report a command that could not start, and close the conversation
+    // unless the drone is waiting for an answer.
+    IEnumerator RunVisionStep(string userCommand, IEnumerator step)
+    {
         try
         {
-            yield return new WaitForEndOfFrame();
-            if (!TryCaptureImage(out string base64, out CapturedView capturedView))
-                yield break;
-
-            Debug.Log("Image captured.");
-            yield return SendToVLM(base64, userCommand, capturedView);
+            yield return step;
         }
         finally
         {
@@ -466,6 +484,18 @@ public class SceneVision : MonoBehaviour
             if (!IsAwaitingClarification)
                 EndClarification();
         }
+    }
+
+
+    IEnumerator CaptureAndAsk(string userCommand)
+    {
+        Debug.Log("Capturing scene...");
+        yield return new WaitForEndOfFrame();
+        if (!TryCaptureImage(out string base64, out CapturedView capturedView))
+            yield break;
+
+        Debug.Log("Image captured.");
+        yield return SendToVLM(base64, userCommand, capturedView);
     }
 
     static bool IsCancellation(string text)
@@ -478,9 +508,7 @@ public class SceneVision : MonoBehaviour
 
     string AppendClarification(string answer)
     {
-        clarificationHistory += "\nRobot question: " + ClarificationQuestion +
-            "\nUser clarification: " + answer;
-        conversation.Add(new VisionMessage { role = "user", content = answer });
+        RecordReply(answer);
         IsAwaitingClarification = false;
         return "Original transfer command: " + PendingOriginalCommand +
             "\nClarification conversation:" + clarificationHistory;
@@ -501,6 +529,11 @@ public class SceneVision : MonoBehaviour
             RegexOptions.IgnoreCase);
         return onlyYes && Regex.IsMatch(question ?? string.Empty,
             @"\bor\b|还是|或者|或是|二选一", RegexOptions.IgnoreCase);
+    }
+
+    bool WantsClarification(VisionCommandResult result)
+    {
+        return NeedsTargetClarification(result) || (conversation.Count > 1 && IsRecoverableClarificationRejection(result));
     }
 
     static bool NeedsTargetClarification(VisionCommandResult result)
@@ -550,16 +583,20 @@ public class SceneVision : MonoBehaviour
             ? "Which object should I move? Describe its color or position."
             : result.question;
         conversation.Add(new VisionMessage { role = "assistant", content = ClarificationQuestion });
-        if (attentionRobot != null)
-            attentionRobot.ClearHeadAttentionTarget(attentionTarget);
-        attentionRobot = robotMove;
-        attentionTarget = captureCamera != null ? captureCamera.transform : robotMove != null ? robotMove.player : null;
-        if (attentionRobot != null && attentionTarget != null)
-            attentionRobot.SetHeadAttentionTarget(attentionTarget);
+        AttendToUser();
         LastTaskStatus = "Task: Waiting for clarification\nQuestion: " + ShortText(ClarificationQuestion, 160) +
             "\nReply with a color or position; say cancel to stop.";
         TaskStatusChanged?.Invoke(LastTaskStatus);
         ClarificationRequested?.Invoke(ClarificationQuestion);
+        // The question itself as the bubble's title, the model's explanation around it in smaller text.
+        string[] sentences = Regex.Split(ClarificationQuestion.Trim(), @"(?<=[.?!。？！])\s+");
+        int asked = System.Array.FindIndex(sentences, sentence => sentence.EndsWith("?") || sentence.EndsWith("？"));
+        if (asked < 0)
+            asked = sentences.Length - 1;
+        var others = new List<string>(sentences);
+        others.RemoveAt(asked);
+        Say(ShortText(sentences[asked], 90), ShortText(string.Join(" ", others), QuestionMaxLength),
+            "Reply by voice or keyboard; say cancel to stop");
         if (debugOverlay != null)
             debugOverlay.ShowMessage("Waiting for clarification: " + ShortText(ClarificationQuestion, 160));
         Debug.Log("[SceneVision] Waiting for user clarification: " + ClarificationQuestion);
@@ -567,6 +604,7 @@ public class SceneVision : MonoBehaviour
 
     void EndClarification()
     {
+        EndTour();
         if (attentionRobot != null)
             attentionRobot.ClearHeadAttentionTarget(attentionTarget);
         attentionRobot = null;
@@ -576,6 +614,15 @@ public class SceneVision : MonoBehaviour
         ClarificationQuestion = string.Empty;
         clarificationHistory = string.Empty;
         conversation.Clear();
+        pinnedSource = pinnedDestination = null;
+        knownObject = knownDestination = null;
+        rejectedTargets.Clear();
+        rejectedLabels.Clear();
+        if (dialog != null)
+        {
+            dialog.ClearTags();
+            dialog.Clear(true);
+        }
     }
 
     void RecoverFromInvalidResponse(string reason)
@@ -713,81 +760,45 @@ public class SceneVision : MonoBehaviour
         CapturedView capturedView
     )
     {
-        VisionRequest data =
-            new VisionRequest
-            {
-                model = ModelName,
-
-                messages = BuildMessages(SystemPrompt, base64Image),
-
-                stream = false,
-
-                think = false,
-
-                format = CreateCoordinateSchema(),
-                options = new JObject { ["temperature"] = 0 }
-            };
-
         VisionCommandResult result = null;
         string lastResponseError = string.Empty;
         // Invalid JSON gets one retry with the SAME image; never guess missing fields.
         for (int attempt = 0; attempt < 2; attempt++)
         {
-            string json = JsonConvert.SerializeObject(data);
-            byte[] body = Encoding.UTF8.GetBytes(json);
-            UnityWebRequest request = new UnityWebRequest(OllamaUrl, "POST");
-            activeRequest = request;
+            Debug.Log(attempt == 0 ? "Sending image to VLM (" + ModelDisplayName + ")..." : "Retrying invalid VLM JSON once...");
+            PublishTaskStatus(attempt == 0 ? "Interpreting speech and visible targets..." : "Invalid model response. Retrying once...");
+            if (debugOverlay != null)
+                debugOverlay.ShowMessage(attempt == 0 ? "Waiting for VLM points..." : "Retrying invalid VLM response...");
+
+            var reply = new ModelReply();
+            yield return AskModel(BuildMessages(attempt == 0 ? SystemPrompt : SystemPrompt + RetryHint, base64Image),
+                CreateCoordinateSchema(), reply);
+
+            if (reply.failure != null)
+            {
+                Debug.LogError("VLM Error (" + ModelDisplayName + "): " + reply.failure + ". Drone task cancelled.");
+                LogCommandCannotExecute(userCommand, "VLM request failed: " + reply.failure);
+                yield break;
+            }
+
             try
             {
-                request.timeout = RequestTimeoutSeconds;
-                request.uploadHandler = new UploadHandlerRaw(body);
-                request.downloadHandler = new DownloadHandlerBuffer();
-                request.SetRequestHeader("Content-Type", "application/json");
-                Debug.Log(attempt == 0 ? "Sending image to VLM..." : "Retrying invalid VLM JSON once...");
-                PublishTaskStatus(attempt == 0 ? "Interpreting speech and visible targets..." : "Invalid model response. Retrying once...");
-                if (debugOverlay != null)
-                    debugOverlay.ShowMessage(attempt == 0 ? "Waiting for VLM points..." : "Retrying invalid VLM response...");
-
-                yield return request.SendWebRequest();
-
-                if (request.result != UnityWebRequest.Result.Success)
-                {
-                    string detail = OllamaErrorDetail(request);
-                    Debug.LogError("VLM Error (HTTP " + request.responseCode + "): " +
-                        request.error + detail + ". Drone task cancelled.");
-                    LogCommandCannotExecute(userCommand, "VLM request failed (HTTP " + request.responseCode + "): " + request.error + detail);
-                    yield break;
-                }
-
-                try
-                {
-                    if (string.IsNullOrWhiteSpace(request.downloadHandler.text))
-                        throw new System.FormatException("Ollama response is empty.");
-
-                    OllamaResponse response = JsonConvert.DeserializeObject<OllamaResponse>(request.downloadHandler.text);
-                    if (response == null || response.message == null || string.IsNullOrWhiteSpace(response.message.content))
-                        throw new System.FormatException("Ollama returned no VLM JSON.");
-
-                    Debug.Log("===== RAW VLM RESPONSE =====\n" + response.message.content);
-                    result = ParseVisionResult(response.message.content);
-                }
-                catch (System.Exception exception)
-                {
-                    lastResponseError = exception.Message;
-                    if (attempt == 0)
-                        Debug.LogWarning("Invalid VLM JSON: " + exception.Message + " Retrying once.");
-                    else
-                        Debug.LogWarning("VLM response is still invalid after retry; the pending task will be kept.");
-                }
+                if (reply.text == null)
+                    throw new System.FormatException(reply.problem);
+                Debug.Log("===== RAW VLM RESPONSE (" + reply.model + ") =====\n" + reply.text);
+                result = ParseVisionResult(reply.text);
             }
-            finally
+            catch (System.Exception exception)
             {
-                ReleaseRequest(request);
+                lastResponseError = exception.Message;
+                if (attempt == 0)
+                    Debug.LogWarning("Invalid VLM JSON: " + exception.Message + " Retrying once.");
+                else
+                    Debug.LogWarning("VLM response is still invalid after retry; the pending task will be kept.");
             }
 
             if (result != null)
                 break;
-            data.messages[0].content += RetryHint;
         }
 
         if (result == null)
@@ -795,8 +806,67 @@ public class SceneVision : MonoBehaviour
             RecoverFromInvalidResponse(lastResponseError);
             yield break;
         }
+        RememberEvidence(result, base64Image, capturedView);
+
+        // The long task prompt decides what to move and where; a small model then locates each target far more
+        // accurately when asked one short location-only question (measured: boxes 2/8 -> 7/8, toys 7/8).
+        if (refinePointsWithShortQuestions && result.canExecute)
+        {
+            PublishTaskStatus("Locating the object and destination precisely...");
+            if (debugOverlay != null)
+                debugOverlay.ShowMessage("Locating the object and destination precisely...");
+            // A target the user picked from the drone's candidates needs no locating.
+            if (pinnedSource == null)
+                yield return RefinePoint(base64Image, result, false);
+            if (pinnedDestination == null)
+                yield return RefinePoint(base64Image, result, true);
+        }
+
+        // An unclear target: find the likeliest candidates, so the drone can show them instead of only asking.
+        tour.Clear();
+        if (!result.canExecute && showCandidatesWithDrone && robotMove != null && WantsClarification(result))
+            yield return FindCandidates(base64Image, capturedView, result);
 
         HandleDecision(result, userCommand, capturedView);
+    }
+
+
+    // Asks for the centre of one labelled target on the same image and replaces the task prompt's point
+    // when the model finds it. Any failure keeps the original point.
+    IEnumerator RefinePoint(string base64Image, VisionCommandResult result, bool destination)
+    {
+        string label = destination ? result.destinationLabel : result.objectLabel;
+        if (string.IsNullOrWhiteSpace(label))
+            yield break;
+        string question = "Find the " + label.Trim() + " in the image. " +
+            (destination ? "If it is a numbered box, return the centre of the white sign that shows its number. " : "") +
+            "Return JSON with found=true and the centre of " + (destination ? "it" : "that object") +
+            " as " + PointWording + ". If it is not visible, return found=false.";
+        JObject answer = null;
+        yield return AskAboutImage(question, base64Image, PointSchema(), reply => answer = reply);
+        string kind = destination ? "DESTINATION" : "OBJECT";
+        if (answer == null)
+        {
+            Debug.LogWarning("[SceneVision] Precise " + kind + " location failed; keeping the task point.");
+            yield break;
+        }
+        try
+        {
+            if (answer.Value<bool?>("found") != true || !TryReadPoint(answer, out float x, out float y))
+            {
+                Debug.Log("[SceneVision] Precise " + kind + " location did not find \"" + label + "\"; keeping the task point.");
+                yield break;
+            }
+            Debug.Log("[SceneVision] Precise " + kind + " point for \"" + label + "\": (" +
+                (destination ? result.destinationX + ", " + result.destinationY : result.objectX + ", " + result.objectY) +
+                ") -> (" + x + ", " + y + ")");
+            if (destination) { result.destinationX = x; result.destinationY = y; }
+            else { result.objectX = x; result.objectY = y; }
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("[SceneVision] Precise " + kind + " location returned invalid JSON (" + exception.Message + "); keeping the task point.");
+        }
     }
 
 
@@ -807,8 +877,10 @@ public class SceneVision : MonoBehaviour
         PublishTaskStatus("Model decision: " + result.reason);
         if (!result.canExecute)
         {
-            if (NeedsTargetClarification(result) ||
-                (conversation.Count > 1 && IsRecoverableClarificationRejection(result)))
+            // Show the candidates with the drone when any were found; otherwise ask in words.
+            if (WantsClarification(result) && tour.Count > 0)
+                BeginTour(result);
+            else if (WantsClarification(result))
                 BeginClarification(result);
             else
                 LogCommandCannotExecute(userCommand, result.reason);
@@ -828,31 +900,36 @@ public class SceneVision : MonoBehaviour
             return;
         }
 
-        bool objectFound = RaycastFromVLM(result.objectX, result.objectY, "OBJECT", capturedView, null, out RaycastHit objectHit);
+        // A target the user picked from the drone's candidates is used as it is; only the other one is raycast.
+        RaycastHit objectHit = default;
+        bool objectFound = pinnedSource != null ||
+            RaycastFromVLM(result.objectX, result.objectY, "OBJECT", capturedView, null, out objectHit);
         // The whole toy, whichever of its parts the ray hit.
-        Rigidbody sourceBody = objectFound ? WholeBody(objectHit.collider) : null;
+        Rigidbody sourceBody = pinnedSource != null ? pinnedSource.GetComponent<Rigidbody>()
+            : objectFound ? WholeBody(objectHit.collider) : null;
         // Always inspect both points, even when the source cannot be picked up. The destination ray looks
         // past the toy being moved, which may stand in front of its box.
-        bool destinationFound = RaycastFromVLM(result.destinationX, result.destinationY, "DESTINATION", capturedView,
-            sourceBody != null && !sourceBody.isKinematic ? sourceBody.transform : null, out RaycastHit destinationHit);
-        // A numbered box named in the request is taken from the scene rather than from the VLM point: the small
-        // model often lands on a number sign or the neighbouring box (e.g. on the sign of box 3 for "box 2").
-        if (resolveNumberedBoxes && TryRequestedBox(result.destinationLabel, out Transform requestedBox, out int boxNumber) &&
-            (!destinationFound || !destinationHit.collider.transform.IsChildOf(requestedBox)) &&
-            TryBoxFloor(requestedBox, sourceBody != null ? sourceBody.transform : null, out RaycastHit boxFloor))
+        RaycastHit destinationHit = default;
+        bool destinationFound = pinnedDestination != null ||
+            RaycastFromVLM(result.destinationX, result.destinationY, "DESTINATION", capturedView,
+                sourceBody != null && !sourceBody.isKinematic ? sourceBody.transform : null, out destinationHit);
+        // A ray that hits a box's number sign, side or rim means that box: put the object on its inside floor.
+        // A hit on the inside floor itself keeps the exact VLM point.
+        if (pinnedDestination == null && destinationFound && TryBoxOf(destinationHit.collider, out Transform hitBox) &&
+            TryBoxFloor(hitBox, sourceBody != null ? sourceBody.transform : null, out RaycastHit boxFloor) &&
+            !(destinationHit.normal.y >= 0.5f && destinationHit.point.y <= boxFloor.point.y + 0.05f))
         {
-            Debug.Log("[SceneVision] Destination set to box " + boxNumber + " (" + requestedBox.name + ") from the request; the VLM point hit " +
-                (destinationFound ? WholeObject(destinationHit.collider).name + " at " + destinationHit.point : "nothing") + ".");
+            Debug.Log("[SceneVision] Destination ray hit " + hitBox.name + "/" + destinationHit.collider.name +
+                "; placing on the box's inside floor at " + boxFloor.point + ".");
             destinationHit = boxFloor;
-            destinationFound = true;
             if (debugOverlay != null)
                 debugOverlay.ShowRaycastResult(false, new Ray(boxFloor.point + Vector3.up * 0.5f, Vector3.down), true, boxFloor,
-                    requestedBox.name + " (box " + boxNumber + ")");
+                    hitBox.name + " (inside)");
         }
         if (objectFound)
-            objectHitName = HitRootName(objectHit);
+            objectHitName = pinnedSource != null ? pinnedSource.name : HitRootName(objectHit);
         if (destinationFound)
-            destinationHitName = HitRootName(destinationHit);
+            destinationHitName = pinnedDestination != null ? pinnedDestination.name : HitRootName(destinationHit);
         PublishTaskStatus("Object and destination raycasts checked.");
         if (!objectFound)
         {
@@ -860,14 +937,25 @@ public class SceneVision : MonoBehaviour
             return;
         }
 
-        Debug.Log("VLM OBJECT resolved to collider: " + objectHit.collider.transform.name +
+        Debug.Log("VLM OBJECT resolved to " +
+            (pinnedSource != null ? "the candidate the user chose" : "collider: " + objectHit.collider.transform.name) +
             (sourceBody != null
                 ? "; whole toy: " + sourceBody.transform.name
                 : "; no Rigidbody"));
         if (sourceBody == null || sourceBody.isKinematic)
         {
-            Debug.LogWarning("Hit object is not pickable: " + objectHit.transform.name);
+            Debug.LogWarning("Hit object is not pickable: " + objectHitName);
             LogCommandCannotExecute(userCommand, "The selected object is not pickable (requires a non-kinematic Rigidbody).");
+            return;
+        }
+        if (pinnedSource == null && rejectedTargets.Contains(sourceBody.transform))
+        {
+            Debug.Log("[SceneVision] The model picked " + sourceBody.name + ", which the user already turned down; asking again.");
+            BeginClarification(new VisionCommandResult
+            {
+                needsClarification = true,
+                question = "That is the one you said no to. Which one do you want? Please describe it."
+            });
             return;
         }
 
@@ -878,7 +966,7 @@ public class SceneVision : MonoBehaviour
         }
 
         // Things can only be put down on a surface that faces up, not on a wall or the side of a box.
-        if (destinationHit.normal.y < 0.5f)
+        if (pinnedDestination == null && destinationHit.normal.y < 0.5f)
         {
             LogCommandCannotExecute(userCommand, "The destination point is on the side of " + WholeObject(destinationHit.collider).name +
                 ", not on a surface to put things on. Please say the destination again.");
@@ -887,7 +975,8 @@ public class SceneVision : MonoBehaviour
 
         Transform source = sourceBody.transform;
         // Group compound furniture and boxes, but static destinations need no Rigidbody.
-        Transform destination = WholeObject(destinationHit.collider);
+        Transform destination = pinnedDestination != null ? pinnedDestination : WholeObject(destinationHit.collider);
+        Vector3 placePoint = pinnedDestination != null ? pinnedDestinationPoint : destinationHit.point;
         Debug.Log("VLM DESTINATION resolved to: " + destination.name);
         Debug.Log("Parsed command targets - object: " + source.name +
             "; destination: " + destination.name);
@@ -908,9 +997,15 @@ public class SceneVision : MonoBehaviour
         activeObjectDescription = TargetDescription(objectLabel, objectHitName);
         activeDestinationDescription = TargetDescription(destinationLabel, destinationHitName);
         trackingAvatarTask = true;
-        if (robotMove.TryStartTask(source, destination, destinationHit.point))
+        if (robotMove.TryStartTask(source, destination, placePoint))
         {
             commandExecutionStarted = true;
+            // Kept so a stare at the drone can reopen this task's conversation. The display stays empty while it
+            // works, so reading it is never mistaken for a stare.
+            RememberTask(source);
+            DroneDialogUI display = Dialog();
+            if (display != null)
+                display.Clear();
             Debug.Log("Starting robot task...");
         }
         else
@@ -934,6 +1029,7 @@ public class SceneVision : MonoBehaviour
             commandFailureReported = true;
             if (debugOverlay != null)
                 debugOverlay.ShowMessage("Cannot execute: " + reason);
+            Flash("Sorry, I can't do that.", 3f);
         }
         Debug.LogError("Command could not be executed: \"" + command + "\". " + reason);
         PublishTaskStatus("Cannot execute: " + reason,
@@ -997,67 +1093,17 @@ public class SceneVision : MonoBehaviour
         return WholeObject(hit.collider).name;
     }
 
-    static readonly string[] NumberWords =
-        { "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve" };
-    static readonly Regex BoxNumberPattern = new Regex(
-        @"\b(?:box|bin|crate|basket)\s*(?:number|no\.?|num|#)?\s*(?<n>\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b" +
-        @"|\b(?:number|no\.?)\s*(?<n>\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:box|bin|crate|basket)\b" +
-        @"|(?<n>\d{1,2}|[一二两三四五六七八九十]{1,3})\s*号\s*(?:箱|格|盒)" +
-        @"|(?:箱子?|格子|盒子?)\s*(?<n>\d{1,2}|[一二两三四五六七八九十]{1,3})",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-
-    // Box numbers named in a piece of text: "box 2", "box number two", "2号箱子", "箱子2".
-    static HashSet<int> BoxNumbers(string text)
-    {
-        var numbers = new HashSet<int>();
-        if (string.IsNullOrWhiteSpace(text))
-            return numbers;
-        foreach (Match match in BoxNumberPattern.Matches(text))
-        {
-            int number = ParseBoxNumber(match.Groups["n"].Value);
-            if (number > 0)
-                numbers.Add(number);
-        }
-        return numbers;
-    }
-
-    static int ParseBoxNumber(string token)
-    {
-        if (int.TryParse(token, out int value))
-            return value;
-        int word = System.Array.IndexOf(NumberWords, token.ToLowerInvariant());
-        if (word >= 0)
-            return word;
-        const string Digits = "零一二三四五六七八九";
-        token = token.Replace('两', '二');
-        int ten = token.IndexOf('十');
-        if (ten < 0)
-            return token.Length == 1 ? Digits.IndexOf(token[0]) : -1;
-        int tens = ten == 0 ? 1 : Digits.IndexOf(token[0]);
-        int ones = ten == token.Length - 1 ? 0 : Digits.IndexOf(token[ten + 1]);
-        return tens < 0 || ones < 0 ? -1 : tens * 10 + ones;
-    }
-
-    // The one box this request is about: the VLM's destination label when it agrees with the user's own words,
-    // otherwise the single box the user named across the command and clarification replies.
-    bool TryRequestedBox(string destinationLabel, out Transform box, out int number)
+    // The box a hit belongs to, if any: a static object (no movable Rigidbody) whose whole object is named as a box.
+    bool TryBoxOf(Collider collider, out Transform box)
     {
         box = null;
-        number = 0;
-        var spoken = new HashSet<int>();
-        foreach (VisionMessage turn in conversation)
-            if (turn.role == "user")
-                spoken.UnionWith(BoxNumbers(turn.content));
-        HashSet<int> labelled = BoxNumbers(destinationLabel);
-        if (labelled.Count == 1 && (spoken.Count == 0 || spoken.IsSupersetOf(labelled)))
-            foreach (int only in labelled) number = only;
-        else if (spoken.Count == 1)
-            foreach (int only in spoken) number = only;
-        else
+        if (collider == null || WholeBody(collider) != null || string.IsNullOrEmpty(boxNamePrefix))
             return false;
-        GameObject found = GameObject.Find(string.Format(numberedBoxName, number));
-        box = found != null ? found.transform : null;
-        return box != null;
+        Transform whole = WholeObject(collider);
+        if (!whole.name.StartsWith(boxNamePrefix, System.StringComparison.Ordinal))
+            return false;
+        box = whole;
+        return true;
     }
 
     // The middle of a box's inside floor (or the top of whatever already lies there), seen from straight above.
@@ -1135,17 +1181,13 @@ public class SceneVision : MonoBehaviour
         );
 
 
-        // Debug canvases use UI; they must never become the selected object.
-        int raycastLayers = Physics.DefaultRaycastLayers;
-        int uiLayer = LayerMask.NameToLayer("UI");
-        if (uiLayer >= 0)
-            raycastLayers &= ~(1 << uiLayer);
-        // Nearest hit, looking past the ignored object (the toy being moved may stand in front of its box).
+        // Nearest hit, looking past the ignored object (the toy being moved may stand in front of its box)
+        // and the drone itself, which may hover in front of what the user means.
         bool found = false;
         hit = default;
-        foreach (RaycastHit candidate in Physics.RaycastAll(ray, RaycastDistance, raycastLayers, QueryTriggerInteraction.Ignore))
+        foreach (RaycastHit candidate in Physics.RaycastAll(ray, RaycastDistance, VisionLayers, QueryTriggerInteraction.Ignore))
         {
-            if (ignore != null && candidate.collider.transform.IsChildOf(ignore))
+            if ((ignore != null && candidate.collider.transform.IsChildOf(ignore)) || IsRobotPart(candidate.collider))
                 continue;
             if (!found || candidate.distance < hit.distance)
             {

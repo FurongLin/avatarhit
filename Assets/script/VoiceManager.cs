@@ -16,6 +16,17 @@ public class VoiceManager : MonoBehaviour
     public AppDictationExperience dictation;
     public SceneVision sceneVision;
 
+    private enum SpeechEngine { Whisper, WitAi }
+    [Header("Speech recognition")]
+    [Tooltip("Whisper runs locally (WhisperSpeechInput + WhisperServer); Wit.ai is Meta's cloud dictation.")]
+    [SerializeField] private SpeechEngine speechEngine = SpeechEngine.Whisper;
+    [SerializeField] private WhisperSpeechInput whisper;
+    [Tooltip("With Whisper, wait this long after a transcribed utterance for the next one before acting, so a " +
+        "sentence split at a long pause is joined. The utterance itself already ended after a pause.")]
+    [SerializeField] private float whisperJoinDelay = 0.4f;
+    private int whisperSegmentsInFlight;
+    private int whisperSegmentsToDiscard;
+
     [SerializeField] private float restartDelay = 1.0f;
     [Tooltip("Silence after the last recognised words before the command is sent. Too short splits a sentence at a " +
         "thinking pause; the second half then has no wake word and is ignored.")]
@@ -25,6 +36,10 @@ public class VoiceManager : MonoBehaviour
     [SerializeField] private float timeoutRetryDelay = 5f;
     [Header("Voice feedback")]
     [SerializeField] private bool showVoiceUI = true;
+    [Tooltip("In the headset the panel is pinned here by its top centre; panel pixels are 1 mm times the anchor's " +
+        "scale. Found by name when empty; without it the panel follows the headset.")]
+    [SerializeField] private Transform headsetAnchor;
+    private const string HeadsetAnchorName = "Voice Panel Anchor";
     [SerializeField] private float listeningLogInterval = 5f;
     private const string SimulatedCommand = "Put the bear into the box number 2";
     private const int MaxConsecutiveErrors = 3;
@@ -97,8 +112,61 @@ public class VoiceManager : MonoBehaviour
         {
             CreateVoiceUI();
             RegisterTaskFeedback();
-            SetupVoice();
+            if (speechEngine == SpeechEngine.Whisper)
+                SetupWhisper();
+            else
+                SetupVoice();
         }
+    }
+
+    private void SetupWhisper()
+    {
+        // Keep Wit's dictation from opening the microphone as well.
+        if (dictation != null)
+            dictation.enabled = false;
+        if (whisper == null)
+            whisper = GetComponent<WhisperSpeechInput>();
+        if (whisper == null)
+            whisper = gameObject.AddComponent<WhisperSpeechInput>();
+        whisper.SpeechStarted -= OnWhisperSpeechStarted;
+        whisper.Transcribed -= OnWhisperTranscribed;
+        whisper.SpeechStarted += OnWhisperSpeechStarted;
+        whisper.Transcribed += OnWhisperTranscribed;
+        CancelPendingSpeech();
+        whisperSegmentsInFlight = whisperSegmentsToDiscard = 0;
+        whisper.enabled = true;
+        ready = true;
+    }
+
+    private void OnWhisperSpeechStarted()
+    {
+        whisperSegmentsInFlight++;
+        CaptureSpeechContext();
+        awaitingFinalTranscription = true;
+        lastSpeechTextTime = Time.realtimeSinceStartup;
+        SetCommandText(string.IsNullOrEmpty(pendingVoiceCommand) ? "Hearing..." : "Hearing: " + pendingVoiceCommand + " ...");
+    }
+
+    // Whisper returns a whole utterance at once; treat it like Wit's final transcription.
+    private void OnWhisperTranscribed(string text)
+    {
+        whisperSegmentsInFlight = Mathf.Max(0, whisperSegmentsInFlight - 1);
+        if (whisperSegmentsToDiscard > 0)
+        {
+            // Speech that began before a clarification question must not become its answer.
+            whisperSegmentsToDiscard--;
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            awaitingFinalTranscription = whisperSegmentsInFlight > 0;
+            if (!awaitingFinalTranscription && string.IsNullOrEmpty(pendingVoiceCommand) && commandFlushRoutine == null)
+                ClearSpeechBuffer();
+            return;
+        }
+        OnFullTranscription(text);
+        // A later utterance may already be on its way; the flush waits for it.
+        awaitingFinalTranscription = whisperSegmentsInFlight > 0;
     }
 
     private void Update()
@@ -412,7 +480,8 @@ public class VoiceManager : MonoBehaviour
 
     private IEnumerator FlushVoiceCommandAfterSilence()
     {
-        yield return new WaitForSecondsRealtime(Mathf.Max(0.05f, commandSilenceDelay));
+        yield return new WaitForSecondsRealtime(Mathf.Max(0.05f,
+            speechEngine == SpeechEngine.Whisper ? whisperJoinDelay : commandSilenceDelay));
         if (!ready || !isActiveAndEnabled)
         {
             ClearSpeechBuffer();
@@ -524,6 +593,7 @@ public class VoiceManager : MonoBehaviour
             StopCoroutine(commandFlushRoutine);
         commandFlushRoutine = null;
         ClearSpeechBuffer();
+        whisperSegmentsToDiscard = whisperSegmentsInFlight;
     }
 
     private void OnRequestComplete(VoiceServiceRequest request)
@@ -576,6 +646,13 @@ public class VoiceManager : MonoBehaviour
     {
         if (!isActiveAndEnabled || !ready)
             return;
+        if (speechEngine == SpeechEngine.Whisper)
+        {
+            // Reconnects to (or restarts) the Whisper server and reopens the microphone.
+            if (whisper != null)
+                whisper.Restart();
+            return;
+        }
         activationRequested = true;
         nextActivationTime = Time.realtimeSinceStartup + Mathf.Max(0.25f, restartDelay);
     }
@@ -727,7 +804,12 @@ public class VoiceManager : MonoBehaviour
         automaticResumeTime = -1f;
         pauseRequested = false;
         if (!ready)
-            SetupVoice();
+        {
+            if (speechEngine == SpeechEngine.Whisper)
+                SetupWhisper();
+            else
+                SetupVoice();
+        }
         else
             Restart();
     }
@@ -740,6 +822,20 @@ public class VoiceManager : MonoBehaviour
         if (sceneVision != null && sceneVision.IsAwaitingClarification)
         {
             SetVoiceStatus("Waiting for clarification - type or speak your answer");
+            return;
+        }
+        if (speechEngine == SpeechEngine.Whisper)
+        {
+            if (whisper == null)
+                return;
+            if (!whisper.IsListening)
+                SetVoiceStatus(whisper.Status);
+            else if (whisper.IsSpeaking)
+                SetVoiceStatus("Hearing...", true);
+            else if (whisper.IsTranscribing)
+                SetVoiceStatus("Transcribing (Whisper)...");
+            else
+                SetVoiceStatus("Listening (Whisper)... Say Leon + command", true);
             return;
         }
         if (!ready || dictation == null || !dictation.isActiveAndEnabled)
@@ -897,15 +993,23 @@ public class VoiceManager : MonoBehaviour
             camera = Camera.main;
         if (camera == null)
             return false;
-        // Overlay canvases are not visible in VR. Follow the headset camera.
+        // Overlay canvases are not visible in VR. Pin the panel to the wall anchor (move or scale the anchor to
+        // adjust it); without one, follow the headset camera.
+        if (headsetAnchor == null)
+        {
+            GameObject found = GameObject.Find(HeadsetAnchorName);
+            headsetAnchor = found != null ? found.transform : null;
+        }
         voiceCanvas.renderMode = RenderMode.WorldSpace;
         voiceCanvas.worldCamera = camera;
-        voiceCanvas.transform.SetParent(camera.transform, false);
+        voiceCanvas.transform.SetParent(headsetAnchor != null ? headsetAnchor : camera.transform, false);
         RectTransform rect = voiceCanvas.GetComponent<RectTransform>();
         rect.sizeDelta = voicePanel.sizeDelta;
         rect.localScale = Vector3.one * 0.001f;
-        rect.localPosition = new Vector3(-0.25f, 0.35f, 1.2f);
         rect.localRotation = Quaternion.identity;
+        // On the wall the top edge stays put while the clarifying panel grows downward.
+        rect.pivot = headsetAnchor != null ? new Vector2(0.5f, 1f) : new Vector2(0.5f, 0.5f);
+        rect.localPosition = headsetAnchor != null ? Vector3.zero : new Vector3(-0.25f, 0.35f, 1.2f);
         voicePanel.anchoredPosition = Vector2.zero;
         return true;
     }
@@ -914,6 +1018,7 @@ public class VoiceManager : MonoBehaviour
     {
         voiceCanvas.transform.SetParent(transform, false);
         voiceCanvas.transform.localScale = Vector3.one;
+        voiceCanvas.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 0.5f);
         voiceCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
         voiceCanvas.worldCamera = null;
         voicePanel.anchoredPosition = PanelScreenOffset;
@@ -933,6 +1038,13 @@ public class VoiceManager : MonoBehaviour
         CloseTyping();
         UnregisterEvents();
         UnregisterTaskFeedback();
+        if (whisper != null)
+        {
+            whisper.SpeechStarted -= OnWhisperSpeechStarted;
+            whisper.Transcribed -= OnWhisperTranscribed;
+            whisper.enabled = false;
+        }
+        whisperSegmentsInFlight = whisperSegmentsToDiscard = 0;
         StopAllCoroutines();
         setupRoutine = null;
         commandFlushRoutine = null;

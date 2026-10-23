@@ -13,6 +13,11 @@ public class VisionDebugOverlay : MonoBehaviour
     private static readonly Vector2 PanelSize = new Vector2(440f, 550f);
     private static readonly Vector2 ImageSize = new Vector2(408f, 306f);
 
+    [Tooltip("In the headset the panel is pinned here by its top centre; panel pixels are 1 mm times the anchor's " +
+        "scale. Found by name when empty; without it the panel follows the headset.")]
+    [SerializeField] private Transform headsetAnchor;
+    private const string HeadsetAnchorName = "Vision Panel Anchor";
+
     private bool visible = true;
     private bool uiInHeadset;
     private bool uiCreationFailed;
@@ -267,14 +272,22 @@ public class VisionDebugOverlay : MonoBehaviour
         RectTransform rect = previewCanvas.GetComponent<RectTransform>();
         if (headset)
         {
-            if (!uiInHeadset || previewCanvas.transform.parent != camera.transform)
+            // Pinned to the wall anchor (move or scale it to adjust); without one, follow the headset.
+            if (headsetAnchor == null)
+            {
+                GameObject found = GameObject.Find(HeadsetAnchorName);
+                headsetAnchor = found != null ? found.transform : null;
+            }
+            Transform parent = headsetAnchor != null ? headsetAnchor : camera.transform;
+            if (!uiInHeadset || previewCanvas.transform.parent != parent)
             {
                 previewCanvas.renderMode = RenderMode.WorldSpace;
                 previewCanvas.worldCamera = camera;
-                previewCanvas.transform.SetParent(camera.transform, false);
+                previewCanvas.transform.SetParent(parent, false);
                 rect.sizeDelta = PanelSize;
                 rect.localScale = Vector3.one * 0.001f;
-                rect.localPosition = new Vector3(0.38f, -0.25f, 1.4f);
+                rect.pivot = headsetAnchor != null ? new Vector2(0.5f, 1f) : new Vector2(0.5f, 0.5f);
+                rect.localPosition = headsetAnchor != null ? Vector3.zero : new Vector3(0.38f, -0.25f, 1.4f);
                 rect.localRotation = Quaternion.identity;
                 previewPanel.anchorMin = previewPanel.anchorMax = new Vector2(0.5f, 0.5f);
                 previewPanel.pivot = new Vector2(0.5f, 0.5f);
@@ -287,6 +300,7 @@ public class VisionDebugOverlay : MonoBehaviour
             previewCanvas.worldCamera = null;
             previewCanvas.transform.SetParent(transform, false);
             rect.localScale = Vector3.one;
+            rect.pivot = new Vector2(0.5f, 0.5f);
             previewPanel.anchorMin = previewPanel.anchorMax = new Vector2(1f, 0f);
             previewPanel.pivot = new Vector2(1f, 0f);
             previewPanel.anchoredPosition = new Vector2(-20f, 20f);

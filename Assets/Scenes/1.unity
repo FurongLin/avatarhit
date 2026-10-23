@@ -7952,6 +7952,7 @@ GameObject:
   - component: {fileID: 75140691}
   - component: {fileID: 75140694}
   - component: {fileID: 75140692}
+  - component: {fileID: 75140695}
   m_Layer: 0
   m_Name: SignBoard_02
   m_TagString: Untagged
@@ -8031,6 +8032,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 75140690}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!65 &75140695
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 75140690}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.0000001, y: 1.0000005, z: 1.0000005}
+  m_Center: {x: 0, y: 0.00000011920929, z: 0}
 --- !u!1 &75897805
 GameObject:
   m_ObjectHideFlags: 0
@@ -24281,6 +24303,7 @@ MonoBehaviour:
   requestTimeoutSeconds: 30
   timeoutRetryDelay: 5
   showVoiceUI: 1
+  headsetAnchor: {fileID: 1539226038}
   listeningLogInterval: 5
 --- !u!114 &232768245
 MonoBehaviour:
@@ -24418,6 +24441,7 @@ GameObject:
   - component: {fileID: 233370849}
   - component: {fileID: 233370852}
   - component: {fileID: 233370850}
+  - component: {fileID: 233370853}
   m_Layer: 0
   m_Name: SignBoard_11
   m_TagString: Untagged
@@ -24497,6 +24521,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 233370848}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!65 &233370853
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 233370848}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1.0000002, z: 1.0000004}
+  m_Center: {x: 0, y: 0.00000011920929, z: 0.000015258789}
 --- !u!1 &234711222 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1667539804951998466, guid: befb745f60db89d4baf55a38e76e4068, type: 3}
@@ -49012,6 +49057,39 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &482525438
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 482525439}
+  m_Layer: 0
+  m_Name: Headset UI Wall
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &482525439
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 482525438}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1539226038}
+  - {fileID: 851375024}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &484482231
 GameObject:
   m_ObjectHideFlags: 0
@@ -56094,6 +56172,7 @@ GameObject:
   - component: {fileID: 557466726}
   - component: {fileID: 557466729}
   - component: {fileID: 557466727}
+  - component: {fileID: 557466730}
   m_Layer: 0
   m_Name: SignBoard_04
   m_TagString: Untagged
@@ -56173,6 +56252,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 557466725}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!65 &557466730
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 557466725}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 1.0000005, z: 1.0000005}
+  m_Center: {x: 0, y: 0.00000011920929, z: 0.000015258789}
 --- !u!1 &557896918
 GameObject:
   m_ObjectHideFlags: 0
@@ -59794,8 +59894,8 @@ MonoBehaviour:
   captureCamera: {fileID: 65433677}
   robotMove: {fileID: 0}
   showVisionDebug: 1
-  resolveNumberedBoxes: 1
-  numberedBoxName: Grid_Unit_{0:D2}
+  boxNamePrefix: Grid_Unit_
+  refinePointsWithShortQuestions: 1
 --- !u!4 &588676957
 Transform:
   m_ObjectHideFlags: 0
@@ -89482,6 +89582,37 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &851375023
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 851375024}
+  m_Layer: 5
+  m_Name: Vision Panel Anchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &851375024
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 851375023}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: -1.2, y: 2.9, z: -3.97}
+  m_LocalScale: {x: 4.5, y: 4.5, z: 4.5}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 482525439}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!1 &851606593
 GameObject:
   m_ObjectHideFlags: 0
@@ -89493,6 +89624,7 @@ GameObject:
   - component: {fileID: 851606594}
   - component: {fileID: 851606597}
   - component: {fileID: 851606595}
+  - component: {fileID: 851606598}
   m_Layer: 0
   m_Name: SignBoard_08
   m_TagString: Untagged
@@ -89572,6 +89704,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 851606593}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!65 &851606598
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 851606593}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1.0000002, z: 1.0000002}
+  m_Center: {x: 0.000000007450581, y: 0, z: -0.000015258789}
 --- !u!1 &856217056 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2443164488776223736, guid: befb745f60db89d4baf55a38e76e4068, type: 3}
@@ -89610,6 +89763,7 @@ GameObject:
   - component: {fileID: 857066206}
   - component: {fileID: 857066209}
   - component: {fileID: 857066207}
+  - component: {fileID: 857066210}
   m_Layer: 0
   m_Name: SignBoard_10
   m_TagString: Untagged
@@ -89689,6 +89843,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 857066205}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!65 &857066210
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 857066205}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1.0000002, z: 1.0000001}
+  m_Center: {x: -0.00000023841858, y: 0.00000011920929, z: 0.000015258789}
 --- !u!1 &857640537
 GameObject:
   m_ObjectHideFlags: 0
@@ -108421,6 +108596,7 @@ GameObject:
   - component: {fileID: 1036751620}
   - component: {fileID: 1036751623}
   - component: {fileID: 1036751621}
+  - component: {fileID: 1036751624}
   m_Layer: 0
   m_Name: SignBoard_01
   m_TagString: Untagged
@@ -108500,6 +108676,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1036751619}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!65 &1036751624
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036751619}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.0000001, y: 1.0000005, z: 1.0000005}
+  m_Center: {x: 0, y: 0.00000011920929, z: 0.000015258789}
 --- !u!1 &1037115104 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3454010958944335741, guid: befb745f60db89d4baf55a38e76e4068, type: 3}
@@ -115979,6 +116176,7 @@ GameObject:
   - component: {fileID: 1120411023}
   - component: {fileID: 1120411026}
   - component: {fileID: 1120411024}
+  - component: {fileID: 1120411027}
   m_Layer: 0
   m_Name: SignBoard_05
   m_TagString: Untagged
@@ -116058,6 +116256,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1120411022}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!65 &1120411027
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1120411022}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.0000001, y: 1.0000005, z: 1.0000006}
+  m_Center: {x: 0, y: 0.00000011920929, z: 0.000015258789}
 --- !u!1 &1121615322
 GameObject:
   m_ObjectHideFlags: 0
@@ -125869,6 +126088,7 @@ GameObject:
   - component: {fileID: 1212575461}
   - component: {fileID: 1212575464}
   - component: {fileID: 1212575462}
+  - component: {fileID: 1212575465}
   m_Layer: 0
   m_Name: SignBoard_06
   m_TagString: Untagged
@@ -125948,6 +126168,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1212575460}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!65 &1212575465
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1212575460}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1.0000005, z: 1.0000005}
+  m_Center: {x: 0, y: 0.00000011920929, z: 0.000015258789}
 --- !u!1 &1212736633
 GameObject:
   m_ObjectHideFlags: 0
@@ -131631,17 +131872,6 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &1263862572 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8272787674089284892, guid: b0bee3d2c03a7e746b35927c04d3f483, type: 3}
-  m_PrefabInstance: {fileID: 1287215869}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aeda7bfbf984f2a4da5ab4b8967b115d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Animation.Rigging::UnityEngine.Animations.Rigging.TwoBoneIKConstraint
 --- !u!1 &1264777518 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4276581481337086349, guid: befb745f60db89d4baf55a38e76e4068, type: 3}
@@ -133609,11 +133839,6 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
---- !u!4 &1285849785 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 6996720435146820128, guid: b0bee3d2c03a7e746b35927c04d3f483, type: 3}
-  m_PrefabInstance: {fileID: 1287215869}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1285852279
 GameObject:
   m_ObjectHideFlags: 0
@@ -141615,11 +141840,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1368279584}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
---- !u!95 &1368618638 stripped
-Animator:
-  m_CorrespondingSourceObject: {fileID: 3010200370645289081, guid: b0bee3d2c03a7e746b35927c04d3f483, type: 3}
-  m_PrefabInstance: {fileID: 1287215869}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1369235208
 GameObject:
   m_ObjectHideFlags: 0
@@ -158865,6 +159085,37 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1539226037
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1539226038}
+  m_Layer: 5
+  m_Name: Voice Panel Anchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1539226038
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1539226037}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -2.6, y: 3.2, z: 3.97}
+  m_LocalScale: {x: 4.5, y: 4.5, z: 4.5}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 482525439}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1539756923
 GameObject:
   m_ObjectHideFlags: 0
@@ -186408,6 +186659,7 @@ GameObject:
   - component: {fileID: 1734965267}
   - component: {fileID: 1734965270}
   - component: {fileID: 1734965268}
+  - component: {fileID: 1734965271}
   m_Layer: 0
   m_Name: SignBoard_09
   m_TagString: Untagged
@@ -186487,6 +186739,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1734965266}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!65 &1734965271
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1734965266}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1.0000002, z: 1.0000002}
+  m_Center: {x: 0.00000023841858, y: 0.00000011920929, z: -0.000015258789}
 --- !u!1 &1736095726
 GameObject:
   m_ObjectHideFlags: 0
@@ -190479,60 +190752,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08c5b13f0fd4497dbb7add860e8bba49, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RobotMove
-  player: {fileID: 65433676}
-  <LastTaskError>k__BackingField: 
-  agent: {fileID: 1782386086}
-  robot: {fileID: 1782386087}
-  approachDistance: 0.75
-  grabDistance: 0.06
-  fingerContactTolerance: 0.004
-  graspInset: 0.015
-  placementClearance: 0.002
-  reachTimeout: 20
-  taskTimeout: 100
-  liftHeight: 0.25
-  interactDistance: 1.5
-  carryToolPosition: {x: -0.52, y: 0.85, z: 0.22}
-  state: 0
-  source: {fileID: 0}
-  destination: {fileID: 0}
-  originalParent: {fileID: 0}
-  previousHeldObject: {fileID: 0}
-  body: {fileID: 0}
-  shapes: []
-  originalPosition: {x: 0, y: 0, z: 0}
-  originalScale: {x: 0, y: 0, z: 0}
-  placementPivot: {x: 0, y: 0, z: 0}
-  gripOffset: {x: 0, y: 0, z: 0}
-  liftPoint: {x: 0, y: 0, z: 0}
-  navigationGoal: {x: 0, y: 0, z: 0}
-  standingPoint: {x: 0, y: 0, z: 0}
-  lastBasePosition: {x: 0, y: 0, z: 0}
-  localContact: {x: 0, y: 0, z: 0}
-  originalRotation: {x: 0, y: 0, z: 0, w: 0}
-  gripRotation: {x: 0, y: 0, z: 0, w: 0}
-  carryRotation: {x: 0, y: 0, z: 0, w: 0}
-  graspRotation: {x: 0, y: 0, z: 0, w: 0}
-  grabbed: 0
-  returnToPlayer: 0
-  raised: 0
-  hasPath: 0
-  graspFromTop: 0
-  originalGravity: 0
-  originalKinematic: 0
-  originalAgentRotation: 0
-  armYawAligned: 0
-  recoveryFolded: 0
-  startedAt: 0
-  stateStartedAt: 0
-  originalGripper: 0
-  bestReachGap: 0
-  lastReachProgress: 0
-  armYawTarget: 0
-  recoveryYaw: 0
-  manipulationYaw: 45
-  reachRetries: 0
-  gripContactFrames: 0
 --- !u!54 &1782386085
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -190594,107 +190813,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ed7f75f1bba8214c8d76c38971899fe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MobileManipulator
-  joints:
-  - label: J1_BaseYaw
-    pivot: {fileID: 25368417}
-    axis: {x: 0, y: 1, z: 0}
-    min: -180
-    max: 180
-    angle: 0
-    actualAngle: 0
-  - label: J2_ShoulderPitch
-    pivot: {fileID: 1135580349}
-    axis: {x: 1, y: 0, z: 0}
-    min: -100
-    max: 110
-    angle: -20
-    actualAngle: -20
-  - label: J3_ElbowPitch
-    pivot: {fileID: 478628111}
-    axis: {x: 1, y: 0, z: 0}
-    min: -155
-    max: 155
-    angle: 85
-    actualAngle: 85
-  - label: J4_ForearmRoll
-    pivot: {fileID: 575717048}
-    axis: {x: 0, y: 1, z: 0}
-    min: -180
-    max: 180
-    angle: 0
-    actualAngle: 0
-  - label: J5_WristPitch
-    pivot: {fileID: 1485919661}
-    axis: {x: 1, y: 0, z: 0}
-    min: -150
-    max: 150
-    angle: 35
-    actualAngle: 35
-  - label: J6_ToolRoll
-    pivot: {fileID: 2005990196}
-    axis: {x: 0, y: 1, z: 0}
-    min: -180
-    max: 180
-    angle: 0
-    actualAngle: 0
-  jointSpeed: 55
-  user: {fileID: 65433676}
-  lookAtUser: 1
-  headTurnSpeed: 80
-  maxHeadYaw: 95
-  maxHeadPitch: 50
-  gripperOpen: 0.7
-  preventSelfCollision: 1
-  checkEnvironment: 1
-  obstacleLayers:
-    m_Bits: 4294967295
-  heldObject: {fileID: 0}
-  collisionStepDegrees: 0.5
-  showCollisionVolumes: 0
-  motionStatus: Ready
-  <ArmMotionStatus>k__BackingField: Ready
-  <HeadAttentionTarget>k__BackingField: {fileID: 0}
-  headYaw: {fileID: 799478075}
-  headPitch: {fileID: 169134973}
-  leftFinger: {fileID: 911530590}
-  rightFinger: {fileID: 905647299}
-  toolTip: {fileID: 725736003}
-  wheels:
-  - {fileID: 669844364}
-  - {fileID: 1184879220}
-  - {fileID: 712823812}
-  - {fileID: 660846547}
-  generated: {fileID: 1474045547}
-  shell: {fileID: 2100000, guid: d6800ecd977e3394799e713d8b5235a8, type: 2}
-  dark: {fileID: 2100000, guid: d9a92abd51bff4c419b0afc54b7b3553, type: 2}
-  metal: {fileID: 2100000, guid: 6e8b1a26855f34b4ab1773371a149a7c, type: 2}
-  accent: {fileID: 2100000, guid: 32f4f401090f8f046a5b38eaa90810e4, type: 2}
-  eyes: {fileID: 2100000, guid: e3be9cf00fbe824419a6847537504085, type: 2}
-  collisionParts:
-  - {box: {fileID: 2031460590}, group: -10, shaft: 0}
-  - {box: {fileID: 1700703257}, group: -10, shaft: 0}
-  - {box: {fileID: 590491432}, group: -10, shaft: 0}
-  - {box: {fileID: 925820518}, group: -10, shaft: 0}
-  - {box: {fileID: 1152061338}, group: -10, shaft: 0}
-  - {box: {fileID: 1791335909}, group: 0, shaft: 0}
-  - {box: {fileID: 783763425}, group: 1, shaft: 0}
-  - {box: {fileID: 1019869167}, group: 1, shaft: 0}
-  - {box: {fileID: 1924894587}, group: 1, shaft: 1}
-  - {box: {fileID: 1035940156}, group: 2, shaft: 0}
-  - {box: {fileID: 129149917}, group: 2, shaft: 1}
-  - {box: {fileID: 715948554}, group: 2, shaft: 0}
-  - {box: {fileID: 836747925}, group: 2, shaft: 0}
-  - {box: {fileID: 1289669949}, group: 3, shaft: 0}
-  - {box: {fileID: 216937034}, group: 4, shaft: 0}
-  - {box: {fileID: 726837054}, group: 4, shaft: 0}
-  - {box: {fileID: 696317884}, group: 4, shaft: 0}
-  - {box: {fileID: 775930664}, group: -11, shaft: 0}
-  - {box: {fileID: 981705494}, group: 10, shaft: 0}
-  builtVersion: 4
-  actualYaw: -95
-  actualPitch: -13.102646
-  actualGrip: 0.7
-  ready: 0
 --- !u!4 &1782386088
 Transform:
   m_ObjectHideFlags: 0
@@ -193875,11 +193993,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 2927372784548208569, guid: b0bee3d2c03a7e746b35927c04d3f483, type: 3}
   m_PrefabInstance: {fileID: 1287215869}
   m_PrefabAsset: {fileID: 0}
---- !u!195 &1804615170 stripped
-NavMeshAgent:
-  m_CorrespondingSourceObject: {fileID: 5820048649860392462, guid: b0bee3d2c03a7e746b35927c04d3f483, type: 3}
-  m_PrefabInstance: {fileID: 1287215869}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1804615171
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -193892,60 +194005,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09db7d2bf9dd92640868b7678b392e62, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AvatarMove
-  agent: {fileID: 1804615170}
-  target: {fileID: 0}
-  destination: {fileID: 0}
-  animator: {fileID: 1368618638}
-  rightHandTarget: {fileID: 1984703268}
-  rightArmIK: {fileID: 1263862572}
-  rightHand: {fileID: 1285849785}
-  player: {fileID: 2118670905}
-  interactDistance: 1.5
-  grabDistance: 0.08
-  ikSpeed: 3
-  playerForwardDistance: 3
-  pickupApproachDistance: 0.35
-  placementApproachDistance: 0.4
-  handMoveSpeed: 0.8
-  minimumReachTime: 0.55
-  liftDuration: 0.8
-  placementTolerance: 0.025
-  navMeshSearchDistance: 2
-  reachTimeout: 8
-  taskTimeout: 60
-  placementClearance: 0.002
-  <LastTaskError>k__BackingField: 
-  isGrabbed: 0
-  taskActive: 0
-  returnToPlayer: 0
-  waitingAtPlayer: 0
-  isLifting: 0
-  isPlacing: 0
-  isRecovering: 0
-  walkingPoint: {x: 0, y: 0, z: 0}
-  taskStartTime: 0
-  reachStartTime: -1
-  originalParent: {fileID: 0}
-  originalPosition: {x: 0, y: 0, z: 0}
-  originalRotation: {x: 0, y: 0, z: 0, w: 0}
-  originalHandTargetPosition: {x: 0, y: 0, z: 0}
-  originalHandTargetRotation: {x: 0, y: 0, z: 0, w: 0}
-  originalWorldScale: {x: 0, y: 0, z: 0}
-  neutralShoulderLocalPosition: {x: 0, y: 0, z: 0}
-  gripPivotOffset: {x: 0, y: 0, z: 0}
-  gripRotationOffset: {x: 0, y: 0, z: 0, w: 0}
-  carryHandLocalRotation: {x: 0, y: 0, z: 0, w: 0}
-  liftStartHandPosition: {x: 0, y: 0, z: 0}
-  placementPivot: {x: 0, y: 0, z: 0}
-  placementRotation: {x: 0, y: 0, z: 0, w: 0}
-  manipulationStartTime: 0
-  originalIKRotationWeight: 0
-  originalAgentRotation: 0
-  reachPose: {fileID: 0}
-  reachPoseReady: 0
-  carriedBody: {fileID: 0}
-  originalKinematic: 0
-  originalGravity: 0
 --- !u!1 &1805428224
 GameObject:
   m_ObjectHideFlags: 0
@@ -212812,11 +212871,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1983505739}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
---- !u!4 &1984703268 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4778545952252375740, guid: b0bee3d2c03a7e746b35927c04d3f483, type: 3}
-  m_PrefabInstance: {fileID: 1287215869}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1984965626
 GameObject:
   m_ObjectHideFlags: 0
@@ -213238,6 +213292,7 @@ GameObject:
   - component: {fileID: 1993707980}
   - component: {fileID: 1993707983}
   - component: {fileID: 1993707981}
+  - component: {fileID: 1993707984}
   m_Layer: 0
   m_Name: SignBoard_03
   m_TagString: Untagged
@@ -213317,6 +213372,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1993707979}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!65 &1993707984
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1993707979}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.0000001, y: 1.0000005, z: 1.0000005}
+  m_Center: {x: 0, y: 0.00000011920929, z: 0}
 --- !u!1 &1993737378
 GameObject:
   m_ObjectHideFlags: 0
@@ -214094,6 +214170,7 @@ GameObject:
   - component: {fileID: 2000951990}
   - component: {fileID: 2000951993}
   - component: {fileID: 2000951991}
+  - component: {fileID: 2000951994}
   m_Layer: 0
   m_Name: SignBoard_07
   m_TagString: Untagged
@@ -214173,6 +214250,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2000951989}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!65 &2000951994
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2000951989}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.99999994, y: 1.0000002, z: 1.0000002}
+  m_Center: {x: 0, y: 0.00000011920929, z: 0}
 --- !u!1 &2002601878
 GameObject:
   m_ObjectHideFlags: 0
@@ -216016,6 +216114,7 @@ GameObject:
   - component: {fileID: 2017587234}
   - component: {fileID: 2017587237}
   - component: {fileID: 2017587235}
+  - component: {fileID: 2017587238}
   m_Layer: 0
   m_Name: SignBoard_12
   m_TagString: Untagged
@@ -216095,6 +216194,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2017587233}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!65 &2017587238
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2017587233}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1.0000002, z: 1.0000002}
+  m_Center: {x: 0, y: 0.00000023841858, z: 0}
 --- !u!1 &2017991163 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7171981105426598108, guid: befb745f60db89d4baf55a38e76e4068, type: 3}
@@ -228552,3 +228672,4 @@ SceneRoots:
   - {fileID: 1171583890}
   - {fileID: 1257814288}
   - {fileID: 1530664114}
+  - {fileID: 482525439}

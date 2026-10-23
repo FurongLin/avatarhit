@@ -3,7 +3,9 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // Voice-task backend for ClawDrone: fly above the toy, lower the claw on the winch,
-// close the fingers until they touch the visible mesh, carry it and lower it onto the destination.
+// close the fingers until they touch the visible mesh, carry it and lower it onto the destination,
+// then hover there facing the user until the next command. A stare at the drone on its way to the toy
+// stops it for a correction; between tasks it can point at candidates the user is asked about.
 [DefaultExecutionOrder(100), DisallowMultipleComponent]
 public class DroneMove : RobotTaskRunner
 {
@@ -30,18 +32,37 @@ public class DroneMove : RobotTaskRunner
     [Header("Timing")]
     public float stateTimeout = 25f;
     public float taskTimeout = 150f;
-    public bool returnHomeAfterTask = true;
+
+    [Header("After a task")]
+    [Tooltip("Off: rise to cruise height where the task ended and wait there facing the user. On: fly back to the start position.")]
+    public bool returnHomeAfterTask;
+
+    [Header("Gaze correction")]
+    [Tooltip("Staring at the drone this long while it flies to the object stops it and waits for a correction. 0 turns it off.")]
+    public float gazeDwellSeconds = 2f;
+    [Tooltip("Head-gaze tolerance around the drone's outline, in degrees. Quest 3 has no eye tracking, so gaze is the head direction.")]
+    public float gazeToleranceDegrees = 6f;
+    [Tooltip("Show a filling \"Stop?\" meter above the drone while the user stares at it.")]
+    public bool showGazeMeter = true;
+
+    [Header("Pointing at candidates")]
+    [Tooltip("Gap between the drone body and the top of a thing it shows the user; the claw then lowers toward it.")]
+    public float showClearance = .6f;
 
     [Header("Manual flight (when idle)")]
     [Tooltip("I/K forward/back, J/L turn, U/O up/down, R/F lower/raise claw, G grab/release.")]
     public bool manualControl = true;
 
     const float DownwardTipFraction = .25f, WaypointTolerance = .03f, SourceMovedDistance = .12f;
-    const float ManualTurnSpeed = 90f, ShortHop = .3f;
+    const float ManualTurnSpeed = 90f, ShortHop = .3f, PointGap = .1f;
+    // Glances away shorter than GazeGrace keep the stare; looking away for GazeRearm lets a new stare count.
+    const float GazeGrace = .3f, GazeRearm = .5f, GazeMeterDelay = .5f;
 
     public override bool IsBusy => state != State.Idle;
+    public override bool IsAwaitingCorrection => state == State.AwaitingCorrection;
+    public override bool IsShowingTarget => showing && shownArrived;
 
-    enum State { Idle, FlyToSource, LowerClaw, CloseClaw, RaiseClaw, FlyToDestination, LowerToPlace, OpenClaw, RetractClaw, ReturnHome }
+    enum State { Idle, FlyToSource, LowerClaw, CloseClaw, RaiseClaw, FlyToDestination, LowerToPlace, OpenClaw, RetractClaw, RiseToWait, ReturnHome, AwaitingCorrection }
     State state;
     Transform source, destination, originalParent;
     Rigidbody body;
@@ -54,6 +75,13 @@ public class DroneMove : RobotTaskRunner
     float startedAt, stateStartedAt, floorY, ceilingY, hubTargetY;
     int attempts, contactFrames;
 
+    // Gaze correction and pointing.
+    float gazeTime, gazeAway, pausedAt;
+    bool gazeArmed, showing, shownArrived;
+    Transform shown;
+    Bounds shownBounds;
+    DroneDialogUI dialog;
+
     // Manual grab is independent of voice tasks.
     Rigidbody manualBody;
     Transform manualParent;
@@ -62,6 +90,8 @@ public class DroneMove : RobotTaskRunner
     void Awake()
     {
         if (!drone) drone = GetComponent<ClawDrone>();
+        dialog = GetComponent<DroneDialogUI>();
+        if (!dialog) dialog = gameObject.AddComponent<DroneDialogUI>();
         homePosition = transform.position;
         MeasureRoom();
     }
@@ -119,6 +149,9 @@ public class DroneMove : RobotTaskRunner
             place == target || place.IsChildOf(target))
             return Reject("Source belongs to the drone or contains the destination.");
         ReleaseManualGrab();
+        StopShowing();
+        // People often look at the drone while giving the command: a stare counts only after looking away once.
+        ResetGaze(); gazeArmed = false;
         source = target; destination = place; body = candidate; surfacePoint = point;
         graspGeometry?.Dispose();
         graspGeometry = new RobotGraspGeometry(source, body);
@@ -141,11 +174,15 @@ public class DroneMove : RobotTaskRunner
 
     void Update()
     {
-        if (!IsBusy) { if (manualControl) ManualFlight(); return; }
+        if (dialog && !dialog.viewer && drone) dialog.viewer = drone.user ? drone.user : player;
+        if (!IsBusy) { if (showing) UpdateShow(); else if (manualControl) ManualFlight(); return; }
         if (!Ready(out string reason)) { CancelTask(reason); return; }
         if (!released && (!source || !destination)) { CancelTask("Source or destination was removed."); return; }
+        // Waiting for the user's correction has no time limit.
+        if (state == State.AwaitingCorrection) return;
         if (Time.time - startedAt > Mathf.Max(1f, taskTimeout)) { CancelTask("Drone task timed out."); return; }
         if (Time.time - stateStartedAt > Mathf.Max(1f, stateTimeout)) { CancelTask("Drone stalled during " + state + "."); return; }
+        if (StaredAt()) { PauseForCorrection(); return; }
 
         switch (state)
         {
@@ -157,6 +194,7 @@ public class DroneMove : RobotTaskRunner
             case State.LowerToPlace: UpdateLowerToPlace(); break;
             case State.OpenClaw: UpdateOpenClaw(); break;
             case State.RetractClaw: UpdateRetractClaw(); break;
+            case State.RiseToWait:
             case State.ReturnHome: if (FollowRoute()) Finish(); break;
         }
     }
@@ -320,18 +358,164 @@ public class DroneMove : RobotTaskRunner
     void UpdateRetractClaw()
     {
         if (!drone.CableSettled) return;
-        if (returnHomeAfterTask && Plan(homePosition, out _))
+        if (returnHomeAfterTask)
         {
-            SetState(State.ReturnHome, "Returning to start position");
+            if (Plan(homePosition, out _)) { SetState(State.ReturnHome, "Returning to start position"); return; }
+        }
+        else if (Plan(WaitPosition(), out _))
+        {
+            FaceUser();
+            SetState(State.RiseToWait, "Turning to face you");
             return;
         }
         Finish();
     }
 
+    // Stay above the spot where the task ended, but at cruise height at least so the drone
+    // does not hide the boxes and toys from the user's view (and the next screenshot).
+    Vector3 WaitPosition()
+    {
+        Vector3 wait = transform.position;
+        wait.y = Mathf.Max(wait.y, CruiseAltitude);
+        return wait;
+    }
+
+    void FaceUser()
+    {
+        Transform user = drone.user ? drone.user : player;
+        if (user) drone.FaceDirection(user.position - transform.position);
+    }
+
+    // Releasing the yaw lets ClawDrone keep turning toward the user while it hovers idle.
     void Finish()
     {
         drone.ReleaseYaw(); drone.Hover();
         Clear(); Report("Task completed");
+    }
+
+    // ---------- Gaze correction ----------
+
+    // A stare at the drone while it heads for the object means "that is the wrong one".
+    bool StaredAt()
+    {
+        Transform eye = drone.user ? drone.user : player;
+        if (gazeDwellSeconds <= 0f || !eye || (state != State.FlyToSource && state != State.LowerClaw))
+        {
+            ResetGaze();
+            return false;
+        }
+        if (LooksAtDrone(eye))
+        {
+            gazeAway = 0f;
+            if (gazeArmed) gazeTime += Time.deltaTime;
+        }
+        else
+        {
+            gazeAway += Time.deltaTime;
+            if (gazeAway > GazeGrace) gazeTime = 0f;
+            if (gazeAway > GazeRearm) gazeArmed = true;
+        }
+        if (dialog) dialog.SetGazeProgress(showGazeMeter && gazeTime > GazeMeterDelay ? gazeTime / gazeDwellSeconds : -1f);
+        return gazeTime >= gazeDwellSeconds;
+    }
+
+    // The head points within the drone's outline (plus tolerance), and nearer the drone than the object:
+    // looking at the toy under a hovering drone is not looking at the drone.
+    bool LooksAtDrone(Transform eye)
+    {
+        Vector3 toDrone = transform.TransformPoint(drone.bodyCenter) - eye.position;
+        float distance = toDrone.magnitude;
+        if (distance < .05f) return false;
+        float angle = Vector3.Angle(eye.forward, toDrone);
+        float radius = Mathf.Max(drone.bodyHalfExtents.x, drone.bodyHalfExtents.z);
+        if (angle > Mathf.Atan2(radius, distance) * Mathf.Rad2Deg + gazeToleranceDegrees) return false;
+        return Vector3.Angle(eye.forward, sourceCentre - eye.position) >= angle;
+    }
+
+    void ResetGaze()
+    {
+        gazeTime = gazeAway = 0f;
+        if (dialog) dialog.SetGazeProgress(-1f);
+    }
+
+    // Stop in place, pull the claw up and turn to the user; SceneVision asks what to do.
+    void PauseForCorrection()
+    {
+        pausedAt = Time.time;
+        ResetGaze(); gazeArmed = false;
+        route.Clear(); drone.Hover(); drone.ReleaseYaw();
+        drone.gripperOpen = 1f; drone.cableLength = drone.minCableLength;
+        SetState(State.AwaitingCorrection, "Stopped because you looked at me; waiting for your correction");
+        RequestCorrection();
+    }
+
+    public override bool TryResumeTask()
+    {
+        if (state != State.AwaitingCorrection) return false;
+        // The pause does not count toward the task time limit.
+        startedAt += Time.time - pausedAt;
+        ResetGaze(); gazeArmed = false;
+        if (!PlanToSource(out string reason)) { CancelTask(reason); return false; }
+        SetState(State.FlyToSource, "Continuing to the object");
+        return true;
+    }
+
+    // ---------- Pointing at a candidate ----------
+
+    // Hover over the thing and lower the claw toward it, as if asking "this one?". Not a task, so the
+    // drone stays available: starting a task or StopShowing ends it.
+    public override bool TryShowTarget(Transform target)
+    {
+        if (IsBusy || !target || !Ready(out _) || !TryVisualBounds(target, out Bounds bounds)) return false;
+        StopShowing();
+        MeasureRoom();
+        float desired = bounds.max.y + showClearance - (drone.bodyCenter.y - drone.bodyHalfExtents.y);
+        Vector3 hover = new Vector3(bounds.center.x, desired, bounds.center.z);
+        hover.y = ClearHoverY(hover, desired);
+        string reason = "no open space above it";
+        if (float.IsNegativeInfinity(hover.y) || !Plan(hover, out reason))
+        {
+            Debug.Log("[DroneMove] Cannot fly over " + target.name + " to show it: " + reason, this);
+            return false;
+        }
+        showing = true; shown = target; shownBounds = bounds; shownArrived = false;
+        drone.cableLength = drone.minCableLength; drone.gripperOpen = 1f;
+        return true;
+    }
+
+    public override void StopShowing()
+    {
+        if (!showing) return;
+        showing = false; shown = null; shownArrived = false; route.Clear();
+        drone.cableLength = drone.minCableLength; drone.Hover(); drone.ReleaseYaw();
+    }
+
+    void UpdateShow()
+    {
+        if (!shown) { StopShowing(); return; }
+        if (shownArrived || !FollowRoute()) return;
+        shownArrived = true;
+        drone.ReleaseYaw();
+        float hubY = shownBounds.max.y + PointGap + drone.ClawTipDepth;
+        if (ClawPathClear(hubY, .05f, 0f))
+            drone.cableLength = Mathf.Clamp(transform.position.y + drone.WinchHeight - hubY, drone.minCableLength, drone.maxCableLength);
+    }
+
+    static bool TryVisualBounds(Transform target, out Bounds bounds)
+    {
+        bounds = default; bool found = false;
+        foreach (Renderer part in target.GetComponentsInChildren<Renderer>())
+        {
+            if (!part.enabled) continue;
+            if (found) bounds.Encapsulate(part.bounds); else { bounds = part.bounds; found = true; }
+        }
+        if (!found)
+            foreach (Collider part in target.GetComponentsInChildren<Collider>())
+            {
+                if (!part.enabled || part.isTrigger) continue;
+                if (found) bounds.Encapsulate(part.bounds); else { bounds = part.bounds; found = true; }
+            }
+        return found;
     }
 
     // ---------- Flight planning ----------
@@ -557,6 +741,8 @@ public class DroneMove : RobotTaskRunner
     public override void CancelTask(string reason = "Task cancelled.")
     {
         if (!IsBusy) return;
+        // Once the object is placed the task has succeeded; only the move to the waiting spot is cut short.
+        if (released) { Finish(); return; }
         LastTaskError = reason;
         if (grabbed && source)
         {
@@ -571,6 +757,7 @@ public class DroneMove : RobotTaskRunner
     {
         grabbed = false; released = false; state = State.Idle; route.Clear();
         destination = null; DiscardSource();
+        ResetGaze();
     }
 
     void DiscardSource()
@@ -586,5 +773,5 @@ public class DroneMove : RobotTaskRunner
     void SetState(State next, string status) { state = next; stateStartedAt = Time.time; Report(status); }
     static float FlatDistance(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
     static bool Finite(Vector3 p) => float.IsFinite(p.x) && float.IsFinite(p.y) && float.IsFinite(p.z);
-    void OnDisable() { if (IsBusy) CancelTask("DroneMove was disabled."); ReleaseManualGrab(); }
+    void OnDisable() { if (IsBusy) CancelTask("DroneMove was disabled."); StopShowing(); ReleaseManualGrab(); }
 }

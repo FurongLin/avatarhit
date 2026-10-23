@@ -112,3 +112,6 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Local Whisper speech server log (WhisperServer/whisper_server.py)
+WhisperServer/server.log
