@@ -24134,6 +24134,7 @@ GameObject:
   - component: {fileID: 232768242}
   - component: {fileID: 232768244}
   - component: {fileID: 232768245}
+  - component: {fileID: 232768246}
   m_Layer: 0
   m_Name: VoiceManager
   m_TagString: Untagged
@@ -24297,6 +24298,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VoiceManager
   dictation: {fileID: 232768242}
   sceneVision: {fileID: 588676956}
+  commandInput: 2
+  handGestures: {fileID: 0}
+  speechEngine: 0
+  whisper: {fileID: 0}
+  whisperJoinDelay: 0.4
   restartDelay: 1
   commandSilenceDelay: 1.2
   initializationTimeout: 15
@@ -24317,6 +24323,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fafaf53d2fce7f45a0901ab118c4de8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LLMCommandParser
+--- !u!114 &232768246
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 232768241}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ce382984ace487408becb7193d6d6aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UserStudy
+  participantId: P01
+  commandsPerCondition: 5
+  resetToysForEachCondition: 1
+  voiceTasks: []
+  gestureTasks: []
+  voiceAndGestureTasks: []
+  logFolder: StudyLogs
 --- !u!1 &232872803
 GameObject:
   m_ObjectHideFlags: 0
@@ -59892,10 +59917,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneVision
   captureCamera: {fileID: 65433677}
-  robotMove: {fileID: 0}
+  robotMove: {fileID: 1530664115}
   showVisionDebug: 1
   boxNamePrefix: Grid_Unit_
   refinePointsWithShortQuestions: 1
+  pointDwellSeconds: 0.8
+  pointToleranceDegrees: 5
+  boxSnapDegrees: 10
+  pointToBoxesOnly: 1
+  palmStopsTask: 1
+  visionBackend: 0
+  geminiModel: gemini-3.6-flash
+  geminiFallbackModels:
+  - gemini-3.5-flash
+  - gemini-3.5-flash-lite
+  - gemma-4-26b-a4b-it
+  geminiThinkingLevel: low
+  geminiTimeoutSeconds: 25
+  showCandidatesWithDrone: 1
+  maxCandidates: 3
 --- !u!4 &588676957
 Transform:
   m_ObjectHideFlags: 0
@@ -101803,6 +101843,7 @@ Transform:
   - {fileID: 690156106}
   - {fileID: 883351108}
   - {fileID: 1869823779}
+  - {fileID: 1587569900}
   m_Father: {fileID: 1530664114}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &979143513
@@ -158037,6 +158078,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1530664114}
   - component: {fileID: 1530664113}
+  - component: {fileID: 1530664116}
+  - component: {fileID: 1530664115}
   m_Layer: 0
   m_Name: ClawDroneRobot
   m_TagString: Untagged
@@ -158180,6 +158223,89 @@ Transform:
   - {fileID: 978450930}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1530664115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1530664112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37816b912d7a4bd49bbbce9706394232, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DroneMove
+  player: {fileID: 65433676}
+  drone: {fileID: 1530664116}
+  cruiseHeight: 1.8
+  climbMargin: 0.4
+  ceilingMargin: 0.15
+  hoverClearance: 0.3
+  carryClearance: 0.2
+  fingerContactTolerance: 0.012
+  placementClearance: 0.01
+  maxGraspAttempts: 3
+  stateTimeout: 25
+  taskTimeout: 150
+  returnHomeAfterTask: 0
+  gazeDwellSeconds: 2
+  gazeToleranceDegrees: 6
+  showGazeMeter: 1
+  showClearance: 0.6
+  manualControl: 1
+--- !u!114 &1530664116
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1530664112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 453131627f679d94baae3ab01b9c9371, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClawDrone
+  maxSpeed: 1.2
+  verticalSpeed: 0.8
+  acceleration: 2.5
+  yawSpeed: 120
+  maxTilt: 12
+  hoverBob: 0.012
+  rotorSpeed: 1800
+  bodyCenter: {x: 0, y: 0.16, z: 0}
+  bodyHalfExtents: {x: 0.52, y: 0.25, z: 0.52}
+  clawRadius: 0.2
+  obstacleLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  minCableLength: 0.12
+  maxCableLength: 1.6
+  winchSpeed: 0.45
+  cableLength: 0.39999998
+  gripperOpen: 1
+  fingerOpenAngle: -30
+  fingerClosedAngle: 20
+  fingerSpeed: 90
+  user: {fileID: 65433676}
+  lookAtUser: 1
+  body: {fileID: 980493068}
+  winchOrigin: {fileID: 1871813643}
+  clawHub: {fileID: 978450930}
+  clawTip: {fileID: 1587569900}
+  fingerPivots:
+  - {fileID: 690156106}
+  - {fileID: 883351108}
+  - {fileID: 1869823779}
+  fingerTips:
+  - {fileID: 1121615323}
+  - {fileID: 520771290}
+  - {fileID: 1700965753}
+  rotors:
+  - {fileID: 203571767}
+  - {fileID: 1133359656}
+  - {fileID: 1713477726}
+  - {fileID: 1521868510}
+  cable: {fileID: 1530664113}
 --- !u!1 &1530802428
 GameObject:
   m_ObjectHideFlags: 0
@@ -164165,6 +164291,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1586622874}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1587569899
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1587569900}
+  m_Layer: 0
+  m_Name: ClawTip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1587569900
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1587569899}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.2, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 978450930}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1590276142
 GameObject:
   m_ObjectHideFlags: 0

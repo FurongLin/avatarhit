@@ -3,8 +3,9 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // The drone's own display: a speech bubble beside it, a tag over the thing it asks about when it cannot point at
-// it, and a meter that fills while the user stares at it. Everything sits on the UI layer, which VLM captures and
-// raycasts skip, and turns to face the user at a constant angular size so it reads the same near and far.
+// it (with a bar that fills while the user's finger rests on it), and a meter that fills while the user stares at
+// it. Everything sits on the UI layer, which VLM captures and raycasts skip, and turns to face the user at a
+// constant angular size so it reads the same near and far.
 [DisallowMultipleComponent]
 public class DroneDialogUI : MonoBehaviour
 {
@@ -25,7 +26,7 @@ public class DroneDialogUI : MonoBehaviour
     {
         public Transform target;
         public Renderer[] renderers;
-        public RectTransform rect;
+        public RectTransform rect, progress, progressFill;
         public Image background, pointer;
         public Text label;
         public float emphasis = 1f;
@@ -75,10 +76,18 @@ public class DroneDialogUI : MonoBehaviour
     // Tags "1", "2", ... over the targets, or the same text over each when given.
     public void ShowTags(IList<Transform> targets, string text = null)
     {
+        var labels = new string[targets.Count];
+        for (int i = 0; i < labels.Length; i++) labels[i] = text ?? (i + 1).ToString();
+        ShowLabeledTags(targets, labels);
+    }
+
+    // A tag over each target with its own text; HighlightTag indexes them in the same order.
+    public void ShowLabeledTags(IList<Transform> targets, IList<string> labels)
+    {
         ClearTags();
         Build();
         for (int i = 0; i < targets.Count; i++)
-            if (targets[i]) tags.Add(CreateTag(targets[i], text ?? (i + 1).ToString()));
+            if (targets[i]) tags.Add(CreateTag(targets[i], labels[i]));
         HighlightTag(-1);
     }
 
@@ -90,6 +99,16 @@ public class DroneDialogUI : MonoBehaviour
             marker.background.color = marker.pointer.color = i == index ? TagCurrent : TagNormal;
             marker.emphasis = i == index ? CurrentTagEmphasis : 1f;
         }
+    }
+
+    // 0..1 in the bar above a tag while a finger rests on its target; negative hides the bar.
+    public void SetTagProgress(int index, float fraction)
+    {
+        if (index < 0 || index >= tags.Count) return;
+        Tag marker = tags[index];
+        bool shown = fraction >= 0f;
+        if (marker.progress.gameObject.activeSelf != shown) marker.progress.gameObject.SetActive(shown);
+        if (shown) marker.progressFill.anchorMax = new Vector2(Mathf.Clamp01(fraction), 1f);
     }
 
     public void ClearTags()
@@ -213,7 +232,7 @@ public class DroneDialogUI : MonoBehaviour
     Tag CreateTag(Transform target, string text)
     {
         var marker = new Tag { target = target, renderers = target.GetComponentsInChildren<Renderer>() };
-        marker.rect = CreateCanvas("Tag " + text + " " + target.name, new Vector2(100f, 130f), new Vector2(.5f, 0f));
+        marker.rect = CreateCanvas("Tag " + text + " " + target.name, new Vector2(100f, 150f), new Vector2(.5f, 0f));
         marker.pointer = CreateImage("Pointer", marker.rect, new Vector2(30f, 30f), TagNormal);
         marker.pointer.rectTransform.anchorMin = marker.pointer.rectTransform.anchorMax = new Vector2(.5f, 0f);
         marker.pointer.rectTransform.anchoredPosition = new Vector2(0f, 22f);
@@ -226,6 +245,12 @@ public class DroneDialogUI : MonoBehaviour
         marker.label.text = text;
         marker.label.alignment = TextAnchor.MiddleCenter;
         Stretch(marker.label.rectTransform, Vector2.zero, Vector2.one);
+        marker.progress = CreateImage("Progress", marker.rect, new Vector2(100f, 16f), PanelColor).rectTransform;
+        marker.progress.anchorMin = marker.progress.anchorMax = marker.progress.pivot = new Vector2(.5f, 0f);
+        marker.progress.anchoredPosition = new Vector2(0f, 130f);
+        marker.progressFill = CreateImage("Fill", marker.progress, Vector2.zero, TagCurrent).rectTransform;
+        Stretch(marker.progressFill, Vector2.zero, new Vector2(0f, 1f));
+        marker.progress.gameObject.SetActive(false);
         return marker;
     }
 

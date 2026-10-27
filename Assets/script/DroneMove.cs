@@ -4,8 +4,8 @@ using UnityEngine.InputSystem;
 
 // Voice-task backend for ClawDrone: fly above the toy, lower the claw on the winch,
 // close the fingers until they touch the visible mesh, carry it and lower it onto the destination,
-// then hover there facing the user until the next command. A stare at the drone on its way to the toy
-// stops it for a correction; between tasks it can point at candidates the user is asked about.
+// then hover there facing the user until the next command. A stare at the drone (or a palm raised toward it) before
+// it puts the toy down stops it and asks what is wrong; between tasks it can point at candidates the user is asked about.
 [DefaultExecutionOrder(100), DisallowMultipleComponent]
 public class DroneMove : RobotTaskRunner
 {
@@ -38,7 +38,7 @@ public class DroneMove : RobotTaskRunner
     public bool returnHomeAfterTask;
 
     [Header("Gaze correction")]
-    [Tooltip("Staring at the drone this long while it flies to the object stops it and waits for a correction. 0 turns it off.")]
+    [Tooltip("Staring at the drone this long during a task, until it starts to let go of the object, stops it and asks what is wrong. 0 turns it off.")]
     public float gazeDwellSeconds = 2f;
     [Tooltip("Head-gaze tolerance around the drone's outline, in degrees. Quest 3 has no eye tracking, so gaze is the head direction.")]
     public float gazeToleranceDegrees = 6f;
@@ -395,11 +395,12 @@ public class DroneMove : RobotTaskRunner
 
     // ---------- Gaze correction ----------
 
-    // A stare at the drone while it heads for the object means "that is the wrong one".
+    // A stare at the drone before it lets go of the object means "wait, something is wrong". Once the claw opens
+    // the task has as good as succeeded, and the drone turning to face the user draws the eye anyway.
     bool StaredAt()
     {
         Transform eye = drone.user ? drone.user : player;
-        if (gazeDwellSeconds <= 0f || !eye || (state != State.FlyToSource && state != State.LowerClaw))
+        if (gazeDwellSeconds <= 0f || !eye || state == State.OpenClaw || released)
         {
             ResetGaze();
             return false;
@@ -419,8 +420,8 @@ public class DroneMove : RobotTaskRunner
         return gazeTime >= gazeDwellSeconds;
     }
 
-    // The head points within the drone's outline (plus tolerance), and nearer the drone than the object:
-    // looking at the toy under a hovering drone is not looking at the drone.
+    // The head points within the drone's outline (plus tolerance), and nearer the drone than where it is working:
+    // looking at the toy (or the box) under a hovering drone is not looking at the drone.
     bool LooksAtDrone(Transform eye)
     {
         Vector3 toDrone = transform.TransformPoint(drone.bodyCenter) - eye.position;
@@ -429,7 +430,8 @@ public class DroneMove : RobotTaskRunner
         float angle = Vector3.Angle(eye.forward, toDrone);
         float radius = Mathf.Max(drone.bodyHalfExtents.x, drone.bodyHalfExtents.z);
         if (angle > Mathf.Atan2(radius, distance) * Mathf.Rad2Deg + gazeToleranceDegrees) return false;
-        return Vector3.Angle(eye.forward, sourceCentre - eye.position) >= angle;
+        Vector3 workPoint = grabbed ? surfacePoint : sourceCentre;
+        return Vector3.Angle(eye.forward, workPoint - eye.position) >= angle;
     }
 
     void ResetGaze()
@@ -438,15 +440,24 @@ public class DroneMove : RobotTaskRunner
         if (dialog) dialog.SetGazeProgress(-1f);
     }
 
-    // Stop in place, pull the claw up and turn to the user; SceneVision asks what to do.
-    void PauseForCorrection()
+    // Stop in place, pull the claw up (still holding a grabbed object) and turn to the user; SceneVision asks what is wrong.
+    void PauseForCorrection(string status = "Stopped because you looked at me; waiting for your correction")
     {
         pausedAt = Time.time;
         ResetGaze(); gazeArmed = false;
         route.Clear(); drone.Hover(); drone.ReleaseYaw();
-        drone.gripperOpen = 1f; drone.cableLength = drone.minCableLength;
-        SetState(State.AwaitingCorrection, "Stopped because you looked at me; waiting for your correction");
+        if (!grabbed) drone.gripperOpen = 1f;
+        drone.cableLength = drone.minCableLength;
+        SetState(State.AwaitingCorrection, status);
         RequestCorrection();
+    }
+
+    // The same stop on request (a palm raised toward the drone), within the same window as a stare.
+    public override bool TryPauseForCorrection(string status)
+    {
+        if (!IsBusy || state == State.AwaitingCorrection || state == State.OpenClaw || released) return false;
+        PauseForCorrection(status);
+        return true;
     }
 
     public override bool TryResumeTask()
@@ -455,6 +466,8 @@ public class DroneMove : RobotTaskRunner
         // The pause does not count toward the task time limit.
         startedAt += Time.time - pausedAt;
         ResetGaze(); gazeArmed = false;
+        // Holding the object: wait for the claw to come up, then carry it on to the destination.
+        if (grabbed) { SetState(State.RaiseClaw, "Continuing to the destination"); return true; }
         if (!PlanToSource(out string reason)) { CancelTask(reason); return false; }
         SetState(State.FlyToSource, "Continuing to the object");
         return true;

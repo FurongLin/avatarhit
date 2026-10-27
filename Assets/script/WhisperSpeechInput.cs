@@ -31,9 +31,13 @@ public class WhisperSpeechInput : MonoBehaviour
         "flashlight, airplane, dominoes, spinning top.";
 
     [Header("Microphone")]
-    [Tooltip("Part of the microphone name to use; empty uses the system default. With Quest Link the headset " +
-        "microphone is usually \"Headset Microphone (Oculus Virtual Audio Device)\".")]
+    [Tooltip("Part of the microphone name to use. Empty: in the Quest over Link its own microphone (Headset Microphone " +
+        "below), elsewhere (XR Simulator, flat window) the system default. Windows' default is often the laptop's " +
+        "microphone, too far from someone wearing the headset to hear the commands.")]
     public string microphoneName = "";
+    [Tooltip("With no microphone name, the headset uses the first microphone whose name contains this; with Quest Link " +
+        "it is \"Headset Microphone (Oculus Virtual Audio Device)\".")]
+    public string headsetMicrophone = "Oculus";
 
     [Header("Utterance detection")]
     [Tooltip("Silence that ends an utterance, in seconds.")]
@@ -53,6 +57,10 @@ public class WhisperSpeechInput : MonoBehaviour
     public bool IsSpeaking => speaking;
     public bool IsTranscribing => pendingRequests > 0;
     public string Status { get; private set; } = "Starting Whisper...";
+    // The microphone in use and how loud it hears, against the level that counts as speech, for a live meter.
+    public string MicrophoneInUse => recording ? device ?? "system default" : string.Empty;
+    public float InputLevel { get; private set; }
+    public float SpeechLevel => Mathf.Max(minLevel, noiseFloor * sensitivity);
 
     const int TargetRate = 16000, ClipSeconds = 20;
     const float PreRollSeconds = 0.3f, KeptTrailingSilence = 0.3f;
@@ -195,10 +203,12 @@ public class WhisperSpeechInput : MonoBehaviour
             Debug.LogWarning("[Whisper] No microphone found.");
             return;
         }
-        device = null;
-        if (!string.IsNullOrWhiteSpace(microphoneName))
-            foreach (string name in Microphone.devices)
-                if (name.IndexOf(microphoneName, StringComparison.OrdinalIgnoreCase) >= 0) { device = name; break; }
+        device = FindMicrophone(microphoneName);
+        if (device == null && !string.IsNullOrWhiteSpace(microphoneName))
+            Debug.LogWarning("[Whisper] No microphone contains \"" + microphoneName + "\"; using the system default.");
+        // In the headset the user speaks into its microphone, while Windows' default is often the laptop's, metres away.
+        if (device == null && string.IsNullOrWhiteSpace(microphoneName) && InQuestOverLink())
+            device = FindMicrophone(headsetMicrophone);
         Microphone.GetDeviceCaps(device, out int minRate, out int maxRate);
         sampleRate = minRate == 0 && maxRate == 0 ? TargetRate : Mathf.Clamp(TargetRate, minRate, maxRate);
         clip = Microphone.Start(device, true, ClipSeconds, sampleRate);
@@ -215,6 +225,22 @@ public class WhisperSpeechInput : MonoBehaviour
             string.Join(", ", Microphone.devices));
     }
 
+    static string FindMicrophone(string part)
+    {
+        if (string.IsNullOrWhiteSpace(part)) return null;
+        foreach (string name in Microphone.devices)
+            if (name.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0) return name;
+        return null;
+    }
+
+    // Running on Meta's PC runtime, i.e. a Quest over Link: not the XR Simulator, whose runtime has another name, nor a flat
+    // window, where no runtime is loaded. The microphone opens before the headset is acquired, so this does not wait for it.
+    static bool InQuestOverLink()
+    {
+        string runtime = UnityEngine.XR.OpenXR.OpenXRRuntime.name;
+        return !string.IsNullOrEmpty(runtime) && runtime.IndexOf("Oculus", StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
     void StopMicrophone()
     {
         if (recording) Microphone.End(device);
@@ -222,6 +248,7 @@ public class WhisperSpeechInput : MonoBehaviour
         clip = null;
         preRoll.Clear();
         loudFrames = 0;
+        InputLevel = 0f;
     }
 
     void Update()
@@ -261,7 +288,9 @@ public class WhisperSpeechInput : MonoBehaviour
         float sum = 0f;
         foreach (float sample in frame) sum += sample * sample;
         float level = Mathf.Sqrt(sum / frame.Length);
-        bool loud = level > Mathf.Max(minLevel, noiseFloor * sensitivity);
+        bool loud = level > SpeechLevel;
+        // Peaks hold briefly, so a meter can show them.
+        InputLevel = Mathf.Max(level, InputLevel * 0.9f);
         float frameTime = frame.Length / (float)sampleRate;
         if (!speaking)
         {

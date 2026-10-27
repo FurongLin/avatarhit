@@ -26,6 +26,10 @@ public partial class SceneVision : MonoBehaviour
     [SerializeField] private bool refinePointsWithShortQuestions = true;
     public event System.Action<string> TaskStatusChanged;
     public event System.Action<string> ClarificationRequested;
+    // A command ended, for the user study: true when the drone finished the task, false when it failed or could not start.
+    public event System.Action<bool, string> CommandFinished;
+    // Each step of the exchange by kind ("command", "clarification", "task_started", ...), for the study's log.
+    public event System.Action<string, string> InteractionLogged;
     public string LastTaskStatus { get; private set; } = "Task: Idle\nObject: " + NotSelected + "\nDestination: " + NotSelected;
     public bool IsAwaitingClarification { get; private set; }
     public string PendingOriginalCommand { get; private set; } = string.Empty;
@@ -370,12 +374,52 @@ public partial class SceneVision : MonoBehaviour
             commandFailureReported = true;
             trackingAvatarTask = false;
             Flash("Sorry, I couldn't finish that.", 3f);
+            nextAskAt = Time.time + AskAfterFailure;
+            LogInteraction("task_failed", status.Substring("Task failed:".Length).Trim());
+            CommandFinished?.Invoke(false, status);
         }
         else if (status == "Task completed")
         {
             trackingAvatarTask = false;
             Flash("Done!");
+            LogInteraction("task_completed", activeObjectDescription + " -> " + activeDestinationDescription);
+            // TaskSource and TaskDestination still name what was moved where.
+            CommandFinished?.Invoke(true, status);
         }
+    }
+
+
+    void LogInteraction(string kind, string detail)
+    {
+        try { InteractionLogged?.Invoke(kind, detail ?? string.Empty); }
+        catch (System.Exception exception) { Debug.LogException(exception, this); }
+    }
+
+
+    // Back to the study's menu: drop whatever the drone was doing, asking or about to ask, without reporting it as
+    // a failed command.
+    public void AbortInteraction()
+    {
+        trackingAvatarTask = false;
+        EndGesture();
+        EndClarification();
+        ReleaseRequest(activeRequest, true);
+        StopAllCoroutines();
+        isProcessing = false;
+        if (robotMove != null)
+        {
+            robotMove.StopShowing();
+            if (robotMove.IsBusy)
+                robotMove.CancelTask("Stopped: back to the menu.");
+        }
+        if (dialog != null)
+        {
+            dialog.Clear();
+            dialog.ClearTags();
+        }
+        if (debugOverlay != null)
+            debugOverlay.ClearDisplay();
+        PublishTaskStatus("Idle", NotSelected, NotSelected);
     }
 
 
@@ -406,6 +450,37 @@ public partial class SceneVision : MonoBehaviour
             return;
         }
         userCommand = userCommand.Trim();
+        // "Stop" stops a running task and asks what is wrong, as a stare or a raised palm does; while the drone still
+        // works out a command, it drops the command. During a question it cancels, as before.
+        if (IsStopRequest(userCommand))
+        {
+            if (isProcessing)
+            {
+                CancelVisionStep();
+                return;
+            }
+            if (robotMove.IsBusy && !robotMove.IsAwaitingCorrection)
+            {
+                StopForCorrection("You said stop");
+                return;
+            }
+            if (gestureStep == GestureStep.Marked && gestureSource != null)
+            {
+                RejectMarkedToy(userCommand);
+                return;
+            }
+            if (!IsAwaitingClarification && !robotMove.IsAwaitingCorrection)
+            {
+                Flash("OK.");
+                return;
+            }
+        }
+        // With voice and gestures: "no" to the toy chosen by finger lets the user point again.
+        if (!isProcessing && gestureStep == GestureStep.Marked && gestureSource != null && StartsWithNo.IsMatch(userCommand))
+        {
+            RejectMarkedToy(userCommand);
+            return;
+        }
         // Answers to the drone's own questions: a task it stopped after a stare, or candidates it is showing.
         if (!isProcessing && robotMove.IsAwaitingCorrection && HandleCorrectionReply(userCommand))
             return;
@@ -414,15 +489,28 @@ public partial class SceneVision : MonoBehaviour
         if (isProcessing || robotMove.IsBusy)
         {
             Debug.LogWarning("A vision request or drone task is already running. Please wait.");
+            LogInteraction("busy", userCommand);
             return;
         }
+
+        // Voice and gestures together: what the finger showed stands in for "this" and "there". With both shown, the
+        // targets are known and the model is not needed.
+        Pointed pointed = TakePointedTargets(userCommand);
+        if (pointed.toy != null && pointed.box != null && !IsCancellation(userCommand))
+        {
+            NotePointed(pointed);
+            StartGestureTask(pointed.toy, pointed.box, pointed.boxPoint, userCommand);
+            return;
+        }
+        string shown = PointingNote(pointed);
 
         if (IsAwaitingClarification && IsCancellation(userCommand))
         {
             EndClarification();
-            PublishTaskStatus("Cancelled. Say Leon + a new command.", NotSelected, NotSelected);
+            LogInteraction("cancelled", userCommand);
+            PublishTaskStatus("Cancelled. " + NewCommandHint, NotSelected, NotSelected);
             if (debugOverlay != null)
-                debugOverlay.ShowMessage("Task cancelled. Say Leon + a new command.");
+                debugOverlay.ShowMessage("Task cancelled. " + NewCommandHint);
             Flash("OK, cancelled.");
             return;
         }
@@ -439,16 +527,18 @@ public partial class SceneVision : MonoBehaviour
         if (IsAwaitingClarification && !IsNewTransferCommand(userCommand))
         {
             Debug.Log("[SceneVision] Continuing transfer: " + PendingOriginalCommand + "; latest reply: " + userCommand);
-            userCommand = AppendClarification(userCommand);
+            userCommand = AppendClarification(userCommand + shown);
         }
         else
         {
             EndClarification();
+            userCommand += shown;
             PendingOriginalCommand = userCommand;
             conversation.Add(new VisionMessage { role = "user", content = userCommand });
         }
 
         objectLabel = destinationLabel = NotSelected;
+        PinPointed(pointed);
         StartVisionStep(userCommand, CaptureAndAsk(userCommand), "Command received. Checking the scene...");
         Say("Let me see...");
     }
@@ -583,6 +673,7 @@ public partial class SceneVision : MonoBehaviour
             ? "Which object should I move? Describe its color or position."
             : result.question;
         conversation.Add(new VisionMessage { role = "assistant", content = ClarificationQuestion });
+        LogInteraction("clarification", ClarificationQuestion);
         AttendToUser();
         LastTaskStatus = "Task: Waiting for clarification\nQuestion: " + ShortText(ClarificationQuestion, 160) +
             "\nReply with a color or position; say cancel to stop.";
@@ -596,7 +687,8 @@ public partial class SceneVision : MonoBehaviour
         var others = new List<string>(sentences);
         others.RemoveAt(asked);
         Say(ShortText(sentences[asked], 90), ShortText(string.Join(" ", others), QuestionMaxLength),
-            "Reply by voice or keyboard; say cancel to stop");
+            speechWithGestures ? "Answer, or point at the one you mean; say cancel to stop"
+                : "Reply by voice or keyboard; say cancel to stop");
         if (debugOverlay != null)
             debugOverlay.ShowMessage("Waiting for clarification: " + ShortText(ClarificationQuestion, 160));
         Debug.Log("[SceneVision] Waiting for user clarification: " + ClarificationQuestion);
@@ -719,6 +811,7 @@ public partial class SceneVision : MonoBehaviour
     void OnDisable()
     {
         UnregisterRobotEvents();
+        EndGesture();
         EndClarification();
         if (isProcessing && !commandExecutionStarted)
         {
@@ -980,43 +1073,54 @@ public partial class SceneVision : MonoBehaviour
         Debug.Log("VLM DESTINATION resolved to: " + destination.name);
         Debug.Log("Parsed command targets - object: " + source.name +
             "; destination: " + destination.name);
+        if (TryStartRobotTask(source, destination, placePoint, out string reason))
+        {
+            commandExecutionStarted = true;
+            Debug.Log("Starting robot task...");
+        }
+        else
+        {
+            Debug.LogWarning("Robot task not started: " + reason);
+            LogCommandCannotExecute(userCommand, reason);
+        }
+    }
+
+
+    // Hands a resolved object and destination to the drone; spoken and gesture commands both end here.
+    bool TryStartRobotTask(Transform source, Transform destination, Vector3 placePoint, out string reason)
+    {
         if (source == destination || destination.IsChildOf(source))
         {
-            Debug.LogWarning("Source and destination resolve to the same object. Task cancelled.");
-            LogCommandCannotExecute(userCommand, "Source and destination resolve to the same object. Choose a clear destination surface.");
-            return;
+            reason = "Source and destination resolve to the same object. Choose a clear destination surface.";
+            return false;
         }
         if (robotMove.IsBusy)
         {
-            Debug.LogWarning("Robot is already handling an object. Task cancelled.");
-            LogCommandCannotExecute(userCommand, "The robot is already handling another object.");
-            return;
+            reason = "The robot is already handling another object.";
+            return false;
         }
 
         RegisterRobotEvents();
         activeObjectDescription = TargetDescription(objectLabel, objectHitName);
         activeDestinationDescription = TargetDescription(destinationLabel, destinationHitName);
         trackingAvatarTask = true;
-        if (robotMove.TryStartTask(source, destination, placePoint))
+        if (!robotMove.TryStartTask(source, destination, placePoint))
         {
-            commandExecutionStarted = true;
-            // Kept so a stare at the drone can reopen this task's conversation. The display stays empty while it
-            // works, so reading it is never mistaken for a stare.
-            RememberTask(source);
-            DroneDialogUI display = Dialog();
-            if (display != null)
-                display.Clear();
-            Debug.Log("Starting robot task...");
-        }
-        else
-        {
-            Debug.LogWarning("Robot rejected the task. Check the DroneMove error above.");
             trackingAvatarTask = false;
-            LogCommandCannotExecute(userCommand, string.IsNullOrWhiteSpace(robotMove.LastTaskError)
+            reason = string.IsNullOrWhiteSpace(robotMove.LastTaskError)
                 ? "Drone rejected the task. Check its hierarchy and flight space."
-                : robotMove.LastTaskError);
+                : robotMove.LastTaskError;
+            return false;
         }
-    
+        // Kept so a stare at the drone can reopen this task's conversation. The display stays empty while it
+        // works, so reading it is never mistaken for a stare.
+        RememberTask(source, destination, placePoint);
+        LogInteraction("task_started", activeObjectDescription + " -> " + activeDestinationDescription);
+        DroneDialogUI display = Dialog();
+        if (display != null)
+            display.Clear();
+        reason = null;
+        return true;
     }
 
     private void LogCommandCannotExecute(string command, string reason, bool pendingCommand = true)
@@ -1030,6 +1134,9 @@ public partial class SceneVision : MonoBehaviour
             if (debugOverlay != null)
                 debugOverlay.ShowMessage("Cannot execute: " + reason);
             Flash("Sorry, I can't do that.", 3f);
+            nextAskAt = Time.time + AskAfterFailure;
+            LogInteraction("cannot_execute", reason);
+            CommandFinished?.Invoke(false, reason);
         }
         Debug.LogError("Command could not be executed: \"" + command + "\". " + reason);
         PublishTaskStatus("Cannot execute: " + reason,

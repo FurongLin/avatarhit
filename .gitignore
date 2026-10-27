@@ -115,3 +115,6 @@ InitTestScene*.unity*
 
 # Local Whisper speech server log (WhisperServer/whisper_server.py)
 WhisperServer/server.log
+
+# User-study logs (participant data, written by UserStudy.cs)
+/StudyLogs/

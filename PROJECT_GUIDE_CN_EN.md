@@ -12,7 +12,7 @@
 | `medium.en` | ~3.9 s | ~0.9 GB | 真人识别不够准时再换 / switch if real speech needs it |
 | `large-v3-turbo` | ~4.7 s | ~0.9 GB | 在本机 CPU 上太慢 / too slow on this CPU |
 
-`vocabularyPrompt`（Leon、颜色、玩具名、box number …）显著减少唤醒词和物体名的误识别；`microphoneName` 可指定头显麦克风（Quest Link 下通常含 "Oculus"）。依赖：Python 3.14 + `faster-whisper`（已安装）。
+`vocabularyPrompt`（Leon、颜色、玩具名、box number …）显著减少唤醒词和物体名的误识别。`microphoneName` 留空时：在 Quest（Link / Air Link）中自动使用头显麦克风 "Headset Microphone (Oculus Virtual Audio Device)"（`headsetMicrophone`），在 XR Simulator 或平面窗口中用 Windows 默认麦克风；填写后按名称匹配。Windows 默认录音设备通常是笔记本麦克风，Link 不会改它，戴头显说话时离笔记本太远听不到。语音面板状态行显示当前麦克风和音量条（达到识别阈值时半满），说话时音量条不动就是麦克风选错了。依赖：Python 3.14 + `faster-whisper`（已安装）。
 
 ## 视觉模型：Gemini / Vision Model: Gemini
 
@@ -25,6 +25,54 @@
 - **无人机显示 / Drone display**：`DroneDialogUI`（运行时自动加到无人机上）在无人机侧面显示对话气泡，在 UI 层上，不进 VLM 截图也不挡射线，按距离保持固定视角大小。任务进行中不显示文字，避免"读字"被当成凝视。
 - **候选巡游 / Candidate tour**：目标不明确时，`SceneVisionShowing.cs` 让模型列出最多 `maxCandidates`（3）个候选包围框，每个框 9 条射线投票确定物体（或盒子），无人机按可能性依次飞到候选上方、放下爪子指着它、转向用户，问 "Is it this one?"。回答 yes / 序号（"number two"）→ 选定并直接执行（复用模型已给出的另一目标，只做一次精确定位）；no / next → 下一个；描述 → 模型带着整段对话重新判断；cancel → 取消。全部否定后改为文字提问。
 - **凝视纠正 / Gaze correction**：飞向物体途中（`FlyToSource`、`LowerClaw`），用户头部朝向对准无人机连续 `gazeDwellSeconds`（2 s）即停下、收爪、转向用户，问 "Is this the one you want?"（Quest 3 无眼动追踪，用头部朝向）。下达指令后须先移开视线 0.5 s 才开始计时；看无人机下方的物体不算看无人机；`showGazeMeter` 控制 "Stop?" 进度条。回答 yes / continue → 继续；no 或描述 → 静默取消并按对话重新判断（被否定的物体不再被选）；等待期间不计超时。
+
+## 用户实验 / User Study
+
+`VoiceManager.commandInput` 默认为 **Ask At Start**：进入 Play 后由 `UserStudy`（在 VoiceManager 物体上）接管。参与者面前（约 0.5 m，略低于眼睛）出现主菜单，三个条件：**Voice**（只用语音）、**Gesture**（只用手势指向）、**Voice + Gesture**（两者一起）。按钮用指尖触碰（没有手部追踪时用手柄前端），平面窗口中用鼠标点击，实验员可按 1 / 2 / 3。菜单显示每个条件的进度，以及按被试编号轮换的建议顺序（6 种顺序依次分给 P01、P02、…）。
+
+- 每个条件 `commandsPerCondition`（5）次命令。开始前先看说明：Voice 是一张说明卡；两个手势条件是互动教程（摆出指向手势 → 指一个玩具 → 指一个箱子，每一步检测到做对了才进入下一步，练习时无人机不动，可跳过）。按 Start 开始。
+- 无人机报告 "Task completed" 才算完成一次：弹出 "Command n of 5 done √" 和 Continue，按了才开始下一次；第 5 次后回主菜单。失败、取消、被拒绝不计数，继续当前这一次。面板显示期间说的命令不执行（显示 "Not now"）。
+- 左下方一直有 **Menu** 按钮（触碰后需再确认一次）回主菜单；已完成的次数保留，再进入时从下一次继续，已做完的条件再进入则从头开始。
+- 条件从第 1 次开始时，所有玩具复位到 Play 开始时的位置（`resetToysForEachCondition`）。
+- 可选：`voiceTasks` / `gestureTasks` / `voiceAndGestureTasks` 每一项对应一次命令：`instruction` 是显示给参与者的指令（如 "Put the pink bear into box 2"），`toy` / `box` 从场景里拖入"应该选的"玩具和箱子。填了 toy / box 后，每次用指向选错就记一次 `pointing_error`，完成时记录搬的是否正确。都留空则由参与者自选。
+- **指向显示**（`UserStudy` 的 Pointing 设置）：`showPointingRay` 关闭后不显示指尖射线，判定范围自动放宽到 `SceneVision.guessToleranceDegrees`（15°），取离手指方向最近的玩具或箱子，所以指得不准也能猜到，但也可能猜错，猜错可以纠正；`showPointingTarget` 关闭后，选中前不显示 "?" / "↓" 和进度条，只有选中后才显示 "√"，由无人机说出它选了什么。教程和提示文字会跟着设置变化。
+- 日志在项目根目录 `StudyLogs/`（已加入 .gitignore，UTF-8 带 BOM，Excel 可直接打开）：`<被试>_<时间>_events.csv` 每个事件一行（命令、提问、指向及偏离角度、`pointing_error`、`pointing_changed`、`rejected`、`stopped` 及原因、`busy`、`push_to_talk`、任务开始/完成/失败、退出等，带相对本次命令开始的秒数）；`<被试>_<时间>_commands.csv` 每次命令一行：用时、结果 completed / abandoned、inputs（语音或手势命令次数）、pointings（指向选择次数）、pointing_errors（选的不是应该选的）、mean_pointing_offset_deg（指向平均偏离角度，0 = 射线穿过目标）、changes（改选或说 no 的次数）、clarifications、failures、cancels、stops、instruction、meant、moved（实际搬的玩具 -> 箱子）、toy_correct、box_correct。
+- 实验员按键：1 / 2 / 3 选条件，F6 / F7 是面板上的第一 / 第二个按钮，F9 按两次回主菜单，F8 = 右手扳机（开启语音命令）。被试编号在 Inspector 的 `UserStudy.participantId` 修改。
+
+**停下与纠正 / Stopping and correcting**：任务进行中，说 "stop"（也认 "wait"、"hold on"、"停"、"停下"，不需要 "Leon"）、掌心朝无人机举手、或凝视 2 s，无人机都会停下问 "What's wrong?"（"You said stop / You raised your hand / You looked at me, so I stopped."）。之后可以说 continue、竖拇指，或指向另一个玩具或箱子来改任务。无人机还在思考（等视觉模型）时说 "stop" = 取消这条命令；它提问时说 "stop" = 取消。Whisper 转写需要 1–3 s，所以说 stop 比举手和凝视稍慢。
+
+**右手扳机开启语音命令 / Push to talk**：除了说 "Leon"，按一下右手扳机（键盘 F8）后手柄短震，接下来 `triggerListenSeconds`（8 s）内开始说的话（按住扳机时一直有效）直接当作命令，不需要 "Leon"。语音面板显示 "Speak now (no need to say Leon)"。扳机需要右手拿着手柄；手部追踪模式下要用手柄 + 手同时追踪。
+
+`VoiceManager.commandInput` defaults to **Ask At Start**: `UserStudy` (on the VoiceManager object) shows a menu with three conditions (Voice, Gesture with pointing only, Voice + Gesture), pressed by fingertip (or a controller's tip), mouse, or keys 1 / 2 / 3, with each condition's progress and a counterbalanced order suggested per participant. Each condition has `commandsPerCondition` (5) commands; voice starts with an instruction card, the gesture conditions with a hands-on tutorial (point, choose a toy, choose a box; nothing moves). A command counts when the drone reports "Task completed"; "Command n of 5 done" then waits for Continue. The Menu button (confirmed once) leads back at any time and keeps finished commands. A condition started afresh puts every toy back where it was at Play start. Optional per-command instructions: `voiceTasks` / `gestureTasks` / `voiceAndGestureTasks`. Logs: `StudyLogs/*_events.csv` and `*_commands.csv`. Experimenter keys: 1 / 2 / 3, F6 / F7, F9 twice. Each task can name the toy and box meant (dragged in); pointing choices are then checked (`pointing_error`), and the commands log has pointings, pointing errors, mean pointing offset, changes, what was moved and whether it was right. `showPointingRay` off hides the beam and widens the guess to the nearest target within 15° (`guessToleranceDegrees`); `showPointingTarget` off hides the ? / ↓ tags before a choice. Saying "stop" (no name needed) stops a running task like a raised palm or a stare, or drops a command still being worked out; the right trigger (F8) opens a spoken command without "Leon" for 8 s.
+
+## 手势指令：只用指向 / Gesture Commands: Pointing Only
+
+手势条件不开麦克风、不启动 Whisper；`HandGestureInput`（运行时加到 VoiceManager 上）读取手部追踪 Building Block 的 `OVRHand` + `OVRSkeleton`，`SceneVisionGestures.cs` 走与语音相同的任务入口（`TryStartRobotTask` → `DroneMove`），执行、完成反馈和凝视纠正都不变。目标直接由手指射线确定，不向 VLM 发截图。滑动手势已删除。
+
+| 步骤 | 手势 | 无人机 |
+| --- | --- | --- |
+| 提问 | 不需要手势：空闲时无人机自己转向用户 | "Which one do you want?" |
+| 选玩具 | 食指伸直、其余三指弯曲；射线从指尖沿食指射出。玩具上方出现 "?" 和进度条，手指保持不动 `pointDwellSeconds`（1 s）填满即选中，变成 "√" | "Where should I put the duck?" |
+| 选箱子 | 指向箱子，出现 "↓" 和进度条，填满即开始任务 | 立即执行，之后与语音任务相同 |
+| 改选 | 选箱子前指向另一个玩具 = 换玩具；倒大拇指 = 取消重来 | |
+| 回答 / 停下 | 竖大拇指 = continue / yes；倒大拇指 = cancel / no。任务中凝视 2 s 或掌心朝无人机举手（`palmStopsTask`）会停下，然后指向另一个玩具或箱子 = 改任务 | 与说出这些词相同 |
+
+- 射线：只要手在指向，就显示从指尖沿食指的光束，指到可选目标时变黄。`pointingRay` 默认 `IndexFinger`（`EyeThroughFingertip` 更跟随视线，不建议使用）。容差：玩具 `pointToleranceDegrees`（5°），箱子 `boxSnapDegrees`（10°）。
+- 防误选：提问后 0.5 s 才开始计时；选中玩具后手指仍停在它上面时，不会选中它旁边或后面的箱子；被拒绝的箱子要等手指移开才能再选；手快速移动时不计时；练习完成后要等手放下，才开始下一轮练习；无人机停下等纠正时，指向一律改任务（不当作回答）；无人机还在思考时不接受指向选择。
+- 不显示射线时：取离手指方向最近（`guessToleranceDegrees`，15°）的目标，日志里记 "nearest, N deg off"；射线穿过目标时记 "hit"。选错的玩具在选箱子前改指即可，语音模式下也可以说 "no"；箱子选错时，说 stop、举手或凝视，然后指向正确的箱子。
+- 无手部追踪时（如 XR Simulator）用键盘测试（`simulateWithKeys`）：F2（按住）指向，射线沿已追踪手的食指，否则从手柄发出，平面 Game 视图中跟随鼠标，最后才用头部朝向；F1 举掌、F4 竖拇指、F5 倒拇指。面板按钮也可以用手柄前端触碰。自动测试可设 `HandGestureInput.ScriptedPointing`。
+- 编辑器里经 Link 看不到手时，确认头显已开启手部追踪，并在 Meta Quest Link 电脑端 设置 → Beta 中打开 Developer Runtime Features。
+
+**语音 + 手势**：两种方式都可以用，也可以组合：
+- 说话时手指停留（≥ 0.3 s）的玩具或箱子，代替话里的 "this / it" 和 "here / there"（例如 "Leon, put this there"、"Leon, put this into box 3"、"Leon, put the bear there"）。玩具和箱子都指了就不调用 VLM，直接执行；只指了一样就把它固定，另一样交给 VLM。话里说了具体名字（没有 this / there）时不采用手指，以免手随意停在别处造成误操作。
+- 用指向选中玩具后，无人机问 "Where should I put…? or tell me"，这时直接说 "box 2" 即可，不需要 "Leon"。
+- 无人机用语言提问（包括候选巡游）时，指向一个玩具或箱子并保持 1 s，即作为回答。
+- 说话期间手指的选择会暂停（最多 8 s），等话说完，再按话的意思处理。
+- 用指向选中玩具后说 "no"（或 "not that one"）= 放弃这个玩具，无人机重新问 "Which one?"。
+
+Gesture conditions open no microphone. Pointing only: when free, the drone asks "Which one do you want?"; point at a toy and hold still until the bar over it fills (`pointDwellSeconds`, 1 s), then point at a box the same way to start the task; pointing at another toy first changes the choice; thumbs up / down answer questions. The beam runs from the fingertip along the index finger whenever a hand points. Guards: the dwell starts 0.5 s after a question; no box is chosen while the finger still rests on the chosen toy; a refused box needs the finger to leave it first. Without tracked hands, F2 points from a tracked hand's index finger, else a controller, else the mouse, else the head. With voice as well, what the finger rests on while speaking stands for "this / it" and "here / there" (both shown: no VLM call); pointing also answers the drone's spoken questions, and after a toy is chosen by pointing, "box 2" without "Leon" answers "Where should I put it?".
+
+- 已验证（2026-10-27，XR Simulator，用脚本模拟指向和语音输入）：三个条件的菜单、教程、计数与 Continue、Menu 退出后继续、玩具复位、面板期间拒绝命令、手势选玩具和箱子并执行、倒拇指取消、"put this there" 直接执行、"put this into box 6"（固定玩具，VLM 找箱子）、用指向回答候选巡游、指向后用语音回答箱子、被拒绝的箱子不重复尝试、两个日志文件。之后又验证：不显示射线时偏 9° 仍猜中最近的玩具并记 pointing_error、改指后记 pointing_changed 与 toy_correct / box_correct；没有 "Leon" 的命令被忽略、按扳机后被接受；任务中说 "Stop." 停下并用指向改箱子（不再触发多余的视觉请求）；思考中说 "Stop." 取消；指向选中后说 "no" 重新提问。尚未在头显中用真手、真扳机和真麦克风测试。
 
 ## 无人机后端 / Drone Backend
 

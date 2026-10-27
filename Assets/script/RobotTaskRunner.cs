@@ -26,6 +26,8 @@ public abstract class RobotTaskRunner : MonoBehaviour
     public event Action CorrectionRequested;
     public virtual bool IsAwaitingCorrection => false;
     public virtual bool TryResumeTask() => false;
+    // Stops a running task the same way on request (e.g. a raised palm); false when there is nothing left to stop.
+    public virtual bool TryPauseForCorrection(string status) => false;
 
     protected void Report(string status)
     {

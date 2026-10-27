@@ -8,7 +8,7 @@ using Newtonsoft.Json.Linq;
 
 // Clarifying by showing instead of words alone. When the model cannot tell which object (or box) the user means,
 // the drone flies to the likeliest candidates one by one and asks "Is it this one?" on its own display. When the
-// user stares at the drone on its way to the object, the task pauses and the user can confirm or correct it.
+// user stares at the drone during a task, it stops and asks what is wrong; the user can let it continue or correct it.
 public partial class SceneVision
 {
     [Header("Clarify by showing")]
@@ -46,7 +46,8 @@ public partial class SceneVision
     // The running task's conversation, restored when the user stops the drone to correct it.
     private readonly List<VisionMessage> taskConversation = new List<VisionMessage>();
     private string taskCommand = string.Empty, taskHistory = string.Empty;
-    private Transform taskSource;
+    private Transform taskSource, taskDestination;
+    private Vector3 taskPlacePoint;
 
     private bool Touring => tourIndex >= 0;
     private const float CandidateTolerance = 0.06f;
@@ -62,7 +63,8 @@ public partial class SceneVision
         RegexOptions.IgnoreCase);
     private static readonly Regex BackReply = new Regex(@"^(?:go back|back|(?:the )?previous(?: one)?|上一个)$", RegexOptions.IgnoreCase);
     private static readonly Regex ContinueReply = new Regex(
-        @"^(?:continue|go on|go ahead|keep going|carry on|proceed|fine|it'?s fine|that'?s fine|继续|没事|没问题)(?:[\s,.!]+(?:please|thanks))*$",
+        @"^(?:continue|go on|go ahead|keep going|carry on|proceed|fine|it'?s fine|that'?s fine|nothing|nothing'?s wrong|no problem|all good|" +
+        @"it'?s (?:ok|okay|all right|alright)|继续|没事|没问题|没什么)(?:[\s,.!]+(?:please|thanks))*$",
         RegexOptions.IgnoreCase);
     private static readonly Regex NumberReply = new Regex(
         @"^(?:(?:it'?s|it is|i mean|the)\s+)*(?:(?:number|option|candidate|no\.?|#)\s*)?(1|2|3|4|5|one|two|three|four|five|first|second|third|fourth|fifth|last|1st|2nd|3rd|4th|5th)(?:\s+one)?(?:[\s,.!]+please)?$" +
@@ -71,12 +73,14 @@ public partial class SceneVision
     // "No" or "no, the brown one": either way the one shown is not it.
     private static readonly Regex StartsWithNo = new Regex(@"^(?:(?:no|nope|nah|not (?:this|that|it)|wrong)\b|不是|不对|错了)", RegexOptions.IgnoreCase);
     private static readonly Regex MentionsPlace = new Regex(@"\b(?:in|into|on|onto|to|inside)\b|里|上", RegexOptions.IgnoreCase);
+    private static readonly Regex MentionsBox = new Regex(@"\b(?:box|boxes|destination)\b|盒|箱", RegexOptions.IgnoreCase);
 
 
     void Update()
     {
         if (Touring && waitingForShowArrival && robotMove != null && robotMove.IsShowingTarget)
             AskAboutCandidate();
+        UpdateGestures();
     }
 
 
@@ -160,7 +164,7 @@ public partial class SceneVision
                 Ray ray = view.ViewportPointToRay(Mathf.Lerp(box.xMin, box.xMax, i / 4f) / CoordinateScale,
                     1f - Mathf.Lerp(box.yMin, box.yMax, j / 4f) / CoordinateScale);
                 Vector3 point = Vector3.zero;
-                if (!(tourForDestination ? TryBoxAlong(ray, out Transform target, out point) : TryToyAlong(ray, out target)))
+                if (!(tourForDestination ? TryBoxAlong(ray, pinnedSource, out Transform target, out point) : TryToyAlong(ray, out target)))
                     continue;
                 votes.TryGetValue(target, out int count);
                 votes[target] = count + (i == 2 && j == 2 ? 2 : 1);
@@ -217,8 +221,9 @@ public partial class SceneVision
         return toy != null;
     }
 
-    // The first box along the ray, looking past toys in front of it but not through walls or the floor.
-    bool TryBoxAlong(Ray ray, out Transform box, out Vector3 point)
+    // The first box along the ray, looking past toys in front of it (and the toy being moved) but not through walls or
+    // the floor.
+    bool TryBoxAlong(Ray ray, Transform ignore, out Transform box, out Vector3 point)
     {
         box = null;
         point = Vector3.zero;
@@ -226,11 +231,11 @@ public partial class SceneVision
         System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
         foreach (RaycastHit hit in hits)
         {
-            if (IsRobotPart(hit.collider) || (pinnedSource != null && hit.collider.transform.IsChildOf(pinnedSource)))
+            if (IsRobotPart(hit.collider) || (ignore != null && hit.collider.transform.IsChildOf(ignore)))
                 continue;
             if (TryBoxOf(hit.collider, out box))
             {
-                if (!TryBoxFloor(box, pinnedSource, out RaycastHit floor))
+                if (!TryBoxFloor(box, ignore, out RaycastHit floor))
                     return false;
                 point = floor.point;
                 return true;
@@ -305,6 +310,7 @@ public partial class SceneVision
         Candidate candidate = tour[index];
         ClarificationQuestion = "Is it this one: " + candidate.label + "?";
         conversation.Add(new VisionMessage { role = "assistant", content = intro + ClarificationQuestion });
+        LogInteraction("candidate", candidate.label);
         waitingForShowArrival = robotMove != null && robotMove.TryShowTarget(candidate.target);
         // The drone pointing at it is the marker; only when it cannot fly there does a tag mark the candidate.
         DroneDialogUI display = Dialog();
@@ -318,11 +324,12 @@ public partial class SceneVision
                 display.HighlightTag(0);
             }
         }
+        // The user sees no count of candidates; only the debug overlay shows it.
         if (waitingForShowArrival)
-            Say(index == 0 ? "Let me show you..." : "Then maybe this one...", candidate.label + "  " + Counter());
+            Say(index == 0 ? "Let me show you..." : "Then maybe this one...", candidate.label);
         else
             AskAboutCandidate();
-        LastTaskStatus = "Task: Is it this one? " + Counter() + "\n" + (tourForDestination ? "Destination: " : "Object: ") +
+        LastTaskStatus = "Task: Is it this one?\n" + (tourForDestination ? "Destination: " : "Object: ") +
             candidate.label + "\nSay yes or no, or describe it; say cancel to stop.";
         TaskStatusChanged?.Invoke(LastTaskStatus);
         if (debugOverlay != null)
@@ -332,7 +339,8 @@ public partial class SceneVision
     void AskAboutCandidate()
     {
         waitingForShowArrival = false;
-        Say("Is it this one?", tour[tourIndex].label + "  " + Counter(), "Say yes or no, or describe the one you want");
+        Say("Is it this one?", tour[tourIndex].label, speechWithGestures
+            ? "Say yes or no, or point at the one you want" : "Say yes or no, or describe the one you want");
     }
 
     string Counter()
@@ -503,30 +511,45 @@ public partial class SceneVision
 
     // ---------- Correction after a stare ----------
 
-    void RememberTask(Transform source)
+    void RememberTask(Transform source, Transform destination, Vector3 placePoint)
     {
         taskCommand = PendingOriginalCommand;
         taskHistory = clarificationHistory;
         taskConversation.Clear();
         taskConversation.AddRange(conversation);
         taskSource = source;
+        taskDestination = destination;
+        taskPlacePoint = placePoint;
     }
 
-    // The drone stopped because the user stared at it: continue the task's conversation with a question.
+    // The task the drone carries out or last finished: what it moves and where, for the study's log.
+    public Transform TaskSource => taskSource;
+    public Transform TaskDestination => taskDestination;
+
+    // The drone stopped because the user stared at it (or raised a palm, or said stop): continue the task's
+    // conversation with a question.
     void OnCorrectionRequested()
     {
+        string why = stopCause ?? "You looked at me";
+        stopCause = null;
         if (!trackingAvatarTask || robotMove == null || !robotMove.IsAwaitingCorrection)
             return;
         conversation.Clear();
         conversation.AddRange(taskConversation);
         PendingOriginalCommand = taskCommand;
         clarificationHistory = taskHistory;
+        string doing = "taking the " + (objectLabel != NotSelected ? objectLabel : "object") +
+            (destinationLabel != NotSelected && destinationLabel.Length > 0 ? " to " + destinationLabel : string.Empty);
+        LogInteraction("stopped", why);
         BeginClarification(new VisionCommandResult
         {
             needsClarification = true,
-            question = "You looked at me, so I stopped. I was going to pick up the " + objectLabel + ". Is this the one you want?"
+            question = why + ", so I stopped. I was " + doing + ". What's wrong?"
         });
-        Say("Is this the one you want?", objectLabel, "Say yes to continue, no, or tell me which one");
+        Say("What's wrong?", "I was " + doing + ".", !UsesGestures ? "Say continue, or tell me what to change"
+            : speechWithGestures ? "Say continue, or point at another toy or box to change it"
+            : "Thumbs up: continue. Point at another toy or box to change it. Thumbs down: cancel");
+        ForgetGestureMarks();
         DroneDialogUI display = Dialog();
         if (display != null && taskSource != null)
         {
@@ -544,7 +567,7 @@ public partial class SceneVision
             EndClarification();
             Flash("OK, continuing.");
             if (robotMove.TryResumeTask())
-                PublishTaskStatus("Continuing to the object.");
+                PublishTaskStatus("Continuing the task.");
             return true;
         }
         // Cancel, a new command, "no" or a description of the right one: the paused task is not a failure.
@@ -552,7 +575,8 @@ public partial class SceneVision
         robotMove.CancelTask("Stopped for a correction.");
         if (dialog != null)
             dialog.ClearTags();
-        if (StartsWithNo.IsMatch(text) && taskSource != null)
+        // "No, the other bear" turns down the object; "wrong box" is about where it goes, not what it carries.
+        if (StartsWithNo.IsMatch(text) && !MentionsBox.IsMatch(text) && taskSource != null)
             Reject(taskSource, objectLabel);
         if (!IsCancellation(reply) && !IsNewTransferCommand(text))
             Say("Let me look again...");
