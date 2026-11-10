@@ -1,0 +1,132 @@
+{
+  "completed_utc": "2026-11-10T18:10:14.819086+00:00",
+  "migration": {
+    "commands_total": 27,
+    "commands_by_mode": {
+      "Debug": 11,
+      "Experiment": 16
+    },
+    "unique_trial_keys": 27,
+    "latest_formal_trials": 15,
+    "latest_formal_by_condition": {
+      "Post-hoc": 5,
+      "During (no feedback)": 5,
+      "During (feedback)": 5
+    },
+    "file_count_by_mode": {
+      "Debug": 12,
+      "Experiment": 4
+    },
+    "residual_root_data_csv": [],
+    "header_translation_unchanged_at_root": true,
+    "analysis_directory_retained": true,
+    "passed": true
+  },
+  "original_bytes_preserved": "Every original CSV SHA256 was reproduced from ordered partition blocks; see migration-verification.json.",
+  "automatic_update": "Unity publishes the fixed HTML after saved completed/abandoned tasks and on exit. Browser reload reads the updated same file.",
+  "build": "Assembly-CSharp: 0 warnings, 0 errors",
+  "exporter_tests": {
+    "passed": true,
+    "checkedUtc": "2026-11-10T18:06:14.9771696Z",
+    "fixture": "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\ReportTests\\fixtures\\20261110T180614683_2db0e9cd",
+    "checks": [
+      "Publish reads currently open AutoFlush CSV",
+      "UTF-8 BOM header does not become a participant key",
+      "Quoted commas, quotes, script text and Unicode survive JSON round-trip",
+      "Blank accuracy remains blank",
+      "Source path and CSV line identify the source record",
+      "State samples excluded and repeated event deduplicated",
+      "Quoted event details survive parsing",
+      "Template placeholder replaced once",
+      "Embedded script payload uses safe HTML escapes",
+      "Unicode line separator escaped",
+      "New saved trial appears in same HTML path",
+      "First trial remains intact when second trial is appended",
+      "Repeated publishing does not duplicate trials",
+      "Same session ID remains distinct across Debug and Experiment",
+      "Sessions preserve mode-specific CSV provenance",
+      "Debug event does not leak into formal timeline",
+      "Reopened exporter reloads cache without duplication",
+      "Cached event timestamps preserve their exact CSV strings",
+      "Cache lives under Analysis rather than data CSV folders",
+      "Missing-placeholder template rejected with previous HTML preserved",
+      "Malformed CSV cannot replace a valid existing report",
+      "CSV remains authoritative when a row is removed",
+      "Missing HTML can be rebuilt from CSV and compact cache",
+      "No temporary files left after atomic writes",
+      "Raw CSV schema still has exactly its original 32 fields"
+    ],
+    "count": 25,
+    "error": null,
+    "scope": "Pure production C# class linked into a .NET 9 console harness. No Unity/editor/headset runtime exercised."
+  },
+  "browser_checks": 33,
+  "same_html_refresh": {
+    "passed": true,
+    "checkedUtc": "2026-11-10T18:08:52.366Z",
+    "sameFileReload": true,
+    "before": {
+      "tasks": 1,
+      "corrections": 0
+    },
+    "after": {
+      "tasks": 2,
+      "corrections": 2,
+      "meanSeconds": 15
+    },
+    "debug": {
+      "tasks": 1,
+      "corrections": 9
+    },
+    "checks": [
+      "Uses the production C# report exporter and actual resource template",
+      "Simulated new saved task appended only to a temporary fixture",
+      "Same browser URL after refresh shows new counts and timestamp",
+      "Formal and debug statistics remain separated",
+      "Repeated publication does not duplicate data",
+      "No browser errors"
+    ],
+    "errors": [],
+    "note": "No fake data was added to ExperimentData; a headset trial was not run."
+  },
+  "independent_integration_review": "Mode switch, flush/publish order, shared header, close/destroy and isolated report errors reviewed; no issue found.",
+  "visual_review": "Desktop report layout inspected; existing browser layout and narrow viewport checks passed.",
+  "runtime_scope": "Compiled actual Unity project; tested production report exporter and browser reload. No new headset experiment was run.",
+  "files": [
+    {
+      "path": "Assets/script/UserStudy.cs",
+      "bytes": 82556,
+      "sha256": "c32f5643291980121bad786401a01951ae6beaf4199889accce5ef885551d88a"
+    },
+    {
+      "path": "Assets/script/StudyDashboardReport.cs",
+      "bytes": 16810,
+      "sha256": "27d888710f12d721d1d6db09e011a3bd86f2fe1ec43a5067df737a1270f87308"
+    },
+    {
+      "path": "Assets/script/StudyDashboardReport.cs.meta",
+      "bytes": 60,
+      "sha256": "62593644f142bc02ef3e9e393310db15d5b995bb03a23d9e1c52d130fe5c3a82"
+    },
+    {
+      "path": "Assets/Resources/StudyDashboardTemplate.txt",
+      "bytes": 42908,
+      "sha256": "809f602138b646e59786589b15938d47d370c959419de5e68e17aa087df33db6"
+    },
+    {
+      "path": "Assets/Resources/StudyDashboardTemplate.txt.meta",
+      "bytes": 158,
+      "sha256": "c85a4088f1623a28db350cfe86dc2855049b99381004e7b44fda9fa0b5223ac7"
+    },
+    {
+      "path": "ExperimentData/Analysis/condition_dashboard.html",
+      "bytes": 110477,
+      "sha256": "568f55f9ec5b8e9ffd9bd5e509f69b1876809b549e0610a9c823d5734653d823"
+    },
+    {
+      "path": "ExperimentData/header_translation.csv",
+      "bytes": 5203,
+      "sha256": "fb40cd1043b2cf265833f3dd98b749985e036b9b3d46aa2b460ccfcece6b25df"
+    }
+  ]
+}

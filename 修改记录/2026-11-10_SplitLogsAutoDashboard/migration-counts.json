@@ -1,0 +1,22 @@
+{
+  "commands_total": 27,
+  "commands_by_mode": {
+    "Debug": 11,
+    "Experiment": 16
+  },
+  "unique_trial_keys": 27,
+  "latest_formal_trials": 15,
+  "latest_formal_by_condition": {
+    "Post-hoc": 5,
+    "During (no feedback)": 5,
+    "During (feedback)": 5
+  },
+  "file_count_by_mode": {
+    "Debug": 12,
+    "Experiment": 4
+  },
+  "residual_root_data_csv": [],
+  "header_translation_unchanged_at_root": true,
+  "analysis_directory_retained": true,
+  "passed": true
+}

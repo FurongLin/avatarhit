@@ -1,0 +1,26 @@
+[
+    {
+        "file":  "StudyPanel.cs",
+        "original":  "26DCD833568E361183304240476C4121328B154878B0B9476511D381EF6E4C20",
+        "copied":  "7F94454C73510D87CCF5DBBBB60AE90934702C29E407EA1279E334E1F69EA85F",
+        "identical":  false
+    },
+    {
+        "file":  "StudyQuestionnaireData.cs",
+        "original":  "1D9671751B2824BEE9116247CEAE79DF2DB8F569661BB9C8668060913BDD213D",
+        "copied":  "1D9671751B2824BEE9116247CEAE79DF2DB8F569661BB9C8668060913BDD213D",
+        "identical":  true
+    },
+    {
+        "file":  "StudyQuestionnairePanel.cs",
+        "original":  "78789637DDA45B9DB3BD3DF0D10DC11BE0ACA3E5A5ADD766247872B07B23276F",
+        "copied":  "78789637DDA45B9DB3BD3DF0D10DC11BE0ACA3E5A5ADD766247872B07B23276F",
+        "identical":  true
+    },
+    {
+        "file":  "StudyQuestionnaireWeb.cs",
+        "original":  "E1C2E1FFDD640F5098D072ED97AD56AA33512A150FEDFE5F3B35297FFFE72854",
+        "copied":  "E1C2E1FFDD640F5098D072ED97AD56AA33512A150FEDFE5F3B35297FFFE72854",
+        "identical":  true
+    }
+]

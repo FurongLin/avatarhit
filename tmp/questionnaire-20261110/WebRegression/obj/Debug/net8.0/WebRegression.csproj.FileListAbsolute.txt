@@ -1,0 +1,15 @@
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\WebRegression\bin\Debug\net8.0\WebRegression.exe
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\WebRegression\bin\Debug\net8.0\WebRegression.deps.json
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\WebRegression\bin\Debug\net8.0\WebRegression.runtimeconfig.json
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\WebRegression\bin\Debug\net8.0\WebRegression.dll
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\WebRegression\bin\Debug\net8.0\WebRegression.pdb
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\WebRegression\obj\Debug\net8.0\WebRegression.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\WebRegression\obj\Debug\net8.0\WebRegression.AssemblyInfoInputs.cache
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\WebRegression\obj\Debug\net8.0\WebRegression.AssemblyInfo.cs
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\WebRegression\obj\Debug\net8.0\WebRegression.csproj.CoreCompileInputs.cache
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\WebRegression\obj\Debug\net8.0\WebRegression.sourcelink.json
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\WebRegression\obj\Debug\net8.0\WebRegression.dll
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\WebRegression\obj\Debug\net8.0\refint\WebRegression.dll
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\WebRegression\obj\Debug\net8.0\WebRegression.pdb
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\WebRegression\obj\Debug\net8.0\WebRegression.genruntimeconfig.cache
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\WebRegression\obj\Debug\net8.0\ref\WebRegression.dll

@@ -1,0 +1,15 @@
+{
+  "build": "passed; 0 warnings, 0 errors",
+  "physicsPassed": true,
+  "physicsCases": 4,
+  "physicsChecks": 52,
+  "scope": "Synthetic Unity physics; direct production placement-state entry, not end-to-end flight or VLM",
+  "droneMoveBeforeSha256": "76ff8d48d195d61c908f2a52acb8f0d2954ec7d10e7fca25b8ab80e3b242ee1c",
+  "droneMoveAfterSha256": "5adf430705c40d51e35e9690ac524a3d7bf33f3624d3de9f77fb39b8b531c612",
+  "unchangedFiles": {
+    "Assets\\Scenes\\1.unity": "7e98421e3585cdd8399976978b6c3f07e4bbc91a3a037478d3d600f81f8d038b",
+    "Assets\\script\\UserStudy.cs": "11b88c5a82f9b7baa03fa188ded0d13d694c876eb9337afb1917587e41c18159",
+    "Assets\\script\\SceneVisionCorrections.cs": "556c159cc689ac86d52489bb4cf47ec672ab52f6699401045fa83774d3b19b64",
+    "Assets/script/SceneVision.cs": "77ae29912889afe72451391d7ad63d8ac520e257864146df155fb16ce8113bbe"
+  }
+}

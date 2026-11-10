@@ -1,0 +1,193 @@
+--- before/SceneVisionCorrections.cs
++++ after/SceneVisionCorrections.cs
+@@ -46,6 +46,10 @@
+     private readonly Dictionary<Transform, Rest> rests = new Dictionary<Transform, Rest>();
+     // Independent of the last successful task: unsuccessful corrections still refine the next attempt.
+     private readonly List<string> correctionInstructions = new List<string>();
++    // Freeze the dialogue before corrections begin. Successful corrections update taskHistory, so using it as
++    // the next base would recursively repeat every earlier correction.
++    private string correctionBaseHistory;
++    private readonly List<VisionMessage> correctionBaseConversation = new List<VisionMessage>();
+     private readonly HashSet<Transform> correctionRejectedSources = new HashSet<Transform>();
+     private bool? correctionFindBox;
+     // A wrong toy on its way back (returnedToy), and the corrected task that follows once it is down.
+@@ -499,10 +503,16 @@
+     // one task, the latest words overriding. Returns the command for the model.
+     string BeginCorrectionConversation(string reply)
+     {
++        if (correctionBaseHistory == null)
++        {
++            correctionBaseHistory = taskHistory ?? string.Empty;
++            correctionBaseConversation.Clear();
++            correctionBaseConversation.AddRange(taskConversation);
++        }
+         conversation.Clear();
+-        conversation.AddRange(taskConversation);
++        conversation.AddRange(correctionBaseConversation);
+         PendingOriginalCommand = taskCommand.Length > 0 ? taskCommand : "Put the " + ToyWords + " into " + PlaceWords;
+-        clarificationHistory = taskHistory;
++        clarificationHistory = correctionBaseHistory;
+         for (int i = 0; i < correctionInstructions.Count - 1; i++)
+         {
+             conversation.Add(new VisionMessage { role = "user", content = correctionInstructions[i] });
+@@ -572,6 +582,8 @@
+         {
+             JObject answer = null;
+             string question = CorrectionQuestion(words, findBox, notThisToy);
++            if (!findBox)
++                question += RejectedToyReferences(capture.view, notThisToy);
+             if (attempt > 0)
+                 question += " The previous pixel-to-scene check failed: " + failureReason +
+                     " Re-locate the SAME requested target on its visibly exposed surface. Do not switch to a foreground distractor.";
+@@ -624,18 +636,23 @@
+             lastModelObjectLabel = resolvedLabel;
+         }
+         PreferRay(findBox, notThisToy, found, x, y, capture.view, ref target, ref point);
+-        if (!findBox && target != null && (correctionRejectedSources.Contains(target) || (notThisToy && target == taskSource)))
++        if (!findBox && target != null && notThisToy && target == taskSource)
+         {
+             failureReason = "The point selected an object the user had explicitly rejected.";
+             target = null;
+         }
+-        if (!findBox && target == null && ExecuteBestRegionCandidateOnMiss)
++        if (!findBox && ExecuteBestRegionCandidateOnMiss)
+         {
+             // User wording takes priority over a possibly incorrect model label.
+             string description = CorrectionTargetDescription(resolvedKind);
+             if (TryCorrectionExecutionFallback(capture.view, description, notThisToy ? taskSource : null,
+-                estimatePixels, out target, out string estimateReason))
++                estimatePixels, out Transform estimated, out string estimateReason) &&
++                (target == null || CorrectionConstraintScore(capture.view, estimated, description, false) <
++                    CorrectionConstraintScore(capture.view, target, description, false)))
+             {
++                if (target != null)
++                    LogInteraction("correction_description_reranked", "localized=" + target.name + "; better match=" + estimated.name);
++                target = estimated;
+                 usedEstimate = true;
+                 resolvedLabel = FriendlyName(target);
+                 lastModelObjectLabel = resolvedLabel;
+@@ -674,13 +691,86 @@
+         // In "another one in front of the robot", robot is a reference, not the toy to fetch.
+         // Keep the latest explicitly named target category, including corrections that failed to localize.
+         string description = TargetToyClause(taskCommand);
++        string color = LastTargetColor(description);
+         foreach (string instruction in correctionInstructions)
+         {
+             string targetWords = TargetToyClause(instruction);
++            string explicitColor = LastTargetColor(targetWords);
++            if (color.Length > 0 && Regex.IsMatch(targetWords,
++                @"\b(?:not|except|without)\s+(?:the\s+)?" + Regex.Escape(color) + @"\b", RegexOptions.IgnoreCase))
++                color = string.Empty;
++            if (explicitColor.Length > 0)
++                color = explicitColor;
+             if (NamesAnyToyKind(targetWords))
+                 description = targetWords;
+         }
+-        return NamesAnyToyKind(description) ? description : modelKind;
++        string categoryWords = NamesAnyToyKind(description) ? description : modelKind;
++        return Regex.Replace(categoryWords ?? string.Empty,
++            @"\b(?:pink|brown|white|cream|beige|red|orange|yellow|green|blue|purple|black|gray|grey)\b", string.Empty,
++            RegexOptions.IgnoreCase) + " " + color;
++    }
++
++    string RejectedToyReferences(CapturedView view, bool notThisToy)
++    {
++        var notes = new List<string>();
++        foreach (Transform toy in correctionRejectedSources)
++        {
++            if (toy == null) continue;
++            Vector3 centre = TrySeenBounds(toy, out Bounds bounds) ? bounds.center : toy.position;
++            if (!view.TryProjectPoint(centre, out Vector2 pixel)) continue;
++            notes.Add(FriendlyName(toy) + " at (" + Mathf.RoundToInt(pixel.x) + "," + Mathf.RoundToInt(pixel.y) + ")" +
++                (notThisToy && toy == taskSource ? " CURRENT toy: do not select it" : " previously rejected"));
++        }
++        return notes.Count == 0 ? string.Empty : " Rejection references (image x,y): " + string.Join("; ", notes) +
++            ". Prefer a different toy satisfying the latest color and direction. Earlier rejections are historical: a new " +
++            "explicit description can refer back to one of them, but never repeat a CURRENT toy explicitly rejected now.";
++    }
++
++    bool TryCorrectionDirection(out string reference, out string direction)
++    {
++        for (int i = correctionInstructions.Count - 1; i >= -1; i--)
++        {
++            string words = i < 0 ? taskCommand : correctionInstructions[i];
++            if (TryDirectionWords(words, out reference, out direction))
++                return true;
++            // A new relation with an unresolved reference replaces an old relation; leave it to the image model.
++            if (HasSpatialCorrection(words))
++                break;
++        }
++        reference = direction = string.Empty;
++        return false;
++    }
++
++    static bool HasSpatialCorrection(string words) => Regex.IsMatch(words ?? string.Empty,
++        @"\b(?:front|ahead|behind|left|right|back|beside|between|near|under|above|below)\b|\bnext\s+to\b", RegexOptions.IgnoreCase);
++
++    static bool TryDirectionWords(string words, out string reference, out string direction)
++    {
++        reference = direction = string.Empty;
++        string text = words ?? string.Empty;
++        string pattern =
++            @"\b(?<side>in\s+front|ahead|behind|left|right|front|back)\b(?:\s+side)?(?:\s+of)?(?:\s+the)?\s+(?<who>you|me|it|drone|robot)\b",
++            possessive = @"\b(?<who>my|your)\s+(?<side>left|right|front|back)\b";
++        Match match = Match.Empty;
++        foreach (Match candidate in Regex.Matches(text, pattern + "|" + possessive, RegexOptions.IgnoreCase))
++            if (!Regex.IsMatch(text.Substring(0, candidate.Index), @"\b(?:not|except)\s+$", RegexOptions.IgnoreCase))
++                match = candidate;
++        if (!match.Success)
++        {
++            // An unqualified left/right correction uses the already supplied drone frame.
++            match = Regex.Match(text, @"\b(?:on|to)\s+the\s+(?<side>left|right)\b(?!\s+(?:of|side))", RegexOptions.IgnoreCase);
++            if (!match.Success) return false;
++            if (Regex.IsMatch(text.Substring(0, match.Index), @"\b(?:not|except)\s+$", RegexOptions.IgnoreCase)) return false;
++            reference = "robot";
++        }
++        else
++        {
++            string who = match.Groups["who"].Value.ToLowerInvariant();
++            reference = who == "me" || who == "my" ? "user" : who == "it" ? "toy" : "robot";
++        }
++        string side = match.Groups["side"].Value.ToLowerInvariant();
++        direction = side == "left" || side == "right" ? side : side == "behind" || side == "back" ? "back" : "front";
++        return true;
+     }
+ 
+     static string TargetToyClause(string words)
+@@ -731,7 +821,7 @@
+               "supportPoints entries use " + (GeminiCoordinates ? "[y, x]" : "[x, y]") + " with 0-1000 coordinates. ";
+         return "A user gives commands to a flying drone that moves toys into numbered boxes. " +
+             (droneNote.Length > 0 ? droneNote + " " : string.Empty) + doing +
+-            "Earlier task dialogue: " + taskHistory + ". Correction utterances in order: " +
++            "Earlier task dialogue: " + (correctionBaseHistory ?? taskHistory) + ". Correction utterances in order: " +
+             string.Join(" | ", correctionInstructions) + ". Treat these as one continuing request. Preserve unchanged object " +
+             "category, color, relative position and destination; the newest explicit correction replaces superseded details. " +
+             "For example, after 'the brown bear', a later 'the one in the middle' still means the brown bear in the middle, " +
+@@ -779,8 +869,7 @@
+         {
+             Ray ray = view.ViewportPointToRay(pixel.x / CoordinateScale, 1f - pixel.y / CoordinateScale);
+             bool hit = TryToyAlong(ray, out Transform toy);
+-            string rejectReason = !hit ? "no-hit" : correctionRejectedSources.Contains(toy) ? "rejected-source-instance"
+-                : rejectedTargets.Contains(toy) ? "rejected-candidate" : notThisToy && toy == taskSource ? "current-source-rejected"
++            string rejectReason = !hit ? "no-hit" : rejectedTargets.Contains(toy) ? "rejected-candidate" : notThisToy && toy == taskSource ? "current-source-rejected"
+                 : !view.IsTargetInsideSelectionRegion(toy) ? "outside-region" : ToyKindConflicts(kind, toy) ? "category-mismatch" : string.Empty;
+             bool accepted = rejectReason.Length == 0;
+             hitNotes.Add(pixel.ToString("F1") + " reached " + NameOf(toy) + (accepted ? " (matching)" : " (" + rejectReason + ")"));
+@@ -840,6 +929,8 @@
+     void ClearCorrectionEvidence()
+     {
+         correctionInstructions.Clear();
++        correctionBaseHistory = null;
++        correctionBaseConversation.Clear();
+         correctionRejectedSources.Clear();
+         correctionFindBox = null;
+     }
+@@ -1272,6 +1363,8 @@
+     // Everything of a correction in progress forgotten (a new trial, back to the menu).
+     void ResetCorrections()
+     {
++        correctionBaseHistory = null;
++        correctionBaseConversation.Clear();
+         AwaitingReview = false;
+         listeningStop = correctionStep = finishPending = false;
+         resumeAt = -1f;

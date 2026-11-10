@@ -1,0 +1,1 @@
+{"version":1,"mode":"debug","session_id":"P01_20261110_180000_001","experiment_complete":false,"trials":[{"condition":"During (feedback)","run":"1","command":"1","events":[{"event_id":"1","time_utc":"2026-11-10T18:00:01.000Z","event":"command_start","detail":"debug start","trial_elapsed_s":"1.25"}]}]}

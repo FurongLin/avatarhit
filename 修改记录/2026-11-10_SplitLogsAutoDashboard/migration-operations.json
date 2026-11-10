@@ -1,0 +1,103 @@
+﻿[
+    {
+        "value":  [
+                      {
+                          "operation":  "moved original",
+                          "source":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_141246_290_events.csv",
+                          "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_141246_290_events.csv"
+                      },
+                      {
+                          "operation":  "moved original",
+                          "source":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_141246_290_commands.csv",
+                          "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_141246_290_commands.csv"
+                      },
+                      {
+                          "operation":  "moved verified partition",
+                          "source":  "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Debug\\P01_20261110_145658_777_events.csv",
+                          "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_145658_777_events.csv"
+                      },
+                      {
+                          "operation":  "moved verified partition",
+                          "source":  "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Experiment\\P01_20261110_145658_777_events.csv",
+                          "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Experiment\\P01_20261110_145658_777_events.csv"
+                      },
+                      {
+                          "operation":  "moved verified partition",
+                          "source":  "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Debug\\P01_20261110_145658_777_commands.csv",
+                          "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_145658_777_commands.csv"
+                      },
+                      {
+                          "operation":  "moved verified partition",
+                          "source":  "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Experiment\\P01_20261110_145658_777_commands.csv",
+                          "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Experiment\\P01_20261110_145658_777_commands.csv"
+                      },
+                      {
+                          "operation":  "moved original",
+                          "source":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_151947_048_events.csv",
+                          "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_151947_048_events.csv"
+                      },
+                      {
+                          "operation":  "moved original",
+                          "source":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_151947_048_commands.csv",
+                          "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_151947_048_commands.csv"
+                      },
+                      {
+                          "operation":  "moved original",
+                          "source":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_160100_975_events.csv",
+                          "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_160100_975_events.csv"
+                      },
+                      {
+                          "operation":  "moved original",
+                          "source":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_160100_975_commands.csv",
+                          "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_160100_975_commands.csv"
+                      },
+                      {
+                          "operation":  "moved original",
+                          "source":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_162157_612_events.csv",
+                          "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_162157_612_events.csv"
+                      },
+                      {
+                          "operation":  "moved original",
+                          "source":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_162157_612_commands.csv",
+                          "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_162157_612_commands.csv"
+                      },
+                      {
+                          "operation":  "moved verified partition",
+                          "source":  "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Debug\\P01_20261110_164626_859_events.csv",
+                          "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_164626_859_events.csv"
+                      },
+                      {
+                          "operation":  "moved verified partition",
+                          "source":  "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Experiment\\P01_20261110_164626_859_events.csv",
+                          "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Experiment\\P01_20261110_164626_859_events.csv"
+                      },
+                      {
+                          "operation":  "moved verified partition",
+                          "source":  "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Debug\\P01_20261110_164626_859_commands.csv",
+                          "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_164626_859_commands.csv"
+                      },
+                      {
+                          "operation":  "moved verified partition",
+                          "source":  "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Experiment\\P01_20261110_164626_859_commands.csv",
+                          "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Experiment\\P01_20261110_164626_859_commands.csv"
+                      },
+                      {
+                          "operation":  "removed verified mixed original",
+                          "source":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_145658_777_events.csv"
+                      },
+                      {
+                          "operation":  "removed verified mixed original",
+                          "source":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_145658_777_commands.csv"
+                      },
+                      {
+                          "operation":  "removed verified mixed original",
+                          "source":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_164626_859_events.csv"
+                      }
+                  ],
+        "Count":  19
+    },
+    {
+        "operation":  "removed verified residual mixed original",
+        "source":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_164626_859_commands.csv"
+    }
+]

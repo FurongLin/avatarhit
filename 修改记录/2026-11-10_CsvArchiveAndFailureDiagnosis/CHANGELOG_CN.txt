@@ -1,0 +1,46 @@
+实验 CSV 归档与失败闪回诊断
+日期：2026-11-10
+
+用户要求
+将实验输出 CSV 放到新的文件夹，后续也保存在其中；查明快放进箱子时玩具闪回并提示 I couldn't finish that 的原因，以及取消闪回会怎样。
+
+已完成的保存位置修改
+实验目录设为项目根目录下的 ExperimentData。
+UserStudy.logFolder 的默认值和场景 1 的已保存配置均改为 ExperimentData。
+旧配置为空或仍为 '.' 时，运行时也会使用 ExperimentData，避免旧场景内存配置继续输出到根目录。
+四种 CSV 共用同一个输出目录，文件名、字段、采样频率及内容格式不变。
+打包版在应用 persistentDataPath/ExperimentData 下保存。
+沿用原有实验数据的 Git 忽略方式，为 ExperimentData 添加对应规则。
+
+现有记录归档
+项目根目录 80 个实验 CSV（包含英文表头和中文注释版）归档到 ExperimentData。
+本次完整实验的会话编号：P01_20261110_164626_859。
+文件仅移动，不重写数据；每个文件验证归档前后 SHA256 和大小一致。
+精确文件清单、总字节数和操作结果见 archive-manifest.json。
+
+失败诊断
+本次记录中有两次同类失败，均是在抵达箱子上方、准备最终垂直下放时触发：
+1. 16:56:32，During (no feedback) 第 3 次任务，Train (2) 放向箱子 5。
+   失败原因：The winch lowering path is blocked by Grid_Unit_05/Right_Wall.
+2. 17:04:51，During (feedback) 第 2 轮第 5 次任务，Bottle (6) 放向箱子 3。
+   失败原因：The winch lowering path is blocked by KidsRoom (1)/Toys/Teddy (3)/ArmR.
+   这只熊在前一个任务中刚被放进箱子 3，瓶子下落路径会碰到它的手臂。
+
+闪回由 DroneMove.CancelTask 主动执行：
+在物体尚未松开且已经抓住时，恢复原父节点，再 SetPositionAndRotation(originalPosition, originalRotation)，随后恢复重力和刚体状态。
+这不是物理碰撞把玩具弹回原点，也不是 VLM 没找到目标。
+SceneVision 收到 Task failed 后统一显示 Sorry, I couldn't finish that。
+最后一次瓶子的位置由约 (-0.720, 1.227, 2.962) 回到 (-0.946, 0.030, -0.312)。
+
+如果取消闪回
+如果只去掉坐标/旋转复位，保留解绑、恢复重力及动态刚体，物体会在失败当下的位置松开并自然下落。
+它可能落进箱子，也可能落在箱沿或别的玩具上，或者碰撞后落到箱子外。没有执行物理实测，不能确定某次最终落点。
+任务仍然已取消，仍会报告失败，不会因为没有闪回就自动完成后续放置。
+如果把整段恢复逻辑都删掉，物体可能仍作为夹爪子物体且保持运动学/无重力状态，但任务已清空，导致悬挂且失去正常任务控制。
+本轮按用户问题进行诊断，没有修改无人机运动、碰撞、回位或实验重置逻辑。
+
+验证
+主项目编译通过，0 警告、0 错误。
+归档完整性通过 SHA256 验证；场景修改仅为 logFolder 配置，不涉及 user、toys 或 UI 布局。
+日志证据见 failure-evidence.json。
+项目根目录保留本次操作日志 CsvArchive_2026-11-10.log。

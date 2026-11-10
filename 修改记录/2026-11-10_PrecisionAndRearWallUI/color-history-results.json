@@ -1,0 +1,123 @@
+{
+  "executedAtUtc": "2026-11-10T16:35:52.0857732Z",
+  "mode": "reflection against production assembly; pure colour/history checks",
+  "assemblyPath": "C:\\Users\\65679\\rotate avatar\\Temp/bin/Debug/Assembly-CSharp.dll",
+  "assemblySha256": "9ff3b04a90524bf1bc175b454fb8f788b9ad8d4d187eaa8201257036fc716b4a",
+  "passed": 28,
+  "failed": 0,
+  "tests": [
+    {
+      "name": "Material #E8B4C8 matches pink",
+      "passed": true
+    },
+    {
+      "name": "Material #FF86B0 matches pink",
+      "passed": true
+    },
+    {
+      "name": "Material #F0D9A8 matches cream",
+      "passed": true
+    },
+    {
+      "name": "Material #F0D9A8 matches white",
+      "passed": true
+    },
+    {
+      "name": "Material #B5733E matches brown",
+      "passed": true
+    },
+    {
+      "name": "Material #9C6B3C matches brown",
+      "passed": true
+    },
+    {
+      "name": "Material #FFFFFF matches white",
+      "passed": true
+    },
+    {
+      "name": "Material #222222 matches black",
+      "passed": true
+    },
+    {
+      "name": "Material #808080 matches gray",
+      "passed": true
+    },
+    {
+      "name": "Material #D83838 matches red",
+      "passed": true
+    },
+    {
+      "name": "Material #F5A623 matches orange",
+      "passed": true
+    },
+    {
+      "name": "Material #FFD43B matches yellow",
+      "passed": true
+    },
+    {
+      "name": "Material #409940 matches green",
+      "passed": true
+    },
+    {
+      "name": "Material #3377DD matches blue",
+      "passed": true
+    },
+    {
+      "name": "Material #A050C0 matches purple",
+      "passed": true
+    },
+    {
+      "name": "Material #F0D9A8 is not pink",
+      "passed": true
+    },
+    {
+      "name": "Material #B5733E is not pink",
+      "passed": true
+    },
+    {
+      "name": "Material #9C6B3C is not pink",
+      "passed": true
+    },
+    {
+      "name": "Material #FFFFFF is not pink",
+      "passed": true
+    },
+    {
+      "name": "Material #222222 is not pink",
+      "passed": true
+    },
+    {
+      "name": "Pink material is not brown",
+      "passed": true
+    },
+    {
+      "name": "Cream material is not brown",
+      "passed": true
+    },
+    {
+      "name": "Latest explicit color replaces previous",
+      "passed": true
+    },
+    {
+      "name": "Description without another color retains pink",
+      "passed": true
+    },
+    {
+      "name": "Negated color does not replace requested brown",
+      "passed": true
+    },
+    {
+      "name": "Missing color is unknown",
+      "passed": true
+    },
+    {
+      "name": "Negated-only color is unknown",
+      "passed": true
+    },
+    {
+      "name": "Correction dialogue grows once per unique correction and resets",
+      "passed": true
+    }
+  ],
+  "limits": "Does not instantiate scene renderers or verify textured-material handling, VLM output or VR UI."
+}

@@ -117,6 +117,7 @@ InitTestScene*.unity*
 WhisperServer/server.log
 
 # User-study logs (participant data, written by UserStudy.cs)
+/ExperimentData/
 /StudyLogs/
 /*_events.csv
 /*_commands.csv

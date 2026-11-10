@@ -1,0 +1,43 @@
+--- SceneVision.before.cs
++++ Assets/script/SceneVision.cs
+@@ -919,18 +919,34 @@
+               " in this image (0-1000 from its top-left corner)"
+             : "is not in this image (it is " + (at.z <= 0f ? "behind the user" : Vector3.Dot(centre - camera.transform.position,
+                 camRight) < 0f ? "to the left of the image" : "to the right of the image") + ")";
++        Vector3 towardUser = Vector3.ProjectOnPlane(camera.transform.position - drone.position, Vector3.up);
++        // Pointing can capture a frame before the listening turn finishes. Only describe a
++        // face-to-face frame when that captured pose supports it; this never blocks a task.
++        bool faceToFace = Corrections == CorrectionMode.StopToListen && robotMove.IsAwaitingCorrection &&
++            towardUser.sqrMagnitude > .01f && facing.sqrMagnitude > .01f && Vector3.Angle(facing, towardUser) <= 15f;
++        string directions = faceToFace
++            ? "The application has determined that the drone is facing the user in this captured image. Use this supplied " +
++              "face-to-face reference directly; you do not need to infer the drone's heading from its appearance. " +
++              "ROBOT FRONT is the floor side extending from the ground reference TOWARD THE USER. ROBOT BACK is the " +
++              "opposite floor side, AWAY FROM THE USER. ROBOT LEFT is the user's right-hand side WHEN THE USER FACES " +
++              "THE DRONE; ROBOT RIGHT is that user's left-hand side. These left/right relations use the face-to-face " +
++              "reference, independently of any head turn or tilt in the image. "
++            : "The application supplies these approximate horizontal directions from that reference in this image: FRONT extends " +
++              DescribeGroundHeading(facing, camForward, camRight) + "; BACK extends " +
++              DescribeGroundHeading(-facing, camForward, camRight) + "; the drone's LEFT extends " +
++              DescribeGroundHeading(left, camForward, camRight) + "; its RIGHT extends " +
++              DescribeGroundHeading(-left, camForward, camRight) + ". ";
+         return "[Spatial reference for THIS captured image: the flying drone the user talks to " + where + ", " +
+             distance.ToString("0.0") + " m from the user. \"You\" and \"your\" refer to the DRONE; \"me\" and \"my\" " +
+             "refer to the USER viewing the scene through this camera. For toys on the floor, use the ground point " +
+             "directly below the drone as the reference origin. \"In front of you\" means the ground side along the drone's " +
+             "horizontal facing direction; \"behind you\" means the opposite ground side. \"Under you\" means that ground " +
+-            "reference itself. Approximate horizontal directions from that reference in this image: FRONT extends " +
+-            DescribeGroundHeading(facing, camForward, camRight) + "; BACK extends " +
+-            DescribeGroundHeading(-facing, camForward, camRight) + "; the drone's LEFT extends " +
+-            DescribeGroundHeading(left, camForward, camRight) + "; its RIGHT extends " +
+-            DescribeGroundHeading(-left, camForward, camRight) + ". Use these directions to resolve the requested side " +
++            "reference itself. " + directions + "Use these directions to resolve the requested side " +
+             "before locating the toy. Image top/bottom and generic foreground/background do not define the drone's " +
+-            "front/back. This reference describes the drone at the moment THIS image was captured; use it for this " +
++            "front/back. Return numerical target locations in the ORIGINAL IMAGE coordinates: x increases to the image's " +
++            "right and y increases downward; follow the requested JSON field or array order. The robot-relative words " +
++            "describe which object to select, while its point remains an image location. " +
++            "This reference describes the drone at the moment THIS image was captured; use it for this " +
+             "request even if the drone turns later.]";
+     }
+ 

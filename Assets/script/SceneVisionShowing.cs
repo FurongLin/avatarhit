@@ -275,6 +275,173 @@ public partial class SceneVision
         return true;
     }
 
+    // Keep precise multi-point grounding as the first choice. A miss is still executable: use the user's category,
+    // actual model-point hits and proximity, inside the broad circle or (without a circle) the captured view.
+    bool TryCorrectionExecutionFallback(CapturedView view, string description, Transform exclude,
+        List<Vector2> pixels, out Transform target, out string reason)
+    {
+        target = null;
+        reason = "No eligible movable toy remains in the captured search area.";
+        var hits = new Dictionary<Transform, int>();
+        foreach (Vector2 pixel in pixels)
+            if (TryToyAlong(view.ViewportPointToRay(pixel.x / CoordinateScale, 1f - pixel.y / CoordinateScale), out Transform hit))
+            {
+                hits.TryGetValue(hit, out int count);
+                hits[hit] = count + 1;
+            }
+        bool bestCategory = false;
+        int bestConstraints = int.MaxValue;
+        int bestHits = -1;
+        float bestDistance = float.PositiveInfinity;
+        foreach (Shape shape in SceneToys())
+        {
+            Transform toy = shape.root;
+            if (toy == null || !toy.gameObject.activeInHierarchy || toy == exclude || IsHeld(toy) ||
+                rejectedTargets.Contains(toy) ||
+                !view.IsTargetInsideSelectionRegion(toy) || !TryShapeBounds(shape, out Bounds bounds) ||
+                !view.TryProjectPoint(bounds.center, out Vector2 imagePoint))
+                continue;
+            Rigidbody body = toy.GetComponent<Rigidbody>();
+            if (body == null || body.isKinematic || !InSight(view.ViewportPointToRay(.5f, .5f).origin, bounds, toy, true))
+                continue;
+            bool category = NamesToy(description ?? string.Empty, toy);
+            int constraints = CorrectionConstraintScore(view, toy, description);
+            hits.TryGetValue(toy, out int votes);
+            float distance = float.PositiveInfinity;
+            foreach (Vector2 pixel in pixels)
+                distance = Mathf.Min(distance, (imagePoint - pixel).sqrMagnitude);
+            if (pixels.Count == 0)
+            {
+                Vector3 anchor = view.SearchAnchor;
+                Vector3 offset = bounds.center - anchor;
+                offset.y = 0f;
+                distance = offset.sqrMagnitude;
+            }
+            if (target != null && (constraints > bestConstraints || (constraints == bestConstraints &&
+                !BetterCorrectionEstimate(category, votes, distance, bestCategory, bestHits, bestDistance))))
+                continue;
+            target = toy;
+            bestCategory = category;
+            bestConstraints = constraints;
+            bestHits = votes;
+            bestDistance = distance;
+        }
+        if (target == null)
+            return false;
+        reason = "Estimated toy=" + target.name + "; area=" + (view.HasSelectionRegion ? "pointing circle" : "captured view") +
+            "; user category match=" + bestCategory + "; description penalty=" + bestConstraints + "; model point hits=" + bestHits +
+            "; remaining ties use " + (pixels.Count > 0 ? "model pixel proximity" : "search anchor proximity") +
+            ". This is an execution estimate, not a verified VLM identification.";
+        return true;
+    }
+
+    int CorrectionConstraintScore(CapturedView view, Transform toy, string description, bool estimating = true)
+    {
+        bool category = NamesToy(description ?? string.Empty, toy);
+        string color = LastTargetColor(description);
+        int colorPenalty = color.Length == 0 ? 0 : TryToyColorMatch(toy, color, out bool colorMatches) ? (colorMatches ? 0 : 2) : estimating ? 1 : 0;
+        int directionPenalty = 0;
+        Vector3 centre = TrySeenBounds(toy, out Bounds bounds) ? bounds.center : toy.position;
+        if (TryCorrectionDirection(out string reference, out string direction) &&
+            view.TryMatchDirection(reference, direction, centre, out bool directionMatches))
+            directionPenalty = directionMatches ? 0 : 1;
+        return CorrectionPreferencePenalty(category, colorPenalty, directionPenalty,
+            estimating && correctionRejectedSources.Contains(toy));
+    }
+
+    // Category, then stated color, then stated side, then historical rejection. Pixel votes break equal descriptions.
+    // These are preferences: if no toy satisfies every condition, a remaining candidate can still execute.
+    static int CorrectionPreferencePenalty(bool category, int colorPenalty, int directionPenalty, bool previouslyRejected)
+    {
+        return (category ? 0 : 100) + colorPenalty * 10 + directionPenalty * 3 + (previouslyRejected ? 1 : 0);
+    }
+
+    static bool BetterCorrectionEstimate(bool category, int hits, float distance,
+        bool bestCategory, int bestHits, float bestDistance)
+    {
+        if (category != bestCategory) return category;
+        if (hits != bestHits) return hits > bestHits;
+        return distance < bestDistance;
+    }
+
+    // Only infer colour from a visibly rendered, single-colour main body. Textures, multiple body materials,
+    // missing properties and unsupported/negated colour words remain unknown rather than becoming hard mismatches.
+    bool TryToyColorMatch(Transform toy, string targetDescription, out bool match)
+    {
+        match = false;
+        if (toy == null || string.IsNullOrWhiteSpace(targetDescription))
+            return false;
+        string requested = LastTargetColor(targetDescription);
+        if (requested.Length == 0)
+            return false;
+        Renderer main = null;
+        float largestArea = 0f;
+        foreach (Renderer part in toy.GetComponentsInChildren<Renderer>())
+        {
+            if (!part.enabled || !part.gameObject.activeInHierarchy)
+                continue;
+            Vector3 size = part.bounds.size;
+            float area = size.x * size.y + size.y * size.z + size.z * size.x;
+            if (area <= largestArea)
+                continue;
+            largestArea = area;
+            main = part;
+        }
+        if (main == null)
+            return false;
+        Material[] materials = main.sharedMaterials;
+        if (materials.Length != 1 || materials[0] == null)
+            return false;
+        Material material = materials[0];
+        if ((material.HasProperty("_BaseMap") && material.GetTexture("_BaseMap") != null) ||
+            (material.HasProperty("_MainTex") && material.GetTexture("_MainTex") != null))
+            return false;
+        Color color;
+        if (material.HasProperty("_BaseColor"))
+            color = material.GetColor("_BaseColor");
+        else if (material.HasProperty("_Color"))
+            color = material.GetColor("_Color");
+        else
+            return false;
+        if (!(color.r >= 0f && color.r <= 1f && color.g >= 0f && color.g <= 1f && color.b >= 0f && color.b <= 1f) || color.a < .5f)
+            return false;
+        match = ColorMatchesWord(color, requested);
+        return true;
+    }
+
+    static string LastTargetColor(string description)
+    {
+        string text = description ?? string.Empty, requested = string.Empty;
+        foreach (Match word in Regex.Matches(text,
+            @"\b(?:pink|brown|white|cream|beige|red|orange|yellow|green|blue|purple|black|gray|grey)\b", RegexOptions.IgnoreCase))
+            if (!Regex.IsMatch(text.Substring(0, word.Index), @"\b(?:not|except|without)\s+(?:the\s+)?$", RegexOptions.IgnoreCase))
+                requested = word.Value.ToLowerInvariant();
+        return requested;
+    }
+
+    // Broad descriptive bands for untextured toy colours, not identity tags or material names.
+    static bool ColorMatchesWord(Color color, string word)
+    {
+        Color.RGBToHSV(color, out float hue, out float saturation, out float value);
+        bool cream = hue >= .06f && hue <= .19f && saturation >= .08f && saturation <= .42f && value >= .84f;
+        switch ((word ?? string.Empty).Trim().ToLowerInvariant())
+        {
+            case "pink": return (hue >= .87f || hue <= .035f) && saturation >= .12f && value >= .68f && color.g >= .40f;
+            case "brown": return hue >= .025f && hue <= .15f && saturation >= .25f && value < .84f;
+            case "white": return (saturation < .18f && value >= .75f) || cream;
+            case "cream": case "beige": return cream || (saturation < .18f && value >= .75f);
+            case "red": return (hue <= .035f || hue >= .96f) && saturation > .45f && color.g < .55f && value >= .3f;
+            case "orange": return hue >= .025f && hue < .13f && saturation > .45f && value >= .84f;
+            case "yellow": return hue >= .13f && hue <= .20f && saturation >= .30f && value >= .65f;
+            case "green": return hue > .20f && hue < .48f && saturation >= .20f && value >= .25f;
+            case "blue": return hue >= .48f && hue < .72f && saturation >= .20f && value >= .25f;
+            case "purple": return hue >= .72f && hue < .87f && saturation >= .20f && value >= .25f;
+            case "black": return value < .22f;
+            case "gray": case "grey": return saturation < .20f && value >= .22f && value < .80f;
+            default: return false;
+        }
+    }
+
     // The toy the ray reaches first.
     bool TryToyAlong(Ray ray, out Transform toy)
     {

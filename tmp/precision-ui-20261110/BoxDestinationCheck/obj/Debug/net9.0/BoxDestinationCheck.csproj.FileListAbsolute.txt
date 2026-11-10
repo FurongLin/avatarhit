@@ -1,0 +1,15 @@
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\BoxDestinationCheck\bin\Debug\net9.0\BoxDestinationCheck.exe
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\BoxDestinationCheck\bin\Debug\net9.0\BoxDestinationCheck.deps.json
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\BoxDestinationCheck\bin\Debug\net9.0\BoxDestinationCheck.runtimeconfig.json
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\BoxDestinationCheck\bin\Debug\net9.0\BoxDestinationCheck.dll
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\BoxDestinationCheck\bin\Debug\net9.0\BoxDestinationCheck.pdb
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\BoxDestinationCheck\obj\Debug\net9.0\BoxDestinationCheck.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\BoxDestinationCheck\obj\Debug\net9.0\BoxDestinationCheck.AssemblyInfoInputs.cache
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\BoxDestinationCheck\obj\Debug\net9.0\BoxDestinationCheck.AssemblyInfo.cs
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\BoxDestinationCheck\obj\Debug\net9.0\BoxDestinationCheck.csproj.CoreCompileInputs.cache
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\BoxDestinationCheck\obj\Debug\net9.0\BoxDestinationCheck.sourcelink.json
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\BoxDestinationCheck\obj\Debug\net9.0\BoxDestinationCheck.dll
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\BoxDestinationCheck\obj\Debug\net9.0\refint\BoxDestinationCheck.dll
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\BoxDestinationCheck\obj\Debug\net9.0\BoxDestinationCheck.pdb
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\BoxDestinationCheck\obj\Debug\net9.0\BoxDestinationCheck.genruntimeconfig.cache
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\BoxDestinationCheck\obj\Debug\net9.0\ref\BoxDestinationCheck.dll

@@ -1,0 +1,15 @@
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\DataRegression\obj\Debug\net8.0\DataRegression.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\DataRegression\obj\Debug\net8.0\DataRegression.AssemblyInfoInputs.cache
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\DataRegression\obj\Debug\net8.0\DataRegression.AssemblyInfo.cs
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\DataRegression\obj\Debug\net8.0\DataRegression.csproj.CoreCompileInputs.cache
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\DataRegression\obj\Debug\net8.0\DataRegression.sourcelink.json
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\DataRegression\bin\Debug\net8.0\DataRegression.exe
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\DataRegression\bin\Debug\net8.0\DataRegression.deps.json
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\DataRegression\bin\Debug\net8.0\DataRegression.runtimeconfig.json
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\DataRegression\bin\Debug\net8.0\DataRegression.dll
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\DataRegression\bin\Debug\net8.0\DataRegression.pdb
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\DataRegression\obj\Debug\net8.0\DataRegression.dll
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\DataRegression\obj\Debug\net8.0\refint\DataRegression.dll
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\DataRegression\obj\Debug\net8.0\DataRegression.pdb
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\DataRegression\obj\Debug\net8.0\DataRegression.genruntimeconfig.cache
+C:\Users\65679\rotate avatar\tmp\questionnaire-20261110\DataRegression\obj\Debug\net8.0\ref\DataRegression.dll

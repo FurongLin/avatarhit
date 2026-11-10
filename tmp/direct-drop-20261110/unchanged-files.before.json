@@ -1,0 +1,17 @@
+﻿[
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "7E98421E3585CDD8399976978B6C3F07E4BBC91A3A037478D3D600F81F8D038B",
+        "Path":  "C:\\Users\\65679\\rotate avatar\\Assets\\Scenes\\1.unity"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "11B88C5A82F9B7BAA03FA188DED0D13D694C876EB9337AFB1917587E41C18159",
+        "Path":  "C:\\Users\\65679\\rotate avatar\\Assets\\script\\UserStudy.cs"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "556C159CC689AC86D52489BB4CF47EC672AB52F6699401045FA83774D3B19B64",
+        "Path":  "C:\\Users\\65679\\rotate avatar\\Assets\\script\\SceneVisionCorrections.cs"
+    }
+]

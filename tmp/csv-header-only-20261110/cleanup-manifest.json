@@ -1,0 +1,141 @@
+{
+  "dataDirectory": "C:\\Users\\65679\\rotate avatar\\ExperimentData",
+  "count": 12,
+  "entries": [
+    {
+      "removedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_141246_290_commands_中文注释.csv",
+      "removedBytes": 1751,
+      "removedLastWriteUtc": "2026-11-10T14:15:51.9128062Z",
+      "retainedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_141246_290_commands.csv",
+      "retainedBytes": 851,
+      "retainedLastWriteUtc": "2026-11-10T14:15:51.9128062Z",
+      "retainedSha256": "320e2c2a3c9a8f32144aa0d3048900a92c077c213563d0d44074c67c347c12e8",
+      "identicalPayloadSha256": "73b45bc202131c5a58ea7e8520af22eb08b023e1f74f8952bc6fc83997aa2165",
+      "status": "removed duplicate; English data retained"
+    },
+    {
+      "removedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_141246_290_events_中文注释.csv",
+      "removedBytes": 127207163,
+      "removedLastWriteUtc": "2026-11-10T14:15:47.5422439Z",
+      "retainedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_141246_290_events.csv",
+      "retainedBytes": 127205106,
+      "retainedLastWriteUtc": "2026-11-10T14:15:47.5417292Z",
+      "retainedSha256": "4f365fdd421e71014c50e652fc3195cbe1fe547c8e28265f4fe68c219119caf3",
+      "identicalPayloadSha256": "738a8ab7f287f8bdbc2ae210b1131e3df411aaa50d801e7c1e982e65cf732308",
+      "status": "removed duplicate; English data retained"
+    },
+    {
+      "removedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_145658_777_commands_中文注释.csv",
+      "removedBytes": 1747,
+      "removedLastWriteUtc": "2026-11-10T14:59:45.9380027Z",
+      "retainedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_145658_777_commands.csv",
+      "retainedBytes": 847,
+      "retainedLastWriteUtc": "2026-11-10T14:59:45.9380027Z",
+      "retainedSha256": "b162a76b7edc00eaae92ddd8eb6eb6811765b325c56ed33515c19bb8e7e26f9b",
+      "identicalPayloadSha256": "21c38362e6262d73254c12e8bb63cedd6642682a63ce67f4abf564c25da1895b",
+      "status": "removed duplicate; English data retained"
+    },
+    {
+      "removedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_145658_777_events_中文注释.csv",
+      "removedBytes": 112014924,
+      "removedLastWriteUtc": "2026-11-10T14:59:52.9325798Z",
+      "retainedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_145658_777_events.csv",
+      "retainedBytes": 112012867,
+      "retainedLastWriteUtc": "2026-11-10T14:59:52.9325798Z",
+      "retainedSha256": "3c3db6a4e2bb05726a41ac8eb02b8f720e1eee874797db8c4b55bdd01a864db5",
+      "identicalPayloadSha256": "0ced0c337af3988ad41eca612a83616f7e18778eb32bd53bf4ef7ac782436884",
+      "status": "removed duplicate; English data retained"
+    },
+    {
+      "removedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_151947_048_commands_中文注释.csv",
+      "removedBytes": 1456,
+      "removedLastWriteUtc": "2026-11-10T15:20:46.2724849Z",
+      "retainedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_151947_048_commands.csv",
+      "retainedBytes": 556,
+      "retainedLastWriteUtc": "2026-11-10T15:20:46.2724849Z",
+      "retainedSha256": "ba6cb2c89e9e9c6e0b36cc6382d4c283ab73916aeb46749bb54504ccb27b7808",
+      "identicalPayloadSha256": "9e657a822d5c7011c15e3994ff01978c3302740d73043895e1f9247d7c2997e3",
+      "status": "removed duplicate; English data retained"
+    },
+    {
+      "removedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_151947_048_events_中文注释.csv",
+      "removedBytes": 37888918,
+      "removedLastWriteUtc": "2026-11-10T15:20:46.2673331Z",
+      "retainedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_151947_048_events.csv",
+      "retainedBytes": 37886861,
+      "retainedLastWriteUtc": "2026-11-10T15:20:46.2673331Z",
+      "retainedSha256": "2ee63164c6910d79011676be9b21d4bf826933b5e0a64ff1b0c49ba0b540011b",
+      "identicalPayloadSha256": "a9f68571b2e3ca0407a4f46183bd8d67f21cf5d8a0636ea19d23a4df65381255",
+      "status": "removed duplicate; English data retained"
+    },
+    {
+      "removedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_160100_975_commands_中文注释.csv",
+      "removedBytes": 1469,
+      "removedLastWriteUtc": "2026-11-10T16:04:17.9465198Z",
+      "retainedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_160100_975_commands.csv",
+      "retainedBytes": 569,
+      "retainedLastWriteUtc": "2026-11-10T16:04:17.9465198Z",
+      "retainedSha256": "87a03e76759568800fa753d4bfd225108e3f17a6ab63f959ff2dfa1ec5362d9a",
+      "identicalPayloadSha256": "35f7556b76cd39456c5671a7d88c5d81321da4b274505f0c5d9ceb95708e6018",
+      "status": "removed duplicate; English data retained"
+    },
+    {
+      "removedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_160100_975_events_中文注释.csv",
+      "removedBytes": 135728382,
+      "removedLastWriteUtc": "2026-11-10T16:04:14.6249904Z",
+      "retainedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_160100_975_events.csv",
+      "retainedBytes": 135726325,
+      "retainedLastWriteUtc": "2026-11-10T16:04:14.6244829Z",
+      "retainedSha256": "deef85da2a3c696f04f9e72b3570784fa851fc36d00b019462497364b32606e5",
+      "identicalPayloadSha256": "8dafafe1c50acfcb86e1e53966b3860e8efca0119327f6f2443d53a2d921df0c",
+      "status": "removed duplicate; English data retained"
+    },
+    {
+      "removedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_162157_612_commands_中文注释.csv",
+      "removedBytes": 1499,
+      "removedLastWriteUtc": "2026-11-10T16:24:48.7945383Z",
+      "retainedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_162157_612_commands.csv",
+      "retainedBytes": 599,
+      "retainedLastWriteUtc": "2026-11-10T16:24:48.7945383Z",
+      "retainedSha256": "6bf38707f083285364fa0d0b8414c3055d0d14e2a2b5dcbfb094e574b0b6595c",
+      "identicalPayloadSha256": "a1b4d9c979dd35d04b2f3022fcc5a2c97cb1519b31f0a5f57e396a5bd12d4692",
+      "status": "removed duplicate; English data retained"
+    },
+    {
+      "removedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_162157_612_events_中文注释.csv",
+      "removedBytes": 123066780,
+      "removedLastWriteUtc": "2026-11-10T16:24:48.7945383Z",
+      "retainedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_162157_612_events.csv",
+      "retainedBytes": 123064723,
+      "retainedLastWriteUtc": "2026-11-10T16:24:48.7945383Z",
+      "retainedSha256": "b4a202eb7980ee71a6af8a5055002c39e6261663f8fe9d3a2777b07346747fab",
+      "identicalPayloadSha256": "85ff84822449a3fd8030ef9107834f1ac219a81de0a9265d60e37853eb3202ac",
+      "status": "removed duplicate; English data retained"
+    },
+    {
+      "removedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_164626_859_commands_中文注释.csv",
+      "removedBytes": 4391,
+      "removedLastWriteUtc": "2026-11-10T17:06:11.6804033Z",
+      "retainedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_164626_859_commands.csv",
+      "retainedBytes": 3491,
+      "retainedLastWriteUtc": "2026-11-10T17:06:11.6804033Z",
+      "retainedSha256": "7b5a42491d97d6e3150868a2db4120d9747eeea5f167859ce8d498d384636881",
+      "identicalPayloadSha256": "fe9d3d84fbfc813db49966457b005774efe134b4419de015e5316f7b0f206563",
+      "status": "removed duplicate; English data retained"
+    },
+    {
+      "removedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_164626_859_events_中文注释.csv",
+      "removedBytes": 828062446,
+      "removedLastWriteUtc": "2026-11-10T17:06:17.6382934Z",
+      "retainedFile": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_164626_859_events.csv",
+      "retainedBytes": 828060389,
+      "retainedLastWriteUtc": "2026-11-10T17:06:17.6382934Z",
+      "retainedSha256": "571058387d087de6dfcdcc3c18be780d701e4e1d7f8a364be3b82703b6e50621",
+      "identicalPayloadSha256": "d6536212ae6c7ae7f559e05252fe578605d41ae47131b6666145ffb15dab367f",
+      "status": "removed duplicate; English data retained"
+    }
+  ],
+  "completedUtc": "2026-11-10T17:32:38.433222+00:00",
+  "englishFilesUnchanged": true,
+  "removedBytes": 1363980926
+}

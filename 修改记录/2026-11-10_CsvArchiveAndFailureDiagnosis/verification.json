@@ -1,0 +1,23 @@
+{
+  "build": "passed; 0 warnings, 0 errors",
+  "csvCount": 80,
+  "csvBytes": 4999411910,
+  "csvSha256Verified": true,
+  "motionCodeChanged": false,
+  "files": {
+    "Assets/script/UserStudy.cs": {
+      "before": "8b28c876b4841d9b78e2e6d3548633598aff16205c6e08104fb736567d14832a",
+      "after": "11b88c5a82f9b7baa03fa188ded0d13d694c876eb9337afb1917587e41c18159"
+    },
+    "Assets/Scenes/1.unity": {
+      "before": "0094588e3679c3655e09f98a0ffdee1d4a5c65cd9bd616001835b6156b491a2f",
+      "after": "7e98421e3585cdd8399976978b6c3f07e4bbc91a3a037478d3d600f81f8d038b"
+    },
+    ".gitignore": {
+      "before": "3846d84ab71ee28db298603f2a2518fd92e9d701543bf6b0f4a8b3e32c33a944",
+      "after": "38b237bdc0b1811f231931164a094dbab3f3dc51702fc5203c13cefaaa92f10c"
+    }
+  },
+  "sceneOtherContentUnchanged": true,
+  "droneMoveSha256": "76ff8d48d195d61c908f2a52acb8f0d2954ec7d10e7fca25b8ab80e3b242ee1c"
+}

@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "checkedUtc": "2026-11-10T18:08:52.366Z",
+  "sameFileReload": true,
+  "before": {
+    "tasks": 1,
+    "corrections": 0
+  },
+  "after": {
+    "tasks": 2,
+    "corrections": 2,
+    "meanSeconds": 15
+  },
+  "debug": {
+    "tasks": 1,
+    "corrections": 9
+  },
+  "checks": [
+    "Uses the production C# report exporter and actual resource template",
+    "Simulated new saved task appended only to a temporary fixture",
+    "Same browser URL after refresh shows new counts and timestamp",
+    "Formal and debug statistics remain separated",
+    "Repeated publication does not duplicate data",
+    "No browser errors"
+  ],
+  "errors": [],
+  "note": "No fake data was added to ExperimentData; a headset trial was not run."
+}

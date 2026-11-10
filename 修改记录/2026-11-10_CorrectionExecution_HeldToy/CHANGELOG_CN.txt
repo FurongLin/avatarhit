@@ -1,0 +1,60 @@
+纠正指令执行与手持玩具空间参照修复
+日期：2026-11-10
+
+用户要求
+识别不确定时仍然抓取最可能的物体，允许实验中出现选错；已被拿起的玩具也参与空间位置理解。
+
+已确认的问题
+本次运行中，There's another one in front of you 的 There's 被地点正则误匹配，纠正流程因此要求 VLM 找箱子。
+后续 Put another one in front of it 又继承了找箱子的状态，最终报 The supplied point did not reach a numbered box。
+另外，原有估计执行只覆盖有指向圈的情形；无圈时三点定位未通过会停下来等待重说。
+
+本轮修改
+1. 英文指令分流
+共享地点正则排除 There's / There’s / there is / there are / there was / there were 等存在句。
+another one / other one / different one 以及明确玩具类别的纠正不再被之前的箱子状态覆盖。
+another 同时排除当前已选中的玩具实例，避免把“另一只”重新理解成同一只。
+明确 Put this bear there、Put this one there、Bring the other bear here 等移动到地点的说法仍走目的地流程。
+新增 correction_intent 日志记录该次按玩具还是箱子处理。
+
+2. 定位不确定时执行估计
+保留原有三点定位共识作为优先路径；定位未通过、模型返回未找到或无法解析结果时，尝试候选估计。
+有圈时限定在现有圈内；无圈时从截图投影范围内选取可移动玩具。
+排除正在持有的物体、被明确拒绝的实例、不活动对象和非可移动刚体；保留墙体等静态遮挡检查。
+候选顺序为用户已明确的目标类别、VLM 点实际命中次数、离模型点的距离；没有模型点时参考圈中心或当前目标位置。
+空间参照物名称不会作为目标类别，例如 another one in front of the robot 继续继承此前的熊类别。
+有候选但没有同类别候选时，仍可执行其他合法候选，符合实验允许选错的要求。
+估计选择通过 correction_estimate_execution 写入日志，并标为 candidate estimate；不伪装成精确 VLM 命中。
+未增加额外 VLM 调用次数，也未改变思考模式和圈大小。
+
+3. 不因识别失败永久停住
+候选估计仍无结果时，正在运行的有效任务恢复/继续原有选择，并记录 correction_kept_task。
+更新任务状态，避免左侧一直显示 Checking the scene。
+明确 Stop/Cancel 的独立处理保留；真实无可用对象或运动路线失败不伪报成功。
+若恢复动作触发真实运动失败，则保留原失败状态，不覆盖为继续执行。
+
+4. 抓起的玩具作为空间参照
+随截图同步生成手持玩具说明，优先识别正在归还的旧玩具，其次识别当前任务物体，避免下一任务目标与实际手持物混淆。
+给出当前物体中心和其正下方地面点在图片中的坐标，使用截图当时的位置，而非最初抓取位置。
+没有其他明确命名或指向参照时，it / this toy 可指当前手持玩具。
+another 表示换一个抓取目标，但原手持玩具继续作为空间参照。
+默认沿此前约定的机器人方向理解玩具处的前后左右；若明确说玩具自身朝向，则参考可见面部/朝向，不把模型 Transform 轴直接当成视觉正面。
+提示和参与者 UI 均为英文。
+
+验证
+dotnet build Assembly-CSharp.csproj --no-restore -p:BuildProjectReferences=false -v:minimal：通过，0 警告、0 错误。
+56 项定向回归全部通过，直接反射调用本轮编译的生产 DLL，不复制或重写被测算法。
+覆盖存在句/地点句分流、历史箱子状态覆盖、明确换玩具、箱子作为空间参照、目标与参照类别拆分、候选排序、截图投影前后/四边/越界/NaN。
+独立代码复核通过；复核发现的参照类别混淆、here/there 回归、恢复失败误报已修正。
+本轮没有进行头显实测、真实 VLM 准确率评测或 Unity 场景碰撞验证；上述测试验证代码分流、排序和投影数学，不代表模型每次都会选对。
+
+修改文件
+Assets/script/SceneVision.cs
+Assets/script/SceneVisionCorrections.cs
+Assets/script/SceneVisionGestures.cs
+Assets/script/SceneVisionShowing.cs
+
+保存内容
+本目录保存本轮修改前后源码、补丁、测试结果及校验信息。
+修改前的 SceneVision.cs 已包含上一轮面对面方向提示修复，本轮没有撤销它。
+项目根目录日志：VLM_CorrectionExecution_2026-11-10.log。

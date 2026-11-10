@@ -1,0 +1,219 @@
+--- before/VoiceManager.cs
++++ after/VoiceManager.cs
+@@ -156,6 +156,10 @@
+     private bool wasClarifying;
+     private string typedText = string.Empty;
+     private float nextBackspaceTime;
++    // A questionnaire owns the triggers and keyboard until its submit press has been released.
++    private bool questionnaireInputPaused, typingBeforeQuestionnaire;
++    private bool QuestionnaireInputBlocked =>
++        (study != null && study.isActiveAndEnabled && study.QuestionnaireActive) || questionnaireInputPaused;
+ 
+     private void Awake()
+     {
+@@ -452,6 +456,11 @@
+     private void OnWhisperSpeechStarted()
+     {
+         whisperSegmentsInFlight++;
++        if (QuestionnaireInputBlocked)
++        {
++            whisperSegmentsToDiscard++;
++            return;
++        }
+         CaptureSpeechContext();
+         awaitingFinalTranscription = true;
+         lastSpeechTextTime = Time.realtimeSinceStartup;
+@@ -462,7 +471,7 @@
+     // stops the drone at once, instead of after the whole sentence is transcribed (seconds later).
+     private void OnWhisperPartial(string text)
+     {
+-        if (!ready || !isActiveAndEnabled || whisperSegmentsToDiscard > 0)
++        if (!ready || !isActiveAndEnabled || whisperSegmentsToDiscard > 0 || QuestionnaireInputBlocked)
+             return;
+         text = text.Trim();
+         SetCommandText("Hearing: " + MergeTranscription(pendingVoiceCommand, text));
+@@ -484,6 +493,11 @@
+         {
+             // Speech that began before a clarification question must not become its answer.
+             whisperSegmentsToDiscard--;
++            return;
++        }
++        if (QuestionnaireInputBlocked)
++        {
++            ClearSpeechBuffer();
+             return;
+         }
+         if (string.IsNullOrWhiteSpace(text))
+@@ -516,6 +530,11 @@
+             enabled = true;
+             return;
+         }
++        if (UpdateQuestionnaireInput())
++        {
++            RefreshVoiceFeedback();
++            return;
++        }
+         UpdateMicrophone();
+         UpdateMicrophoneReopen();
+         // Until a condition is chosen, keys 1 / 2 / 3 belong to the study's menu and nothing gives commands.
+@@ -552,6 +571,64 @@
+             StartListening();
+ 
+         RefreshVoiceFeedback();
++    }
++
++    // Do not switch commandInput: AskAtStart would reopen the mode menu and discard the questionnaire stage.
++    // Keep tracking and panel rays enabled, but silently discard task speech and release the command text box.
++    private bool UpdateQuestionnaireInput()
++    {
++        bool questionnaire = study != null && study.isActiveAndEnabled && study.QuestionnaireActive;
++        if (questionnaire)
++        {
++            if (!questionnaireInputPaused)
++            {
++                questionnaireInputPaused = true;
++                typingBeforeQuestionnaire = typing;
++                CancelPendingSpeech();
++                stoppedWhileSpeaking = false;
++                triggerUntil = -1f;
++                bool wasTalking = talkHeld;
++                talkHeld = talkRefused = false;
++                talkControllers = OVRInput.Controller.None;
++                StopBuzz();
++                if (sceneVision != null)
++                {
++                    sceneVision.UserSpeaking = false;
++                    // The final result can be confirmed with a hand while a talk trigger is still held.
++                    // Clear its old speech state only after the task is fully idle, without resuming a stopped task.
++                    RobotTaskRunner robot = sceneVision.robotMove;
++                    if (wasTalking && (robot == null || (!robot.IsBusy && !robot.IsAwaitingCorrection)))
++                        sceneVision.NoteTalkReleased(false);
++                }
++                CloseTyping();
++                if (textKeyboard != null)
++                    textKeyboard.onTextInput -= OnTextInput;
++                textKeyboard = null;
++            }
++            if (whisper != null)
++            {
++                whisper.Talking = false;
++                whisper.PushToTalk = true;
++                whisper.MuteUnlessTalking = true;
++            }
++            // DroneMove's manual keyboard controls also stay inactive while answers are being typed.
++            KeyboardCaptured = true;
++            return true;
++        }
++        if (!questionnaireInputPaused)
++            return false;
++        // A trigger used to submit must not become a new speech press on the following condition's panel.
++        bool held = Keyboard.current != null && Keyboard.current.f8Key.isPressed;
++        foreach (OVRInput.Controller controller in TalkControllers)
++            held |= OVRInput.Get(OVRInput.Button.PrimaryIndexTrigger, controller);
++        if (held)
++            return true;
++        questionnaireInputPaused = false;
++        KeyboardCaptured = false;
++        if (typingBeforeQuestionnaire && activeInput != CommandInput.AskAtStart)
++            OpenTyping();
++        typingBeforeQuestionnaire = false;
++        return false;
+     }
+ 
+     // Hold to talk: the microphone hears while either trigger (F8) is held, unless the press went to a panel's button
+@@ -602,6 +679,8 @@
+     // Starts or ends talking (hold to talk), with the trigger(s) held; also for tests.
+     public void SetTalking(bool talking, OVRInput.Controller held = OVRInput.Controller.None)
+     {
++        if (QuestionnaireInputBlocked)
++            return;
+         if (talking && !talkHeld)
+         {
+             talkStartedAt = Time.realtimeSinceStartup;
+@@ -643,6 +722,8 @@
+     // What the user says next is a command without "Leon" (without hold to talk: the right trigger, F8, or a test).
+     public void ListenWithoutName()
+     {
++        if (QuestionnaireInputBlocked)
++            return;
+         OpenListening("trigger");
+         Buzz(OVRInput.Controller.RTouch, .4f);
+     }
+@@ -920,7 +1001,7 @@
+ 
+     private void OnPartialTranscription(string text)
+     {
+-        if (!ready || !isActiveAndEnabled || string.IsNullOrWhiteSpace(text))
++        if (!ready || !isActiveAndEnabled || string.IsNullOrWhiteSpace(text) || QuestionnaireInputBlocked)
+             return;
+         CaptureSpeechContext();
+         text = text.Trim();
+@@ -936,7 +1017,7 @@
+ 
+     private void OnFullTranscription(string text)
+     {
+-        if (!ready || !isActiveAndEnabled || string.IsNullOrWhiteSpace(text))
++        if (!ready || !isActiveAndEnabled || string.IsNullOrWhiteSpace(text) || QuestionnaireInputBlocked)
+             return;
+         CaptureSpeechContext();
+         consecutiveErrors = 0;
+@@ -970,7 +1051,7 @@
+     {
+         yield return new WaitForSecondsRealtime(Mathf.Max(0.05f,
+             speechEngine == SpeechEngine.Whisper ? whisperJoinDelay : commandSilenceDelay));
+-        if (!ready || !isActiveAndEnabled)
++        if (!ready || !isActiveAndEnabled || QuestionnaireInputBlocked)
+         {
+             ClearSpeechBuffer();
+             commandFlushRoutine = null;
+@@ -987,6 +1068,12 @@
+                 yield break;
+             }
+             yield return new WaitForSecondsRealtime(0.1f);
++        }
++        if (QuestionnaireInputBlocked)
++        {
++            ClearSpeechBuffer();
++            commandFlushRoutine = null;
++            yield break;
+         }
+         string transcription = pendingVoiceCommand.Trim();
+         // The drone stopped as this sentence began: what follows "stop" is the correction, if anything ("no, not this"
+@@ -1196,6 +1283,8 @@
+     // spoken: the words of a whole utterance, which may go to the vision model with the view held at its release.
+     private void ForwardCommand(string text, string source, bool spoken = false)
+     {
++        if (QuestionnaireInputBlocked)
++            return;
+         if (registeredSceneVision != sceneVision)
+             RegisterTaskFeedback();
+         // In the study, commands count only while the participant is on one, not on a panel between them.
+@@ -1263,7 +1352,7 @@
+ 
+     private void OnTextInput(char character)
+     {
+-        if (typing && !char.IsControl(character))
++        if (typing && !char.IsControl(character) && !QuestionnaireInputBlocked)
+             AppendTyped(character.ToString());
+     }
+ 
+@@ -1358,6 +1447,11 @@
+         if (showVoiceUI && voiceCanvas == null)
+             CreateVoiceUI();
+         ConfigureVoiceUI();
++        if (QuestionnaireInputBlocked)
++        {
++            SetVoiceStatus("Complete the questionnaire to continue");
++            return;
++        }
+         if (activeInput == CommandInput.AskAtStart)
+         {
+             SetVoiceStatus("Choose Debug or Experiment to begin");
+@@ -1629,6 +1723,7 @@
+             textKeyboard.onTextInput -= OnTextInput;
+         textKeyboard = null;
+         CloseTyping();
++        questionnaireInputPaused = typingBeforeQuestionnaire = false;
+         UnregisterEvents();
+         UnregisterTaskFeedback();
+         if (handGestures != null)

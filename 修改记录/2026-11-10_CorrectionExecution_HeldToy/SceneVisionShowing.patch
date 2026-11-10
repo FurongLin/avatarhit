@@ -1,0 +1,74 @@
+--- before/SceneVisionShowing.cs
++++ after/SceneVisionShowing.cs
+@@ -275,6 +275,71 @@
+         return true;
+     }
+ 
++    // Keep precise multi-point grounding as the first choice. A miss is still executable: use the user's category,
++    // actual model-point hits and proximity, inside the broad circle or (without a circle) the captured view.
++    bool TryCorrectionExecutionFallback(CapturedView view, string description, Transform exclude,
++        List<Vector2> pixels, out Transform target, out string reason)
++    {
++        target = null;
++        reason = "No eligible movable toy remains in the captured search area.";
++        var hits = new Dictionary<Transform, int>();
++        foreach (Vector2 pixel in pixels)
++            if (TryToyAlong(view.ViewportPointToRay(pixel.x / CoordinateScale, 1f - pixel.y / CoordinateScale), out Transform hit))
++            {
++                hits.TryGetValue(hit, out int count);
++                hits[hit] = count + 1;
++            }
++        bool bestCategory = false;
++        int bestHits = -1;
++        float bestDistance = float.PositiveInfinity;
++        foreach (Shape shape in SceneToys())
++        {
++            Transform toy = shape.root;
++            if (toy == null || !toy.gameObject.activeInHierarchy || toy == exclude || IsHeld(toy) ||
++                correctionRejectedSources.Contains(toy) || rejectedTargets.Contains(toy) ||
++                !view.IsTargetInsideSelectionRegion(toy) || !TryShapeBounds(shape, out Bounds bounds) ||
++                !view.TryProjectPoint(bounds.center, out Vector2 imagePoint))
++                continue;
++            Rigidbody body = toy.GetComponent<Rigidbody>();
++            if (body == null || body.isKinematic || !InSight(view.ViewportPointToRay(.5f, .5f).origin, bounds, toy, true))
++                continue;
++            bool category = NamesToy(description ?? string.Empty, toy);
++            hits.TryGetValue(toy, out int votes);
++            float distance = float.PositiveInfinity;
++            foreach (Vector2 pixel in pixels)
++                distance = Mathf.Min(distance, (imagePoint - pixel).sqrMagnitude);
++            if (pixels.Count == 0)
++            {
++                Vector3 anchor = view.HasSelectionRegion ? view.SelectionRegionCenter :
++                    taskSource != null ? taskSource.position : bounds.center;
++                Vector3 offset = bounds.center - anchor;
++                offset.y = 0f;
++                distance = offset.sqrMagnitude;
++            }
++            if (target != null && !BetterCorrectionEstimate(category, votes, distance, bestCategory, bestHits, bestDistance))
++                continue;
++            target = toy;
++            bestCategory = category;
++            bestHits = votes;
++            bestDistance = distance;
++        }
++        if (target == null)
++            return false;
++        reason = "Estimated toy=" + target.name + "; area=" + (view.HasSelectionRegion ? "pointing circle" : "captured view") +
++            "; user category match=" + bestCategory + "; model point hits=" + bestHits +
++            "; remaining ties use " + (pixels.Count > 0 ? "model pixel proximity" : "search anchor proximity") +
++            ". This is an execution estimate, not a verified VLM identification.";
++        return true;
++    }
++
++    static bool BetterCorrectionEstimate(bool category, int hits, float distance,
++        bool bestCategory, int bestHits, float bestDistance)
++    {
++        if (category != bestCategory) return category;
++        if (hits != bestHits) return hits > bestHits;
++        return distance < bestDistance;
++    }
++
+     // The toy the ray reaches first.
+     bool TryToyAlong(Ray ray, out Transform toy)
+     {

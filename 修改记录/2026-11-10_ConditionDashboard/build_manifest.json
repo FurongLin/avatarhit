@@ -1,0 +1,84 @@
+{
+  "built_utc": "2026-11-10T17:46:31.146310+00:00",
+  "output": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Analysis\\condition_dashboard.html",
+  "bytes": 139122,
+  "sha256": "b8c91278d913cc5a628c2d83f0d08658923ae5fd31b743b756711838175f1ddc",
+  "source_sessions": [
+    "P01_20261110_141246_290",
+    "P01_20261110_145658_777",
+    "P01_20261110_151947_048",
+    "P01_20261110_160100_975",
+    "P01_20261110_162157_612",
+    "P01_20261110_164626_859"
+  ],
+  "all_trials": 27,
+  "default_trials": 15,
+  "event_counter_reconciliations": {
+    "total": 189,
+    "matches": 189,
+    "mismatches": []
+  },
+  "source_snapshot": [
+    {
+      "name": "P01_20261110_141246_290_commands.csv",
+      "bytes": 851,
+      "sha256": "320e2c2a3c9a8f32144aa0d3048900a92c077c213563d0d44074c67c347c12e8"
+    },
+    {
+      "name": "P01_20261110_141246_290_events.csv",
+      "bytes": 127205106,
+      "sha256": "4f365fdd421e71014c50e652fc3195cbe1fe547c8e28265f4fe68c219119caf3"
+    },
+    {
+      "name": "P01_20261110_145658_777_commands.csv",
+      "bytes": 847,
+      "sha256": "b162a76b7edc00eaae92ddd8eb6eb6811765b325c56ed33515c19bb8e7e26f9b"
+    },
+    {
+      "name": "P01_20261110_145658_777_events.csv",
+      "bytes": 112012867,
+      "sha256": "3c3db6a4e2bb05726a41ac8eb02b8f720e1eee874797db8c4b55bdd01a864db5"
+    },
+    {
+      "name": "P01_20261110_151947_048_commands.csv",
+      "bytes": 556,
+      "sha256": "ba6cb2c89e9e9c6e0b36cc6382d4c283ab73916aeb46749bb54504ccb27b7808"
+    },
+    {
+      "name": "P01_20261110_151947_048_events.csv",
+      "bytes": 37886861,
+      "sha256": "2ee63164c6910d79011676be9b21d4bf826933b5e0a64ff1b0c49ba0b540011b"
+    },
+    {
+      "name": "P01_20261110_160100_975_commands.csv",
+      "bytes": 569,
+      "sha256": "87a03e76759568800fa753d4bfd225108e3f17a6ab63f959ff2dfa1ec5362d9a"
+    },
+    {
+      "name": "P01_20261110_160100_975_events.csv",
+      "bytes": 135726325,
+      "sha256": "deef85da2a3c696f04f9e72b3570784fa851fc36d00b019462497364b32606e5"
+    },
+    {
+      "name": "P01_20261110_162157_612_commands.csv",
+      "bytes": 599,
+      "sha256": "6bf38707f083285364fa0d0b8414c3055d0d14e2a2b5dcbfb094e574b0b6595c"
+    },
+    {
+      "name": "P01_20261110_162157_612_events.csv",
+      "bytes": 123064723,
+      "sha256": "b4a202eb7980ee71a6af8a5055002c39e6261663f8fe9d3a2777b07346747fab"
+    },
+    {
+      "name": "P01_20261110_164626_859_commands.csv",
+      "bytes": 3491,
+      "sha256": "7b5a42491d97d6e3150868a2db4120d9747eeea5f167859ce8d498d384636881"
+    },
+    {
+      "name": "P01_20261110_164626_859_events.csv",
+      "bytes": 828060389,
+      "sha256": "571058387d087de6dfcdcc3c18be780d701e4e1d7f8a364be3b82703b6e50621"
+    }
+  ],
+  "source_files_unchanged": true
+}

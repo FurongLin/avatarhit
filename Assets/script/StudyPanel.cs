@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.XR;
 
-// A panel of the user study: a title, a few lines of text and up to four buttons. In the headset it floats where it
+// A panel of the user study: a title, instructions and an action row or a matrix of choices. In the headset it floats where it
 // was placed (relative to the eyes when shown, within reach) and stays there. A button is pressed by touching it with a
 // fingertip, or with a controller's tip, or from afar with a ray (PanelPointers: a controller's trigger, a hand's
 // pinch); on a flat screen it is clicked with the mouse. A button can also have a key,
@@ -19,13 +19,38 @@ public class StudyPanel : MonoBehaviour
     {
         public string label, detail;
         public Key key;
+        public bool enabled, selected;
 
-        public Button(string label, string detail = null, Key key = Key.None)
+        public Button(string label, string detail = null, Key key = Key.None, bool enabled = true, bool selected = false)
         {
             this.label = label;
             this.detail = detail;
             this.key = key;
+            this.enabled = enabled;
+            this.selected = selected;
         }
+    }
+
+    // Optional rows share exactly the same pointer, touch and mouse handling as the standard buttons.
+    public struct Row
+    {
+        public string text;
+        public Button[] buttons;
+        public float labelWidth, height;
+
+        public Row(string text, Button[] buttons, float labelWidth = 300f, float height = 96f)
+        {
+            this.text = text;
+            this.buttons = buttons;
+            this.labelWidth = labelWidth;
+            this.height = height;
+        }
+    }
+
+    sealed class RowView
+    {
+        public RectTransform root, choices;
+        public Text text;
     }
 
     // The index of the pressed button.
@@ -53,6 +78,7 @@ public class StudyPanel : MonoBehaviour
     static readonly Color PanelColor = new Color(.03f, .05f, .08f, .92f), DetailColor = new Color(.75f, .9f, 1f);
     static readonly Color ButtonColor = new Color(.16f, .3f, .48f), HoverColor = new Color(.3f, .5f, .78f);
     static readonly Color PressedColor = new Color(1f, .82f, .2f), WaitingColor = new Color(.09f, .15f, .23f);
+    static readonly Color SelectedColor = new Color(.05f, .53f, .52f);
 
     Transform eye;
     HandGestureInput hands;
@@ -64,6 +90,7 @@ public class StudyPanel : MonoBehaviour
     readonly List<Image> backgrounds = new List<Image>();
     readonly List<Text> labels = new List<Text>(), details = new List<Text>();
     readonly List<Vector3> tips = new List<Vector3>();
+    readonly List<RowView> contentRows = new List<RowView>();
     Button[] specs = new Button[0];
     bool inHeadset, placed, armed;
     int touchedButton = -1, touchFrames, pressedButton = -1, rayButton = -1, rayFrame = -1;
@@ -78,6 +105,77 @@ public class StudyPanel : MonoBehaviour
     bool Ready => Time.unscaledTime - shownAt >= pressDelaySeconds;
 
     public bool Visible => canvas != null && canvas.gameObject.activeSelf;
+
+    public void ShowRows(Transform viewer, HandGestureInput handInput, string titleText, string bodyText,
+        Row[] rows, params Button[] footerButtons)
+    {
+        eye = viewer;
+        hands = handInput;
+        if (canvas == null)
+            Build();
+        SetRowsContent(titleText, bodyText, rows, footerButtons);
+        canvas.gameObject.SetActive(true);
+        ApplyMode(Headset);
+    }
+
+    // Choice indices are flattened in row order, followed by the footer's button indices.
+    public void SetRowsContent(string titleText, string bodyText, Row[] rows, params Button[] footerButtons)
+    {
+        if (canvas == null)
+            Build();
+        rows = rows ?? new Row[0];
+        footerButtons = footerButtons ?? new Button[0];
+        var flattened = new List<Button>();
+        foreach (Row content in rows)
+            if (content.buttons != null)
+                flattened.AddRange(content.buttons);
+        flattened.AddRange(footerButtons);
+        SetContent(titleText, bodyText, flattened.ToArray());
+        while (contentRows.Count < rows.Length)
+            AddContentRow();
+        int index = 0;
+        for (int i = 0; i < contentRows.Count; i++)
+        {
+            RowView view = contentRows[i];
+            bool active = i < rows.Length;
+            view.root.gameObject.SetActive(active);
+            if (!active)
+                continue;
+            Row content = rows[i];
+            view.root.SetSiblingIndex(2 + i);
+            view.root.GetComponent<LayoutElement>().preferredHeight = content.height;
+            view.text.text = content.text ?? string.Empty;
+            view.text.gameObject.SetActive(!string.IsNullOrEmpty(content.text));
+            view.text.GetComponent<LayoutElement>().preferredWidth = content.labelWidth;
+            int count = content.buttons != null ? content.buttons.Length : 0;
+            for (int choice = 0; choice < count; choice++, index++)
+                buttons[index].SetParent(view.choices, false);
+        }
+        row.SetAsLastSibling();
+        row.gameObject.SetActive(footerButtons.Length > 0);
+        LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
+        Paint(-1);
+    }
+
+    // Updates instructions or progress without disarming buttons or moving the panel.
+    public void SetBody(string bodyText)
+    {
+        if (body == null)
+            return;
+        body.text = bodyText ?? string.Empty;
+        body.gameObject.SetActive(!string.IsNullOrEmpty(bodyText));
+    }
+
+    public void SetButtonState(int index, bool enabled, bool selected)
+    {
+        if (index < 0 || index >= specs.Length)
+            return;
+        specs[index].enabled = enabled;
+        specs[index].selected = selected;
+        Paint(-1);
+    }
+
+    public void RequireTouchRelease() => armed = false;
 
     // Shows the panel with this text and these buttons, placed afresh in front of the user.
     public void Show(Transform viewer, HandGestureInput handInput, string titleText, string bodyText, params Button[] buttonSpecs)
@@ -96,6 +194,8 @@ public class StudyPanel : MonoBehaviour
     {
         if (canvas == null)
             Build();
+        foreach (RowView view in contentRows)
+            view.root.gameObject.SetActive(false);
         title.text = titleText ?? string.Empty;
         body.text = bodyText ?? string.Empty;
         body.gameObject.SetActive(!string.IsNullOrEmpty(bodyText));
@@ -123,7 +223,7 @@ public class StudyPanel : MonoBehaviour
     // Presses a button as a touch does (also for automated tests); not while the buttons still wait.
     public bool Press(int index)
     {
-        if (index < 0 || index >= specs.Length || pressedAt >= 0f || !Ready)
+        if (!Visible || index < 0 || index >= specs.Length || !specs[index].enabled || pressedAt >= 0f || !Ready)
             return false;
         pressedButton = index;
         pressedAt = Time.unscaledTime;
@@ -299,8 +399,9 @@ public class StudyPanel : MonoBehaviour
     {
         bool ready = Ready;
         for (int i = 0; i < backgrounds.Count; i++)
-            backgrounds[i].color = i == pressedButton ? PressedColor : !ready ? WaitingColor
-                : i == hovered ? HoverColor : ButtonColor;
+            backgrounds[i].color = i == pressedButton ? PressedColor
+                : i >= specs.Length || !ready || !specs[i].enabled ? WaitingColor
+                : specs[i].selected ? SelectedColor : i == hovered ? HoverColor : ButtonColor;
     }
 
     void ApplyMode(bool headset)
@@ -385,8 +486,37 @@ public class StudyPanel : MonoBehaviour
             labels[i].text = specs[i].label ?? string.Empty;
             labels[i].fontSize = labelSize;
             details[i].text = specs[i].detail ?? string.Empty;
+            buttons[i].SetParent(row, false);
         }
         row.gameObject.SetActive(specs.Length > 0);
+    }
+
+    void AddContentRow()
+    {
+        var rootObject = new GameObject("Question Row", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+        rootObject.layer = UILayer;
+        RectTransform root = rootObject.GetComponent<RectTransform>();
+        root.SetParent(panel, false);
+        HorizontalLayoutGroup layout = rootObject.GetComponent<HorizontalLayoutGroup>();
+        layout.spacing = 14f;
+        layout.childControlWidth = layout.childControlHeight = true;
+        layout.childForceExpandWidth = false;
+        layout.childForceExpandHeight = true;
+        Text text = CreateText("Statement", root, 20, Color.white, FontStyle.Normal);
+        text.alignment = TextAnchor.MiddleLeft;
+        LayoutElement textLayout = text.gameObject.AddComponent<LayoutElement>();
+        textLayout.preferredWidth = 300f;
+        textLayout.flexibleWidth = 0f;
+        var choicesObject = new GameObject("Choices", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+        choicesObject.layer = UILayer;
+        RectTransform choices = choicesObject.GetComponent<RectTransform>();
+        choices.SetParent(root, false);
+        choicesObject.GetComponent<LayoutElement>().flexibleWidth = 1f;
+        HorizontalLayoutGroup choicesLayout = choicesObject.GetComponent<HorizontalLayoutGroup>();
+        choicesLayout.spacing = 6f;
+        choicesLayout.childControlWidth = choicesLayout.childControlHeight = true;
+        choicesLayout.childForceExpandWidth = choicesLayout.childForceExpandHeight = true;
+        contentRows.Add(new RowView { root = root, choices = choices, text = text });
     }
 
     void AddButton()

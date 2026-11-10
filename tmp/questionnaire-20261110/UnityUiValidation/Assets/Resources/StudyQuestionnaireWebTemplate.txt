@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Final comment | Human–drone interaction study</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #18334b; background: #f1f5f9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 48px 20px; line-height: 1.6; }
+    main { max-width: 760px; margin: auto; background: #fff; border: 1px solid #d9e3ec; border-radius: 16px; padding: 36px; box-shadow: 0 10px 32px #142b4310; }
+    .eyebrow { font-size: 13px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: #52718b; }
+    h1 { margin: 8px 0 12px; font-size: clamp(26px, 4vw, 34px); line-height: 1.25; }
+    p { margin: 0 0 22px; }
+    label { display: block; font-size: 19px; font-weight: 650; margin-bottom: 12px; }
+    textarea { width: 100%; min-height: 210px; resize: vertical; border: 1px solid #9aafc2; border-radius: 8px; padding: 14px; font: inherit; color: inherit; }
+    textarea:focus { outline: 3px solid #b7daf3; border-color: #17649b; }
+    .meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0 24px; font-size: 13px; color: #557087; }
+    button { border: 0; border-radius: 8px; background: #17649b; color: #fff; padding: 12px 24px; font: inherit; font-weight: 650; cursor: pointer; }
+    button:hover { background: #124f7c; }
+    button:focus-visible { outline: 3px solid #8bc7f0; outline-offset: 3px; }
+    button:disabled { background: #aab9c6; cursor: default; }
+    #status { margin: 20px 0 0; padding: 12px 14px; border-radius: 8px; background: #eef4f8; }
+    #status:empty { display: none; }
+    #status.error { background: #fff1ee; color: #8b2b1c; }
+    #status.success { background: #e9f7ef; color: #1a5c3b; }
+    footer { margin-top: 26px; padding-top: 20px; border-top: 1px solid #e4ebf1; color: #557087; font-size: 13px; }
+    @media (max-width: 560px) { body { padding: 16px 12px; } main { padding: 24px 20px; } button { width: 100%; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">Human–drone interaction study · Final question</div>
+    <h1>Tell us about your experience</h1>
+    <p>Please think about all three interaction methods you used. Enter your answer below, then select Submit. You may remove your headset to type.</p>
+    <form id="comment-form">
+      <label for="comment">__QUESTION_TEXT__</label>
+      <textarea id="comment" name="text" maxlength="4000" required autocomplete="off" placeholder="Share what stood out to you…" aria-describedby="comment-help"></textarea>
+      <div class="meta"><span id="comment-help">Please do not include names or other personal details.</span><span id="count">0 / 4,000</span></div>
+      <button id="submit" type="submit" disabled>Submit</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <footer>This page saves your comment with your questionnaire in the experiment application on this computer. Keep the experiment application running until you see confirmation.</footer>
+  </main>
+  <script>
+    (() => {
+      const form = document.getElementById('comment-form');
+      const input = document.getElementById('comment');
+      const button = document.getElementById('submit');
+      const count = document.getElementById('count');
+      const status = document.getElementById('status');
+      const token = new URLSearchParams(location.search).get('token');
+      let saving = false, saved = false;
+      const endpoint = path => path + '?token=' + encodeURIComponent(token || '');
+      function update() {
+        count.textContent = input.value.length.toLocaleString('en-US') + ' / 4,000';
+        button.disabled = saving || saved || !input.value.trim() || input.value.length > 4000 || !token;
+      }
+      function show(message, kind) { status.textContent = message; status.className = kind || ''; }
+      function confirmed(message) {
+        saved = true; input.disabled = true; button.textContent = 'Submitted';
+        show(message || 'Your response has been saved. Thank you. You may close this page.', 'success');
+        update();
+      }
+      input.addEventListener('input', update);
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (saving || saved || !input.value.trim()) return;
+        saving = true; update(); button.textContent = 'Saving…'; show('Saving your response…');
+        try {
+          const response = await fetch(endpoint('/submit'), {
+            method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+            body: new URLSearchParams({text: input.value}).toString(), cache: 'no-store', credentials: 'omit'
+          });
+          const result = await response.json();
+          if (response.ok && result.saved === true) confirmed(result.message);
+          else show(result.message || 'Your answer could not be saved. Please try again.', 'error');
+        } catch (_) {
+          show('Could not reach the experiment application. Keep your answer here, return to the application, then try again.', 'error');
+        } finally {
+          saving = false;
+          if (!saved) button.textContent = 'Submit';
+          update();
+        }
+      });
+      if (!token) show('Open this page using the link in the experiment application.', 'error');
+      else fetch(endpoint('/status'), {cache: 'no-store', credentials: 'omit'})
+        .then(response => response.json()).then(result => { if (result.saved === true) confirmed(result.message); }).catch(() => {});
+      update();
+    })();
+  </script>
+</body>
+</html>

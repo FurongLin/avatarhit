@@ -1,0 +1,584 @@
+{
+  "created_utc": "2026-11-10T17:43:26.285388+00:00",
+  "default_session": "P01_20261110_164626_859",
+  "default_mode": "experiment",
+  "formal_trials": 15,
+  "all_trials": 27,
+  "all_sessions_formal_trials": 16,
+  "formal_by_condition": {
+    "Post-hoc": {
+      "trials": 5,
+      "completed": 5,
+      "abandoned": 0,
+      "accuracy_fields": {
+        "initial_selection_error": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "initial_toy_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "initial_box_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "toy_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "box_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        }
+      },
+      "corrections": 1,
+      "late_corrections": 0,
+      "unclear_corrections": 0,
+      "failures": 0,
+      "inputs": 11,
+      "pointings": 0,
+      "pointing_errors": 0,
+      "stops": 0,
+      "cancels": 0,
+      "clarifications": 0,
+      "trials_with_any_correction_event": 1,
+      "trials_with_accepted_correction": 1,
+      "trials_with_failure": 0,
+      "seconds_total": 283.4,
+      "seconds_mean": 56.68,
+      "seconds_median": 45.88,
+      "first_correction_seconds_mean": 41.88,
+      "first_correction_seconds_valid_n": 1
+    },
+    "During (no feedback)": {
+      "trials": 5,
+      "completed": 5,
+      "abandoned": 0,
+      "accuracy_fields": {
+        "initial_selection_error": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "initial_toy_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "initial_box_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "toy_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "box_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        }
+      },
+      "corrections": 4,
+      "late_corrections": 0,
+      "unclear_corrections": 1,
+      "failures": 1,
+      "inputs": 12,
+      "pointings": 0,
+      "pointing_errors": 0,
+      "stops": 0,
+      "cancels": 0,
+      "clarifications": 1,
+      "trials_with_any_correction_event": 2,
+      "trials_with_accepted_correction": 1,
+      "trials_with_failure": 1,
+      "seconds_total": 313.15,
+      "seconds_mean": 62.63,
+      "seconds_median": 44.85,
+      "first_correction_seconds_mean": 15.49,
+      "first_correction_seconds_valid_n": 1
+    },
+    "During (feedback)": {
+      "trials": 5,
+      "completed": 5,
+      "abandoned": 0,
+      "accuracy_fields": {
+        "initial_selection_error": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "initial_toy_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "initial_box_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "toy_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "box_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        }
+      },
+      "corrections": 8,
+      "late_corrections": 0,
+      "unclear_corrections": 0,
+      "failures": 1,
+      "inputs": 14,
+      "pointings": 0,
+      "pointing_errors": 0,
+      "stops": 8,
+      "cancels": 0,
+      "clarifications": 0,
+      "trials_with_any_correction_event": 4,
+      "trials_with_accepted_correction": 4,
+      "trials_with_failure": 1,
+      "seconds_total": 353.9,
+      "seconds_mean": 70.78,
+      "seconds_median": 73.0,
+      "first_correction_seconds_mean": 25.738,
+      "first_correction_seconds_valid_n": 4
+    }
+  },
+  "all_by_condition": {
+    "Post-hoc": {
+      "trials": 8,
+      "completed": 6,
+      "abandoned": 2,
+      "accuracy_fields": {
+        "initial_selection_error": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 8
+        },
+        "initial_toy_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 8
+        },
+        "initial_box_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 8
+        },
+        "toy_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 8
+        },
+        "box_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 8
+        }
+      },
+      "corrections": 2,
+      "late_corrections": 0,
+      "unclear_corrections": 1,
+      "failures": 0,
+      "inputs": 14,
+      "pointings": 0,
+      "pointing_errors": 0,
+      "stops": 0,
+      "cancels": 0,
+      "clarifications": 0,
+      "trials_with_any_correction_event": 2,
+      "trials_with_accepted_correction": 2,
+      "trials_with_failure": 0,
+      "seconds_total": 390.78,
+      "seconds_mean": 48.848,
+      "seconds_median": 42.395,
+      "first_correction_seconds_mean": 42.63,
+      "first_correction_seconds_valid_n": 2
+    },
+    "During (no feedback)": {
+      "trials": 7,
+      "completed": 5,
+      "abandoned": 2,
+      "accuracy_fields": {
+        "initial_selection_error": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 7
+        },
+        "initial_toy_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 7
+        },
+        "initial_box_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 7
+        },
+        "toy_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 7
+        },
+        "box_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 7
+        }
+      },
+      "corrections": 6,
+      "late_corrections": 2,
+      "unclear_corrections": 1,
+      "failures": 2,
+      "inputs": 16,
+      "pointings": 0,
+      "pointing_errors": 0,
+      "stops": 0,
+      "cancels": 0,
+      "clarifications": 1,
+      "trials_with_any_correction_event": 4,
+      "trials_with_accepted_correction": 3,
+      "trials_with_failure": 2,
+      "seconds_total": 477.62,
+      "seconds_mean": 68.231,
+      "seconds_median": 74.8,
+      "first_correction_seconds_mean": 17.987,
+      "first_correction_seconds_valid_n": 3
+    },
+    "During (feedback)": {
+      "trials": 12,
+      "completed": 8,
+      "abandoned": 4,
+      "accuracy_fields": {
+        "initial_selection_error": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 12
+        },
+        "initial_toy_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 12
+        },
+        "initial_box_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 12
+        },
+        "toy_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 12
+        },
+        "box_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 12
+        }
+      },
+      "corrections": 15,
+      "late_corrections": 0,
+      "unclear_corrections": 6,
+      "failures": 2,
+      "inputs": 40,
+      "pointings": 0,
+      "pointing_errors": 0,
+      "stops": 19,
+      "cancels": 0,
+      "clarifications": 5,
+      "trials_with_any_correction_event": 9,
+      "trials_with_accepted_correction": 7,
+      "trials_with_failure": 2,
+      "seconds_total": 1007.81,
+      "seconds_mean": 83.984,
+      "seconds_median": 68.545,
+      "first_correction_seconds_mean": 23.773,
+      "first_correction_seconds_valid_n": 7
+    }
+  },
+  "formal_total": {
+    "trials": 15,
+    "completed": 15,
+    "abandoned": 0,
+    "accuracy_fields": {
+      "initial_selection_error": {
+        "yes": 0,
+        "no": 0,
+        "unknown": 15
+      },
+      "initial_toy_correct": {
+        "yes": 0,
+        "no": 0,
+        "unknown": 15
+      },
+      "initial_box_correct": {
+        "yes": 0,
+        "no": 0,
+        "unknown": 15
+      },
+      "toy_correct": {
+        "yes": 0,
+        "no": 0,
+        "unknown": 15
+      },
+      "box_correct": {
+        "yes": 0,
+        "no": 0,
+        "unknown": 15
+      }
+    },
+    "corrections": 13,
+    "late_corrections": 0,
+    "unclear_corrections": 1,
+    "failures": 2,
+    "inputs": 37,
+    "pointings": 0,
+    "pointing_errors": 0,
+    "stops": 8,
+    "cancels": 0,
+    "clarifications": 1,
+    "trials_with_any_correction_event": 7,
+    "trials_with_accepted_correction": 6,
+    "trials_with_failure": 2,
+    "seconds_total": 950.45,
+    "seconds_mean": 63.363,
+    "seconds_median": 59.0,
+    "first_correction_seconds_mean": 26.72,
+    "first_correction_seconds_valid_n": 6
+  },
+  "counter_checks": {
+    "total": 189,
+    "matches": 189,
+    "mismatches": []
+  },
+  "methodology": {
+    "accuracy": "All intended-target and accuracy fields are blank. True initial selection error and final correctness are unavailable; blank must not be zero.",
+    "observed_correction_rate": "Count trials where corrections + late_corrections + unclear_corrections > 0, divided by selected trial count. This is observed correction involvement, NOT true selection error rate.",
+    "failure_rate": "Count trials with failures > 0 divided by selected trial count. failures counts cannot_execute and task_failed events, not semantic selection errors.",
+    "corrections": "Counts corrected events for recognized target changes, not verified successful outcomes. Redo can log corrected before the replacement task starts. Multiple corrections per trial are possible.",
+    "late_overlap": "late_corrections can coexist with corrected for the same correction. Do not add these counters and call the sum distinct attempts or a success-rate denominator.",
+    "unclear": "unclear_corrections combines correction_unclear and correction_failed events.",
+    "first_correction": "first_correction_s starts at the first task_started event, not command/trial start; blank means no accepted correction timestamp.",
+    "completion": "completed records flow completion, not independently validated target correctness. Post-hoc waits for result confirmation; during conditions finish on robot success callback.",
+    "time": "seconds is wall-clock time from trial start; Post-hoc includes result review/confirmation.",
+    "mode": "Match each commands row to command_start via session/condition/run/trial; active experiment_start interval determines formal trials. Debug is inferred outside formal intervals because no explicit debug mode field is logged.",
+    "sample": "Only one participant P01 and one complete formal session, 5 trials per condition; descriptive comparison only.",
+    "pointing": "All pointings and pointing_errors are zero; pointing error rate is undefined, not 0%."
+  },
+  "default_by_condition": {
+    "Post-hoc": {
+      "trials": 5,
+      "completed": 5,
+      "abandoned": 0,
+      "accuracy_fields": {
+        "initial_selection_error": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "initial_toy_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "initial_box_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "toy_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "box_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        }
+      },
+      "corrections": 1,
+      "late_corrections": 0,
+      "unclear_corrections": 0,
+      "failures": 0,
+      "inputs": 11,
+      "pointings": 0,
+      "pointing_errors": 0,
+      "stops": 0,
+      "cancels": 0,
+      "clarifications": 0,
+      "trials_with_any_correction_event": 1,
+      "trials_with_accepted_correction": 1,
+      "trials_with_failure": 0,
+      "seconds_total": 283.4,
+      "seconds_mean": 56.68,
+      "seconds_median": 45.88,
+      "first_correction_seconds_mean": 41.88,
+      "first_correction_seconds_valid_n": 1
+    },
+    "During (no feedback)": {
+      "trials": 5,
+      "completed": 5,
+      "abandoned": 0,
+      "accuracy_fields": {
+        "initial_selection_error": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "initial_toy_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "initial_box_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "toy_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "box_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        }
+      },
+      "corrections": 4,
+      "late_corrections": 0,
+      "unclear_corrections": 1,
+      "failures": 1,
+      "inputs": 12,
+      "pointings": 0,
+      "pointing_errors": 0,
+      "stops": 0,
+      "cancels": 0,
+      "clarifications": 1,
+      "trials_with_any_correction_event": 2,
+      "trials_with_accepted_correction": 1,
+      "trials_with_failure": 1,
+      "seconds_total": 313.15,
+      "seconds_mean": 62.63,
+      "seconds_median": 44.85,
+      "first_correction_seconds_mean": 15.49,
+      "first_correction_seconds_valid_n": 1
+    },
+    "During (feedback)": {
+      "trials": 5,
+      "completed": 5,
+      "abandoned": 0,
+      "accuracy_fields": {
+        "initial_selection_error": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "initial_toy_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "initial_box_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "toy_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        },
+        "box_correct": {
+          "yes": 0,
+          "no": 0,
+          "unknown": 5
+        }
+      },
+      "corrections": 8,
+      "late_corrections": 0,
+      "unclear_corrections": 0,
+      "failures": 1,
+      "inputs": 14,
+      "pointings": 0,
+      "pointing_errors": 0,
+      "stops": 8,
+      "cancels": 0,
+      "clarifications": 0,
+      "trials_with_any_correction_event": 4,
+      "trials_with_accepted_correction": 4,
+      "trials_with_failure": 1,
+      "seconds_total": 353.9,
+      "seconds_mean": 70.78,
+      "seconds_median": 73.0,
+      "first_correction_seconds_mean": 25.738,
+      "first_correction_seconds_valid_n": 4
+    }
+  },
+  "default_total": {
+    "trials": 15,
+    "completed": 15,
+    "abandoned": 0,
+    "accuracy_fields": {
+      "initial_selection_error": {
+        "yes": 0,
+        "no": 0,
+        "unknown": 15
+      },
+      "initial_toy_correct": {
+        "yes": 0,
+        "no": 0,
+        "unknown": 15
+      },
+      "initial_box_correct": {
+        "yes": 0,
+        "no": 0,
+        "unknown": 15
+      },
+      "toy_correct": {
+        "yes": 0,
+        "no": 0,
+        "unknown": 15
+      },
+      "box_correct": {
+        "yes": 0,
+        "no": 0,
+        "unknown": 15
+      }
+    },
+    "corrections": 13,
+    "late_corrections": 0,
+    "unclear_corrections": 1,
+    "failures": 2,
+    "inputs": 37,
+    "pointings": 0,
+    "pointing_errors": 0,
+    "stops": 8,
+    "cancels": 0,
+    "clarifications": 1,
+    "trials_with_any_correction_event": 7,
+    "trials_with_accepted_correction": 6,
+    "trials_with_failure": 2,
+    "seconds_total": 950.45,
+    "seconds_mean": 63.363,
+    "seconds_median": 59.0,
+    "first_correction_seconds_mean": 26.72,
+    "first_correction_seconds_valid_n": 6
+  },
+  "formal_trials_scope": "Latest complete session only; see all_sessions_formal_trials for all sessions."
+}

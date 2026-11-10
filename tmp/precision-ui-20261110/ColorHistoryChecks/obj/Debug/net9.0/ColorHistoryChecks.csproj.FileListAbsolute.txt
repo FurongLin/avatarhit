@@ -1,0 +1,15 @@
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\ColorHistoryChecks\bin\Debug\net9.0\ColorHistoryChecks.exe
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\ColorHistoryChecks\bin\Debug\net9.0\ColorHistoryChecks.deps.json
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\ColorHistoryChecks\bin\Debug\net9.0\ColorHistoryChecks.runtimeconfig.json
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\ColorHistoryChecks\bin\Debug\net9.0\ColorHistoryChecks.dll
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\ColorHistoryChecks\bin\Debug\net9.0\ColorHistoryChecks.pdb
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\ColorHistoryChecks\obj\Debug\net9.0\ColorHistoryChecks.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\ColorHistoryChecks\obj\Debug\net9.0\ColorHistoryChecks.AssemblyInfoInputs.cache
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\ColorHistoryChecks\obj\Debug\net9.0\ColorHistoryChecks.AssemblyInfo.cs
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\ColorHistoryChecks\obj\Debug\net9.0\ColorHistoryChecks.csproj.CoreCompileInputs.cache
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\ColorHistoryChecks\obj\Debug\net9.0\ColorHistoryChecks.sourcelink.json
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\ColorHistoryChecks\obj\Debug\net9.0\ColorHistoryChecks.dll
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\ColorHistoryChecks\obj\Debug\net9.0\refint\ColorHistoryChecks.dll
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\ColorHistoryChecks\obj\Debug\net9.0\ColorHistoryChecks.pdb
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\ColorHistoryChecks\obj\Debug\net9.0\ColorHistoryChecks.genruntimeconfig.cache
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\ColorHistoryChecks\obj\Debug\net9.0\ref\ColorHistoryChecks.dll

@@ -1,0 +1,50 @@
+{
+  "files": {
+    "Assets\\script\\SceneVision.cs": {
+      "before": "be36d8aa5730bc87e4b3da1153b1c77f67ddc84de15fa39e9ad1afe4329e0d1a",
+      "after": "77ae29912889afe72451391d7ad63d8ac520e257864146df155fb16ce8113bbe"
+    },
+    "Assets\\script\\SceneVisionCorrections.cs": {
+      "before": "41a400fc41edefe57a9739b8472d42fb5c2d2eb884a60cccf1cd6902eb24447a",
+      "after": "556c159cc689ac86d52489bb4cf47ec672ab52f6699401045fa83774d3b19b64"
+    },
+    "Assets\\script\\SceneVisionShowing.cs": {
+      "before": "5e951894dac3a3f26ff6696480f2dc8da06d428224671ad7b634f5765e5f82c9",
+      "after": "bbcdfa0d7c708513ea2acfb70ca90312f4c638b5e7f4f2fe1248c51749213d00"
+    },
+    "Assets\\script\\SceneVisionCapture.cs": {
+      "before": "f70b936163e47f2615bcf4c79a00dc2b700631b229ceba450770f1aec9e887f4",
+      "after": "31ffc32bd89df85083828c4430f6d04966803f7fbbb5fdd3cf52fee1dd30db2a"
+    },
+    "Assets\\script\\VisionDebugOverlay.cs": {
+      "before": "c0f07eb40cb14efcb413d9744bf0897feb9a12fd6e520b591f26b1e7bd2d388f",
+      "after": "91c470ee0951a087a00d4002e0f653c8d46d2d1a91a01f82dc0077f4792661f0"
+    },
+    "Assets/Scenes/1.unity": {
+      "before": "cc49ed6b2e845d5246c7dba8e1841cb116d09e82fd472b29c3bd1337a91d2484",
+      "after": "0094588e3679c3655e09f98a0ffdee1d4a5c65cd9bd616001835b6156b491a2f"
+    }
+  },
+  "tests": {
+    "base-regression-results.json": {
+      "passed": 56,
+      "failed": 0
+    },
+    "color-history-results.json": {
+      "passed": 28,
+      "failed": 0
+    },
+    "spatial-regression-results.json": {
+      "passed": 69,
+      "failed": 0
+    },
+    "box-destination-check.json": {
+      "passed": 6,
+      "failed": 0
+    }
+  },
+  "limits": "No headset visual check or live VLM accuracy evaluation.",
+  "testTotal": 159,
+  "assemblySha256": "9ff3b04a90524bf1bc175b454fb8f788b9ad8d4d187eaa8201257036fc716b4a",
+  "build": "passed; 0 warnings, 0 errors"
+}

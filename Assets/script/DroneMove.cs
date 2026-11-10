@@ -72,11 +72,10 @@ public class DroneMove : RobotTaskRunner
     Transform source, destination, originalParent;
     Rigidbody body;
     RobotGraspGeometry graspGeometry;
-    Vector3 originalPosition, originalScale, surfacePoint, homePosition, sourceCentre, placeHub;
-    Quaternion originalRotation;
+    Vector3 originalScale, surfacePoint, homePosition, sourceCentre, placeHub;
     readonly List<Vector3> route = new List<Vector3>();
     Collider lastBlocker;
-    bool grabbed, originalGravity, originalKinematic, released, planningRetractedClaw;
+    bool grabbed, originalGravity, originalKinematic, released, planningRetractedClaw, droppingAtDestination;
     float startedAt, stateStartedAt, floorY, ceilingY, hubTargetY;
     int attempts, contactFrames;
 
@@ -192,10 +191,9 @@ public class DroneMove : RobotTaskRunner
             DiscardSource();
             return Reject(reason);
         }
-        originalParent = source.parent; originalPosition = source.position;
-        originalRotation = source.rotation; originalScale = source.localScale;
+        originalParent = source.parent; originalScale = source.localScale;
         originalGravity = body.useGravity; originalKinematic = body.isKinematic;
-        grabbed = false; released = false; attempts = 0;
+        grabbed = false; released = false; droppingAtDestination = false; attempts = 0;
         startedAt = Time.time; LastTaskError = string.Empty;
         MeasureRoom();
         if (!PlanToSource(out reason)) { DiscardSource(); return Reject(reason); }
@@ -347,7 +345,7 @@ public class DroneMove : RobotTaskRunner
         if (!FollowRoute()) return;
         // Only the winch descends from the overhead station. Check that motion with the held
         // Rigidbody's existing compound colliders, rather than a broad flight capsule.
-        if (!PlacementPathClear(out string reason)) { CancelTask(reason); return; }
+        if (!PlacementPathClear(out string reason)) { DropAtDestination(reason); return; }
         drone.Hover();
         drone.cableLength = transform.position.y + drone.WinchHeight - placeHub.y;
         SetState(State.LowerToPlace, "Lowering object onto destination");
@@ -355,10 +353,21 @@ public class DroneMove : RobotTaskRunner
 
     void UpdateLowerToPlace()
     {
-        if (!PlacementPathClear(out string reason)) { CancelTask(reason); return; }
+        if (!PlacementPathClear(out string reason)) { DropAtDestination(reason); return; }
         if (!drone.CableSettled) return;
         drone.gripperOpen = 1f;
         SetState(State.OpenClaw, "Opening claw");
+    }
+
+    // Already over the destination: an occupied box or a rim stops the winch, not the transfer.
+    // Freeze the actual cable length while opening; keep the toy's colliders and let gravity handle contact.
+    void DropAtDestination(string reason)
+    {
+        droppingAtDestination = true;
+        drone.Hover();
+        drone.cableLength = drone.CableLength;
+        drone.gripperOpen = 1f;
+        SetState(State.OpenClaw, "Dropping object at destination: " + reason);
     }
 
     void UpdateOpenClaw()
@@ -366,7 +375,9 @@ public class DroneMove : RobotTaskRunner
         if (!released && drone.GripperOpening >= .5f) Release();
         if (drone.GripperOpening < .95f) return;
         drone.cableLength = drone.minCableLength;
-        SetState(State.RetractClaw, "Object placed. Retracting claw");
+        SetState(State.RetractClaw, droppingAtDestination
+            ? "Object released above destination. Retracting claw"
+            : "Object placed. Retracting claw");
     }
 
     void Release()
@@ -374,6 +385,8 @@ public class DroneMove : RobotTaskRunner
         source.SetParent(originalParent, true);
         source.localScale = originalScale;
         RestoreBody(); grabbed = false; released = true;
+        if (droppingAtDestination)
+            Report("Object released above destination; physical landing is not yet confirmed");
     }
 
     void UpdateRetractClaw()
@@ -566,10 +579,9 @@ public class DroneMove : RobotTaskRunner
             return Refuse(reason);
         }
         oldGeometry?.Dispose();
-        originalParent = source.parent; originalPosition = source.position;
-        originalRotation = source.rotation; originalScale = source.localScale;
+        originalParent = source.parent; originalScale = source.localScale;
         originalGravity = body.useGravity; originalKinematic = body.isKinematic;
-        attempts = 0; contactFrames = 0;
+        attempts = 0; contactFrames = 0; droppingAtDestination = false;
         drone.gripperOpen = 1f;
         // Paused: it stays where it is until resumed, then plans to the new object.
         if (state == State.AwaitingCorrection) { route.Clear(); return true; }
@@ -941,18 +953,16 @@ public class DroneMove : RobotTaskRunner
         // Once the object is placed the task has succeeded; only the move to the waiting spot is cut short.
         if (released) { Finish(); return; }
         LastTaskError = reason;
+        // A cancelled carry releases where it is. Never teleport a physical toy back to its pickup pose.
         if (grabbed && source)
-        {
-            source.SetParent(originalParent, true); source.SetPositionAndRotation(originalPosition, originalRotation);
-            source.localScale = originalScale; RestoreBody();
-        }
+            Release();
         if (drone) { drone.Hover(); drone.ReleaseYaw(); drone.gripperOpen = 1f; drone.cableLength = drone.minCableLength; }
         Clear(); Report("Task failed: " + reason);
     }
 
     void Clear()
     {
-        grabbed = false; released = false; state = State.Idle; route.Clear();
+        grabbed = false; released = false; droppingAtDestination = false; state = State.Idle; route.Clear();
         destination = null; DiscardSource();
         ResetGaze();
     }

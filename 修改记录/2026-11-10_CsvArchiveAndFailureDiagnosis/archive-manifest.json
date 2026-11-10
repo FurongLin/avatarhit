@@ -1,0 +1,731 @@
+﻿{
+    "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData",
+    "count":  80,
+    "entries":  [
+                    {
+                        "name":  "P01_20261109_000656_189_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_000656_189_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_000656_189_commands.csv",
+                        "bytes":  423,
+                        "sha256":  "586D9AE84F444A0AAC7CBAFC4512A3BE2DDAC8CBB0C17B8BAAA719C0D2B7BE3B",
+                        "lastWriteUtc":  "2026-11-09T00:07:08.8245703Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_000656_189_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_000656_189_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_000656_189_commands_中文注释.csv",
+                        "bytes":  1110,
+                        "sha256":  "304E40BAD218E0E1DC4B5A5BE0923E23AB4637E8A1BDABB929A77FEEEB9D21C5",
+                        "lastWriteUtc":  "2026-11-09T11:13:24.9857920Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_000656_189_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_000656_189_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_000656_189_events.csv",
+                        "bytes":  5517820,
+                        "sha256":  "9471213B2866B9F0DB8E7BE2D5FCBBA1B0B0410FCB849B89EAA56E94C29BBC7C",
+                        "lastWriteUtc":  "2026-11-09T00:07:05.3644350Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_000656_189_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_000656_189_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_000656_189_events_中文注释.csv",
+                        "bytes":  5519877,
+                        "sha256":  "E2C726277F80ACA9205C4802A3E07E7061FFB0FC20145536CA599B9AC55A24B6",
+                        "lastWriteUtc":  "2026-11-09T11:13:24.4863728Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_105035_785_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_105035_785_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_105035_785_commands.csv",
+                        "bytes":  423,
+                        "sha256":  "F048E690A1F47DF88C85BADA110E76405073F34A1A7CA831776819BCD1540E66",
+                        "lastWriteUtc":  "2026-11-09T10:52:05.7822501Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_105035_785_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_105035_785_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_105035_785_commands_中文注释.csv",
+                        "bytes":  1110,
+                        "sha256":  "1343761A77BEE0AE8009C03888B0B28C340AEBA3F9D1A52AE900F52BFD0B2215",
+                        "lastWriteUtc":  "2026-11-09T11:13:24.9878222Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_105035_785_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_105035_785_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_105035_785_events.csv",
+                        "bytes":  54029860,
+                        "sha256":  "CD1B29C868FA3DC8E1D07C1B3F7B9F5ADCAA982E0B6E529ECBD4CFC646DF735B",
+                        "lastWriteUtc":  "2026-11-09T10:52:02.3524672Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_105035_785_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_105035_785_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_105035_785_events_中文注释.csv",
+                        "bytes":  54031917,
+                        "sha256":  "01112B4B3A5AAE0A312255B622DF01F33CA1E0FE8E3AD1F105D711597CC237CB",
+                        "lastWriteUtc":  "2026-11-09T11:13:24.9842779Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_113731_822_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_113731_822_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_113731_822_commands.csv",
+                        "bytes":  423,
+                        "sha256":  "DEA74BCB15F135B4AB22757D10700F96CD8A79C292EE5197180CCA8ACA2D9E32",
+                        "lastWriteUtc":  "2026-11-09T11:38:06.1862559Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_113731_822_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_113731_822_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_113731_822_commands_中文注释.csv",
+                        "bytes":  1110,
+                        "sha256":  "18B62F5CAD75B34CB3B02E6091C9C1679BC3C3CE5079122AD9D3CD046E16C18D",
+                        "lastWriteUtc":  "2026-11-09T11:38:06.1862559Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_113731_822_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_113731_822_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_113731_822_events.csv",
+                        "bytes":  18849338,
+                        "sha256":  "07A7ADB43AF6C7D290C295B70EB73ED5F23675505F8DD9BB58DAC631F23CC64C",
+                        "lastWriteUtc":  "2026-11-09T11:38:02.7190062Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_113731_822_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_113731_822_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_113731_822_events_中文注释.csv",
+                        "bytes":  18851395,
+                        "sha256":  "CD617E930692B0D678ECCE2644D48D403E7993DCA5F4C0B1BE39E404CC34CFD2",
+                        "lastWriteUtc":  "2026-11-09T11:38:02.7195205Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_120516_910_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_120516_910_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_120516_910_commands.csv",
+                        "bytes":  423,
+                        "sha256":  "55DF550AF358B854B4BD158BDF1D88077BEFC63508CD7E49DAF2530408000A4D",
+                        "lastWriteUtc":  "2026-11-09T12:06:14.2848620Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_120516_910_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_120516_910_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_120516_910_commands_中文注释.csv",
+                        "bytes":  1110,
+                        "sha256":  "8C9632D94AE3ADD03295BFC6A3131D57BC55D4A26F61A9A3427746EAFDA9FC71",
+                        "lastWriteUtc":  "2026-11-09T12:06:14.2848620Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_120516_910_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_120516_910_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_120516_910_events.csv",
+                        "bytes":  30502898,
+                        "sha256":  "EA48FE09BF4D8DEC0ABC57C56EC1D6F34E57D1A07807DED6486266A43D97D924",
+                        "lastWriteUtc":  "2026-11-09T12:06:09.5426275Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_120516_910_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_120516_910_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_120516_910_events_中文注释.csv",
+                        "bytes":  30504955,
+                        "sha256":  "712DFC6D2113D138D9B0684D13FF863CC599B103AF19AB4C425F77A46D1755FA",
+                        "lastWriteUtc":  "2026-11-09T12:06:09.5426275Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_121635_761_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_121635_761_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_121635_761_commands.csv",
+                        "bytes":  423,
+                        "sha256":  "0BFC0BDD63E7403A2C512849E2B9191718DD160A031D32C208BF3F76BCEE2AA5",
+                        "lastWriteUtc":  "2026-11-09T12:18:14.8772772Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_121635_761_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_121635_761_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_121635_761_commands_中文注释.csv",
+                        "bytes":  1110,
+                        "sha256":  "41FEFBB5C1567B7A9CF1D5B6FF77795F0C1B544A7FC6E42C485636520CD78178",
+                        "lastWriteUtc":  "2026-11-09T12:18:14.8772772Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_121635_761_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_121635_761_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_121635_761_events.csv",
+                        "bytes":  61620132,
+                        "sha256":  "9B9E603DC9AAE2CB80E2663A6337B61D0DE9C6DBA869F25E8265B899D9E39CD6",
+                        "lastWriteUtc":  "2026-11-09T12:18:11.5924882Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_121635_761_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_121635_761_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_121635_761_events_中文注释.csv",
+                        "bytes":  61622189,
+                        "sha256":  "82B768E18E5ECA4E4DE85979CC5C64635AB5F9A2D9E2B1B296DABD51967D0A90",
+                        "lastWriteUtc":  "2026-11-09T12:18:11.5924882Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_122006_084_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_122006_084_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_122006_084_commands.csv",
+                        "bytes":  426,
+                        "sha256":  "DD8B3F6AC9AC4BEAC0809A8A325066B94CBF4C039B1CF4790A5B03AB51C6EAE1",
+                        "lastWriteUtc":  "2026-11-09T12:27:10.8439010Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_122006_084_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_122006_084_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_122006_084_commands_中文注释.csv",
+                        "bytes":  1113,
+                        "sha256":  "A2F0F9E672D8A17A798DE0F6A957C6083B1465F3A2B3CF39F288F2DEB349C909",
+                        "lastWriteUtc":  "2026-11-09T12:27:10.8439010Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_122006_084_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_122006_084_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_122006_084_events.csv",
+                        "bytes":  298344568,
+                        "sha256":  "5C8D41924E5EBC86EAEDDE94F4E9794FE0CD5E7EAEDFABF7D062207DCD315E21",
+                        "lastWriteUtc":  "2026-11-09T12:27:05.9437308Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_122006_084_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_122006_084_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_122006_084_events_中文注释.csv",
+                        "bytes":  298346625,
+                        "sha256":  "FB653A41B01216107E805738D1D454C7C24ADFE71185ABF4F9CDFBB8F4803A16",
+                        "lastWriteUtc":  "2026-11-09T12:27:05.9443389Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_124947_749_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_124947_749_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_124947_749_commands.csv",
+                        "bytes":  310,
+                        "sha256":  "530C3CBB947BA6AF37CBD365C12869C53EAD5504196AAA3FB7E620F375CD9CA3",
+                        "lastWriteUtc":  "2026-11-09T12:49:47.7652064Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_124947_749_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_124947_749_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_124947_749_commands_中文注释.csv",
+                        "bytes":  997,
+                        "sha256":  "D8D805001926024E01089588CAEECE57504FE5AB34F0F934F409954A59BF9CC6",
+                        "lastWriteUtc":  "2026-11-09T12:49:47.7672870Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_124947_749_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_124947_749_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_124947_749_events.csv",
+                        "bytes":  1090965,
+                        "sha256":  "6344442A36D7FDAD9D952F01605629DE5BC948563145B9F70D5542EB754A84F1",
+                        "lastWriteUtc":  "2026-11-09T12:50:58.2755520Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_124947_749_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_124947_749_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_124947_749_events_中文注释.csv",
+                        "bytes":  1093022,
+                        "sha256":  "B9CEC4C7BF26F160AA6E1D359C70C6CBAA601043DC08B280F454169F9FC5E5CD",
+                        "lastWriteUtc":  "2026-11-09T12:50:58.2755520Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_132317_239_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_132317_239_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_132317_239_commands.csv",
+                        "bytes":  423,
+                        "sha256":  "4B840394E02DD5AED245953E7227DC4033DF1E0C7530705B560ECCE7E9F24C27",
+                        "lastWriteUtc":  "2026-11-09T13:23:46.3065303Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_132317_239_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_132317_239_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_132317_239_commands_中文注释.csv",
+                        "bytes":  1110,
+                        "sha256":  "53BE7E83DAC27544E944CBBCD9BD507AB495AC20AAF41F95E57C5E0B5035AD3B",
+                        "lastWriteUtc":  "2026-11-09T13:23:46.3065303Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_132317_239_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_132317_239_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_132317_239_events.csv",
+                        "bytes":  15159612,
+                        "sha256":  "EBD76ACD1B16B4304DE963D346A101352B775F5AF114D403321FFF664384916C",
+                        "lastWriteUtc":  "2026-11-09T13:23:42.0826510Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_132317_239_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_132317_239_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_132317_239_events_中文注释.csv",
+                        "bytes":  15161669,
+                        "sha256":  "5A26669B0B645884F5D80311F8D47DE881A7342ABC04B070616F89AE3927A2F1",
+                        "lastWriteUtc":  "2026-11-09T13:23:42.0826510Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_135411_410_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_135411_410_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_135411_410_commands.csv",
+                        "bytes":  537,
+                        "sha256":  "A8AFF0CE59734A38EF48461F9C94613981E0DE90E096C4E671DC6BCB3F0F0E60",
+                        "lastWriteUtc":  "2026-11-09T13:55:23.5626157Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_135411_410_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_135411_410_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_135411_410_commands_中文注释.csv",
+                        "bytes":  1437,
+                        "sha256":  "523E185134BBE43BFEA9025B53687AFD8AE08F5B0D0B53F13BB818D419787289",
+                        "lastWriteUtc":  "2026-11-09T13:55:23.5626157Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_135411_410_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_135411_410_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_135411_410_events.csv",
+                        "bytes":  47977272,
+                        "sha256":  "16EF93A215C0FFAE391F705558A13122A2B9722025A7BCC07B2AE94FE17C1907",
+                        "lastWriteUtc":  "2026-11-09T13:55:19.8253051Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_135411_410_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_135411_410_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_135411_410_events_中文注释.csv",
+                        "bytes":  47979329,
+                        "sha256":  "8CF41D9571DC6DFE020DE3ED50AFA88DDE5349EF29840F3795A2A456A63DA33E",
+                        "lastWriteUtc":  "2026-11-09T13:55:19.8258163Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_141147_944_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_141147_944_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_141147_944_commands.csv",
+                        "bytes":  560,
+                        "sha256":  "BD378997A4D749EF56AFAD75543BE8E456675CB18508B6E00FC4367CA3E63148",
+                        "lastWriteUtc":  "2026-11-09T14:16:09.1158678Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_141147_944_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_141147_944_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_141147_944_commands_中文注释.csv",
+                        "bytes":  1460,
+                        "sha256":  "4B48AFFA451D453DE9CBC1576632046DA81521A53D4307ED8562E9EE65AD2DD3",
+                        "lastWriteUtc":  "2026-11-09T14:16:09.1158678Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_141147_944_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_141147_944_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_141147_944_events.csv",
+                        "bytes":  186608283,
+                        "sha256":  "245ACDF32E5D3D5EB3F5E23FCDA3BE7F45769AF959E96035B14853DBDB2DA421",
+                        "lastWriteUtc":  "2026-11-09T14:16:05.9292163Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_141147_944_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_141147_944_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_141147_944_events_中文注释.csv",
+                        "bytes":  186610340,
+                        "sha256":  "5583D8C7C183B0537C505F4633287A41DBAEB53AC4CA8A45CB85A991B7F0F5D0",
+                        "lastWriteUtc":  "2026-11-09T14:16:05.9292163Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_150737_751_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_150737_751_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_150737_751_commands.csv",
+                        "bytes":  1304,
+                        "sha256":  "3AF356234154E4B4F7A975D40D10774E30336853D8B6659892ED2F51EF6B5366",
+                        "lastWriteUtc":  "2026-11-09T15:10:51.1618700Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_150737_751_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_150737_751_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_150737_751_commands_中文注释.csv",
+                        "bytes":  2204,
+                        "sha256":  "A959777D105B12A0A0F5B1D8D544578B84058873D19B69CC579C95A32D80D266",
+                        "lastWriteUtc":  "2026-11-09T15:10:51.1618700Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_150737_751_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_150737_751_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_150737_751_events.csv",
+                        "bytes":  119382724,
+                        "sha256":  "F5C5E3E078E21BB52873D23725A73A67B87597074D291AA97323FA67B014F765",
+                        "lastWriteUtc":  "2026-11-09T15:10:46.8511136Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_150737_751_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_150737_751_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_150737_751_events_中文注释.csv",
+                        "bytes":  119384781,
+                        "sha256":  "5B0FA5FD05C72EB1DD3DA5C732C3ECD8F24B94A291B9E55DCAB04A5E039AC895",
+                        "lastWriteUtc":  "2026-11-09T15:10:46.8511136Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_153137_231_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_153137_231_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_153137_231_commands.csv",
+                        "bytes":  419,
+                        "sha256":  "F8D25831369569A3FC0DD16D322A0FA82F1432BE6E9D2C66EB31478A4C2B4FFD",
+                        "lastWriteUtc":  "2026-11-09T15:31:37.2413570Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_153137_231_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_153137_231_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_153137_231_commands_中文注释.csv",
+                        "bytes":  1319,
+                        "sha256":  "B295A62BA4DFDF5D9A98EA82010EB4AA3DF93A032A84F58BF675C8F300E1FAA1",
+                        "lastWriteUtc":  "2026-11-09T15:31:37.2429117Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_153137_231_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_153137_231_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_153137_231_events.csv",
+                        "bytes":  1390,
+                        "sha256":  "B1C74BF5F8B0D5D6373995C23A4794E035F36A05C30E8E012C0141497D5A3CDC",
+                        "lastWriteUtc":  "2026-11-09T15:31:37.2466435Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_153137_231_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_153137_231_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_153137_231_events_中文注释.csv",
+                        "bytes":  3447,
+                        "sha256":  "E9E69B83AD0758200C10AFF4D9837BCADE9CF737B51703A7CC6B10AFDBA7DFE6",
+                        "lastWriteUtc":  "2026-11-09T15:31:37.2466435Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_153723_511_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_153723_511_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_153723_511_commands.csv",
+                        "bytes":  537,
+                        "sha256":  "7162CEF3C7E91AD9053C95771E565517DE18DA89884CBD7FCB4A94067B3431C6",
+                        "lastWriteUtc":  "2026-11-09T15:37:54.1623149Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_153723_511_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_153723_511_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_153723_511_commands_中文注释.csv",
+                        "bytes":  1437,
+                        "sha256":  "0D4898CAE4BCBA0C6B394C85606C9CE012755A3B626EAE633D909F8F21898D4B",
+                        "lastWriteUtc":  "2026-11-09T15:37:54.1623149Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_153723_511_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_153723_511_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_153723_511_events.csv",
+                        "bytes":  15483813,
+                        "sha256":  "C6AC2A8A114957EFB77E9786B71342A97CD4C5401A5E377041F86BF8B23EC131",
+                        "lastWriteUtc":  "2026-11-09T15:37:50.9497521Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_153723_511_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_153723_511_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_153723_511_events_中文注释.csv",
+                        "bytes":  15485870,
+                        "sha256":  "BFDF70124DF92B674DA08FEB277ED504C4237E6D6CEC70B18554C4CD05FB0436",
+                        "lastWriteUtc":  "2026-11-09T15:37:50.9497521Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_164108_766_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_164108_766_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_164108_766_commands.csv",
+                        "bytes":  538,
+                        "sha256":  "159B97270E262F2F96142100A7727BC29274E90D028AD2DD0FF07F47F3763CD9",
+                        "lastWriteUtc":  "2026-11-09T16:47:18.5517666Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_164108_766_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_164108_766_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_164108_766_commands_中文注释.csv",
+                        "bytes":  1438,
+                        "sha256":  "51D2BA4E289B37D8F76FD2643001DA84821807C691D1E24F78D5C88435F043B5",
+                        "lastWriteUtc":  "2026-11-09T16:47:18.5517666Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_164108_766_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_164108_766_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_164108_766_events.csv",
+                        "bytes":  281138209,
+                        "sha256":  "AA8661D4A26F28A5F32AC8367DEA04AED383758C4F4E91C7283E90924D4FF883",
+                        "lastWriteUtc":  "2026-11-09T16:47:13.8525633Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261109_164108_766_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261109_164108_766_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261109_164108_766_events_中文注释.csv",
+                        "bytes":  281140266,
+                        "sha256":  "78D3C71379BF5DF03F861B1522C87BCD38DFB2489319A656186FC8F2582E7928",
+                        "lastWriteUtc":  "2026-11-09T16:47:13.8525633Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_141246_290_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_141246_290_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_141246_290_commands.csv",
+                        "bytes":  851,
+                        "sha256":  "320E2C2A3C9A8F32144AA0D3048900A92C077C213563D0D44074C67C347C12E8",
+                        "lastWriteUtc":  "2026-11-10T14:15:51.9128062Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_141246_290_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_141246_290_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_141246_290_commands_中文注释.csv",
+                        "bytes":  1751,
+                        "sha256":  "AE7E6CD435A4CD33ADF437EA536CDD78DC3F85EF1F045668271E3DBA08827B88",
+                        "lastWriteUtc":  "2026-11-10T14:15:51.9128062Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_141246_290_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_141246_290_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_141246_290_events.csv",
+                        "bytes":  127205106,
+                        "sha256":  "4F365FDD421E71014C50E652FC3195CBE1FE547C8E28265F4FE68C219119CAF3",
+                        "lastWriteUtc":  "2026-11-10T14:15:47.5417292Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_141246_290_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_141246_290_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_141246_290_events_中文注释.csv",
+                        "bytes":  127207163,
+                        "sha256":  "49CF35A83C50603737029216A35495C9418A90A9B1AB8F85A07616F224AD6EA4",
+                        "lastWriteUtc":  "2026-11-10T14:15:47.5422439Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_145658_777_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_145658_777_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_145658_777_commands.csv",
+                        "bytes":  847,
+                        "sha256":  "B162A76B7EDC00EAAE92DDD8EB6EB6811765B325C56ED33515C19BB8E7E26F9B",
+                        "lastWriteUtc":  "2026-11-10T14:59:45.9380027Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_145658_777_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_145658_777_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_145658_777_commands_中文注释.csv",
+                        "bytes":  1747,
+                        "sha256":  "2A24697A59EAB54F878F3DA44D3CA54E6633D175B145A06EF8E6E77628794586",
+                        "lastWriteUtc":  "2026-11-10T14:59:45.9380027Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_145658_777_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_145658_777_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_145658_777_events.csv",
+                        "bytes":  112012867,
+                        "sha256":  "3C3DB6A4E2BB05726A41AC8EB02B8F720E1EEE874797DB8C4B55BDD01A864DB5",
+                        "lastWriteUtc":  "2026-11-10T14:59:52.9325798Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_145658_777_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_145658_777_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_145658_777_events_中文注释.csv",
+                        "bytes":  112014924,
+                        "sha256":  "E1CF8E582079CF3B6BA05F57DB30E26DF4B1258BBF25FE021B72C7A0074DF67F",
+                        "lastWriteUtc":  "2026-11-10T14:59:52.9325798Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_151947_048_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_151947_048_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_151947_048_commands.csv",
+                        "bytes":  556,
+                        "sha256":  "BA6CB2C89E9E9C6E0B36CC6382D4C283AB73916AEB46749BB54504CCB27B7808",
+                        "lastWriteUtc":  "2026-11-10T15:20:46.2724849Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_151947_048_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_151947_048_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_151947_048_commands_中文注释.csv",
+                        "bytes":  1456,
+                        "sha256":  "9E423927C8A97F5037FAF6FE07D06FE131E214DE607BC9806C9711C358403940",
+                        "lastWriteUtc":  "2026-11-10T15:20:46.2724849Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_151947_048_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_151947_048_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_151947_048_events.csv",
+                        "bytes":  37886861,
+                        "sha256":  "2EE63164C6910D79011676BE9B21D4BF826933B5E0A64FF1B0C49BA0B540011B",
+                        "lastWriteUtc":  "2026-11-10T15:20:46.2673331Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_151947_048_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_151947_048_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_151947_048_events_中文注释.csv",
+                        "bytes":  37888918,
+                        "sha256":  "7375A980BA0ABB327183AAF47E776818900908DA4CD9315F9354D194081B6BBF",
+                        "lastWriteUtc":  "2026-11-10T15:20:46.2673331Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_160100_975_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_160100_975_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_160100_975_commands.csv",
+                        "bytes":  569,
+                        "sha256":  "87A03E76759568800FA753D4BFD225108E3F17A6AB63F959FF2DFA1EC5362D9A",
+                        "lastWriteUtc":  "2026-11-10T16:04:17.9465198Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_160100_975_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_160100_975_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_160100_975_commands_中文注释.csv",
+                        "bytes":  1469,
+                        "sha256":  "55C08DEF4C384B2060A23234187CF649B6032711D0B0C06CD7FAD80486B676F7",
+                        "lastWriteUtc":  "2026-11-10T16:04:17.9465198Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_160100_975_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_160100_975_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_160100_975_events.csv",
+                        "bytes":  135726325,
+                        "sha256":  "DEEF85DA2A3C696F04F9E72B3570784FA851FC36D00B019462497364B32606E5",
+                        "lastWriteUtc":  "2026-11-10T16:04:14.6244829Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_160100_975_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_160100_975_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_160100_975_events_中文注释.csv",
+                        "bytes":  135728382,
+                        "sha256":  "6A63858A2959653258509342CCE79DD23FDF6C731D21C9BAD22A0026ED2A87B5",
+                        "lastWriteUtc":  "2026-11-10T16:04:14.6249904Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_162157_612_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_162157_612_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_162157_612_commands.csv",
+                        "bytes":  599,
+                        "sha256":  "6BF38707F083285364FA0D0B8414C3055D0D14E2A2B5DCBFB094E574B0B6595C",
+                        "lastWriteUtc":  "2026-11-10T16:24:48.7945383Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_162157_612_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_162157_612_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_162157_612_commands_中文注释.csv",
+                        "bytes":  1499,
+                        "sha256":  "4C58059070E12D6445E913B1753878B41C9DFD367559C616AF1DC856445513FB",
+                        "lastWriteUtc":  "2026-11-10T16:24:48.7945383Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_162157_612_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_162157_612_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_162157_612_events.csv",
+                        "bytes":  123064723,
+                        "sha256":  "B4A202EB7980EE71A6AF8A5055002C39E6261663F8FE9D3A2777B07346747FAB",
+                        "lastWriteUtc":  "2026-11-10T16:24:48.7945383Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_162157_612_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_162157_612_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_162157_612_events_中文注释.csv",
+                        "bytes":  123066780,
+                        "sha256":  "AAAECA3596DB79AAD42C408216643B4B21844F13E93E5E74F030EB3DA86FA25D",
+                        "lastWriteUtc":  "2026-11-10T16:24:48.7945383Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_164626_859_commands.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_164626_859_commands.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_164626_859_commands.csv",
+                        "bytes":  3491,
+                        "sha256":  "7B5A42491D97D6E3150868A2DB4120D9747EEEA5F167859CE8D498D384636881",
+                        "lastWriteUtc":  "2026-11-10T17:06:11.6804033Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_164626_859_commands_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_164626_859_commands_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_164626_859_commands_中文注释.csv",
+                        "bytes":  4391,
+                        "sha256":  "B4AB957D83DB4DFD43340BBF4753E677555345F2260C4F336077B94A2A7CFAFA",
+                        "lastWriteUtc":  "2026-11-10T17:06:11.6804033Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_164626_859_events.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_164626_859_events.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_164626_859_events.csv",
+                        "bytes":  828060389,
+                        "sha256":  "571058387D087DE6DFCDCC3C18BE780D701E4E1D7F8A364BE3B82703B6E50621",
+                        "lastWriteUtc":  "2026-11-10T17:06:17.6382934Z",
+                        "operation":  "moved"
+                    },
+                    {
+                        "name":  "P01_20261110_164626_859_events_中文注释.csv",
+                        "source":  "C:\\Users\\65679\\rotate avatar\\P01_20261110_164626_859_events_中文注释.csv",
+                        "destination":  "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_164626_859_events_中文注释.csv",
+                        "bytes":  828062446,
+                        "sha256":  "BC4E97BE16B6C354BA3E7B1D8D46620F50F592CB524BD07EB839C46AF85CC77D",
+                        "lastWriteUtc":  "2026-11-10T17:06:17.6382934Z",
+                        "operation":  "moved"
+                    }
+                ],
+    "verified":  true,
+    "bytes":  4999411910,
+    "moved":  80,
+    "copiedLocked":  0,
+    "completedUtc":  "2026-11-10T17:16:35.3808331Z"
+}

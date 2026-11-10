@@ -1,0 +1,50 @@
+diff --git "a/C:\\Users\\65679\\rotate avatar\\tmp\\csv-archive-20261110\\UserStudy.before.cs.txt" "b/C:\\Users\\65679\\rotate avatar\\Assets\\script\\UserStudy.cs"
+index 11a753c..1ba2443 100644
+--- "a/C:\\Users\\65679\\rotate avatar\\tmp\\csv-archive-20261110\\UserStudy.before.cs.txt"	
++++ "b/C:\\Users\\65679\\rotate avatar\\Assets\\script\\UserStudy.cs"	
+@@ -27,7 +27,7 @@
+ // voice and gestures) the finger showing nothing but its ray, what it rests on going with the words and the vision
+ // model's answer instead of being chosen by resting it, and the participant's hand and pointing ray shown to the vision
+ // model in its picture.
+-// Events and 10 Hz room-state samples go to CSV logs in the project root (or the build's persistent data folder).
++// Events and 10 Hz room-state samples go to ExperimentData under the project (or the build's persistent data folder).
+ // VoiceManager (Command Input: Ask At Start) starts it; it finds this
+ // component anywhere in the scene. Experimenter keys: 1 / 2 / 3 in the menu, F6 / F7 for a panel's buttons (F6 also for
+ // Right while a result is checked), F9 twice for the menu. What the panels say, and how long new buttons wait before
+@@ -156,8 +156,10 @@ public class StudyTask
+         "little below the eyes, within reach of the left hand. Its panel is 32 cm wide; the main one 42 cm.")]
+     public Vector3 menuButtonPlacement = new Vector3(-.4f, -.15f, .38f);
+ 
+-    [Tooltip("Folder for CSV logs. '.' writes to the project root in the Editor and the persistent data folder in a build.")]
+-    public string logFolder = ".";
++    private const string DefaultLogFolder = "ExperimentData";
++    [Tooltip("Folder for CSV logs, relative to the project in the Editor or persistent data in a build. " +
++        "Empty or legacy '.' settings use ExperimentData.")]
++    public string logFolder = DefaultLogFolder;
+ 
+     [Tooltip("The object with the panels' texts and button delay (Study UI Settings). Empty: the first in the scene, " +
+         "or the defaults.")]
+@@ -1284,6 +1286,14 @@ static string TranslateCsvHeader(string header)
+         return string.Join(",", fields);
+     }
+ 
++    static string ResolveLogDirectory(string root, string configuredFolder)
++    {
++        string folder = (configuredFolder ?? string.Empty).Trim();
++        if (folder.Length == 0 || folder.TrimEnd('/', '\\') == ".")
++            folder = DefaultLogFolder;
++        return Path.GetFullPath(Path.Combine(root, folder));
++    }
++
+     void OpenLogs()
+     {
+         if (events != null)
+@@ -1291,7 +1301,7 @@ void OpenLogs()
+         try
+         {
+             string root = Application.isEditor ? Directory.GetParent(Application.dataPath).FullName : Application.persistentDataPath;
+-            string folder = Path.Combine(root, logFolder);
++            string folder = ResolveLogDirectory(root, logFolder);
+             Directory.CreateDirectory(folder);
+             string id = Regex.Replace(participantId ?? string.Empty, @"[^\w-]", "_");
+             string stamp = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff", CultureInfo.InvariantCulture);

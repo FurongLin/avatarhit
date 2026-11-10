@@ -1,0 +1,13 @@
+diff --git "a/C:\\Users\\65679\\rotate avatar\\tmp\\csv-archive-20261110\\1.before.unity" "b/C:\\Users\\65679\\rotate avatar\\Assets\\Scenes\\1.unity"
+index 745ba77..ac2b6b4 100644
+--- "a/C:\\Users\\65679\\rotate avatar\\tmp\\csv-archive-20261110\\1.before.unity"	
++++ "b/C:\\Users\\65679\\rotate avatar\\Assets\\Scenes\\1.unity"	
+@@ -30576,7 +30576,7 @@ MonoBehaviour:
+   rayEndInWords: 1
+   panelPlacement: {x: 0, y: -0.1, z: 0.5}
+   menuButtonPlacement: {x: -0.4, y: -0.15, z: 0.38}
+-  logFolder: .
++  logFolder: ExperimentData
+   uiSettings: {fileID: 0}
+ --- !u!4 &306196206
+ Transform:

@@ -1,0 +1,39 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+public static class MaterialTextureProbe
+{
+    [Serializable] class Result
+    {
+        public string executedAtUtc;
+        public bool freshBaseMapNull, freshMainTexNull, savedBaseMapNull, savedMainTexNull, explicitWhiteRecognised;
+        public string freshBaseMap, freshMainTex;
+    }
+    static string Name(Texture texture) => texture == null ? "null" : texture.name + " " + texture.width + "x" + texture.height;
+    public static void Run()
+    {
+        var result = new Result { executedAtUtc = DateTime.UtcNow.ToString("O") };
+        Material fresh = new Material(Shader.Find("Hidden/ColorTextureProbe"));
+        result.freshBaseMapNull = fresh.GetTexture("_BaseMap") == null;
+        result.freshMainTexNull = fresh.GetTexture("_MainTex") == null;
+        result.freshBaseMap = Name(fresh.GetTexture("_BaseMap"));
+        result.freshMainTex = Name(fresh.GetTexture("_MainTex"));
+        fresh.SetTexture("_BaseMap", null);
+        fresh.SetTexture("_MainTex", null);
+        string asset = "Assets/ColorTextureProbe.mat";
+        AssetDatabase.CreateAsset(fresh, asset);
+        AssetDatabase.SaveAssets();
+        AssetDatabase.ImportAsset(asset, ImportAssetOptions.ForceUpdate);
+        Material saved = AssetDatabase.LoadAssetAtPath<Material>(asset);
+        result.savedBaseMapNull = saved.GetTexture("_BaseMap") == null;
+        result.savedMainTexNull = saved.GetTexture("_MainTex") == null;
+        saved.SetTexture("_BaseMap", Texture2D.whiteTexture);
+        result.explicitWhiteRecognised = saved.GetTexture("_BaseMap") == Texture2D.whiteTexture;
+        string root = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "../../.."));
+        File.WriteAllText(Path.Combine(root, "tmp/precision-ui-20261110/material-texture-probe.json"), JsonUtility.ToJson(result, true));
+        UnityEngine.Object.DestroyImmediate(fresh, true);
+        EditorApplication.Exit(result.freshBaseMapNull && result.savedBaseMapNull && result.savedMainTexNull ? 0 : 1);
+    }
+}

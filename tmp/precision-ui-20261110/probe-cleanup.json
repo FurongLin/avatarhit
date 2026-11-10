@@ -1,0 +1,48 @@
+﻿{
+    "fixtureUnityProcesses":  0,
+    "restoredTrackedLibrary":  [
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/ArtifactDB",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/Bee/1900b0aE-inputdata.json",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/Bee/1900b0aE.dag",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/Bee/1900b0aE.dag.json",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/Bee/1900b0aE.dag.payloads",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/Bee/1900b0aE.dag_derived",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/Bee/TundraBuildState.state",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/Bee/TundraBuildState.state.map",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.ref.dll",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.rsp",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/Bee/backend1.traceevents",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/Bee/backend2.traceevents",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/Bee/buildprogram0.traceevents",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/Bee/fullprofile.json",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/Bee/tundra.digestcache",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/Bee/tundra.log.json",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/LastSceneManagerSetup.txt",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/SceneVisibilityState.asset",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/ScriptMapper",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/SourceAssetDB",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/UndoData.bin",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/UndoStack.bin",
+                                   "tmp/drone-overhead-20261110/UnityFixture/Library/ilpp.pid"
+                               ],
+    "removedProbeFiles":  [
+                              "Assets/ColorTextureProbe.mat",
+                              "Assets/ColorTextureProbe.mat.meta",
+                              "Assets/ColorTextureProbe.shader",
+                              "Assets/ColorTextureProbe.shader.meta",
+                              "Assets/Editor/MaterialTextureProbe.cs",
+                              "Assets/Editor/MaterialTextureProbe.cs.meta"
+                          ],
+    "removedNewProbeLibraryFiles":  [
+                                        "tmp/drone-overhead-20261110/UnityFixture/Library/Artifacts/17/1792bed50802dcde9b5faa77ffe9ca4e",
+                                        "tmp/drone-overhead-20261110/UnityFixture/Library/Artifacts/bc/bc6948edbd435ac07bc47b72fab7a197",
+                                        "tmp/drone-overhead-20261110/UnityFixture/Library/ShaderCache/shader/ColorTextureProbe8803/00/c7bb238543e928aaed92f4a11ebae3a4.bin",
+                                        "tmp/drone-overhead-20261110/UnityFixture/Library/ShaderCache/shader/ColorTextureProbe8803/00/fcab5970a764be0bf4fea8f4c2601f31.bin"
+                                    ],
+    "removedDirectories":  [
+
+                           ],
+    "finalFixtureGitStatus":  "clean"
+}

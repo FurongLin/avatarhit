@@ -1,0 +1,3050 @@
+{
+  "sessions": [
+    {
+      "id": "P01_20261110_141246_290",
+      "mode": "debug",
+      "participant": "P01",
+      "command_file": "Debug/P01_20261110_141246_290_commands.csv",
+      "event_file": "Debug/P01_20261110_141246_290_events.csv",
+      "trial_count": 3,
+      "formal_trial_count": 0,
+      "debug_trial_count": 3,
+      "experiment_complete": false
+    },
+    {
+      "id": "P01_20261110_145658_777",
+      "mode": "debug",
+      "participant": "P01",
+      "command_file": "Debug/P01_20261110_145658_777_commands.csv",
+      "event_file": "Debug/P01_20261110_145658_777_events.csv",
+      "trial_count": 2,
+      "formal_trial_count": 0,
+      "debug_trial_count": 2,
+      "experiment_complete": false
+    },
+    {
+      "id": "P01_20261110_151947_048",
+      "mode": "debug",
+      "participant": "P01",
+      "command_file": "Debug/P01_20261110_151947_048_commands.csv",
+      "event_file": "Debug/P01_20261110_151947_048_events.csv",
+      "trial_count": 1,
+      "formal_trial_count": 0,
+      "debug_trial_count": 1,
+      "experiment_complete": false
+    },
+    {
+      "id": "P01_20261110_160100_975",
+      "mode": "debug",
+      "participant": "P01",
+      "command_file": "Debug/P01_20261110_160100_975_commands.csv",
+      "event_file": "Debug/P01_20261110_160100_975_events.csv",
+      "trial_count": 1,
+      "formal_trial_count": 0,
+      "debug_trial_count": 1,
+      "experiment_complete": false
+    },
+    {
+      "id": "P01_20261110_162157_612",
+      "mode": "debug",
+      "participant": "P01",
+      "command_file": "Debug/P01_20261110_162157_612_commands.csv",
+      "event_file": "Debug/P01_20261110_162157_612_events.csv",
+      "trial_count": 1,
+      "formal_trial_count": 0,
+      "debug_trial_count": 1,
+      "experiment_complete": false
+    },
+    {
+      "id": "P01_20261110_164626_859",
+      "mode": "debug",
+      "participant": "P01",
+      "command_file": "Debug/P01_20261110_164626_859_commands.csv",
+      "event_file": "Debug/P01_20261110_164626_859_events.csv",
+      "trial_count": 3,
+      "formal_trial_count": 0,
+      "debug_trial_count": 3,
+      "experiment_complete": false
+    },
+    {
+      "id": "P01_20261110_145658_777",
+      "mode": "experiment",
+      "participant": "P01",
+      "command_file": "Experiment/P01_20261110_145658_777_commands.csv",
+      "event_file": "Experiment/P01_20261110_145658_777_events.csv",
+      "trial_count": 1,
+      "formal_trial_count": 1,
+      "debug_trial_count": 0,
+      "experiment_complete": false
+    },
+    {
+      "id": "P01_20261110_164626_859",
+      "mode": "experiment",
+      "participant": "P01",
+      "command_file": "Experiment/P01_20261110_164626_859_commands.csv",
+      "event_file": "Experiment/P01_20261110_164626_859_events.csv",
+      "trial_count": 15,
+      "formal_trial_count": 15,
+      "debug_trial_count": 0,
+      "experiment_complete": false
+    }
+  ],
+  "trials": [
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_141246_290",
+      "condition": "Post-hoc",
+      "run": "1",
+      "command": "1",
+      "started_utc": "2026-11-10T14:12:47.544Z",
+      "seconds": "99.40",
+      "result": "completed",
+      "inputs": "3",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "0",
+      "instruction": "",
+      "meant": "",
+      "moved": "Teddy (14) -> Grid_Unit_04",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "1",
+      "late_corrections": "0",
+      "unclear_corrections": "1",
+      "first_correction_s": "43.38",
+      "initial_source_name": "Teddy (11)",
+      "initial_destination_name": "Grid_Unit_04",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "debug",
+      "source_file": "Debug/P01_20261110_141246_290_commands.csv",
+      "csv_line": 2,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Debug"
+      },
+      "events": [
+        {
+          "event_id": "4",
+          "time_utc": "2026-11-10T14:12:47.544Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "180",
+          "time_utc": "2026-11-10T14:13:08.292Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Hello, hello, put the pink bear into box four.",
+          "trial_elapsed_s": "20.75"
+        },
+        {
+          "event_id": "208",
+          "time_utc": "2026-11-10T14:13:10.629Z",
+          "event": "initial_selection",
+          "detail": "source=Teddy (11); destination=Grid_Unit_04",
+          "trial_elapsed_s": "23.09"
+        },
+        {
+          "event_id": "209",
+          "time_utc": "2026-11-10T14:13:10.629Z",
+          "event": "task_started",
+          "detail": "teddy (Teddy (11)) -> box 4 (Grid_Unit_04)",
+          "trial_elapsed_s": "23.09"
+        },
+        {
+          "event_id": "359",
+          "time_utc": "2026-11-10T14:13:26.079Z",
+          "event": "task_completed",
+          "detail": "teddy (Teddy (11)) -> box 4 (Grid_Unit_04)",
+          "trial_elapsed_s": "38.54"
+        },
+        {
+          "event_id": "380",
+          "time_utc": "2026-11-10T14:13:28.076Z",
+          "event": "correction_unclear",
+          "detail": "no",
+          "trial_elapsed_s": "40.53"
+        },
+        {
+          "event_id": "586",
+          "time_utc": "2026-11-10T14:13:50.663Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Put the pink bear, note that one.",
+          "trial_elapsed_s": "63.12"
+        },
+        {
+          "event_id": "631",
+          "time_utc": "2026-11-10T14:13:54.008Z",
+          "event": "corrected",
+          "detail": "after the task, region estimate: toy Teddy (11) -> Teddy (14)",
+          "trial_elapsed_s": "66.46"
+        },
+        {
+          "event_id": "735",
+          "time_utc": "2026-11-10T14:14:04.024Z",
+          "event": "task_started",
+          "detail": "teddy (Teddy (14)) -> box 4",
+          "trial_elapsed_s": "76.48"
+        },
+        {
+          "event_id": "891",
+          "time_utc": "2026-11-10T14:14:20.367Z",
+          "event": "task_completed",
+          "detail": "teddy (Teddy (14)) -> box 4",
+          "trial_elapsed_s": "92.82"
+        },
+        {
+          "event_id": "954",
+          "time_utc": "2026-11-10T14:14:26.939Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Yes.",
+          "trial_elapsed_s": "99.40"
+        },
+        {
+          "event_id": "956",
+          "time_utc": "2026-11-10T14:14:26.944Z",
+          "event": "command_done",
+          "detail": "1 / 5",
+          "trial_elapsed_s": "99.40"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_141246_290",
+      "condition": "Post-hoc",
+      "run": "1",
+      "command": "2",
+      "started_utc": "2026-11-10T14:14:28.485Z",
+      "seconds": "4.89",
+      "result": "abandoned",
+      "inputs": "0",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "0",
+      "instruction": "",
+      "meant": "",
+      "moved": "",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "0",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "",
+      "initial_source_name": "",
+      "initial_destination_name": "",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "debug",
+      "source_file": "Debug/P01_20261110_141246_290_commands.csv",
+      "csv_line": 3,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Debug"
+      },
+      "events": [
+        {
+          "event_id": "957",
+          "time_utc": "2026-11-10T14:14:28.485Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_141246_290",
+      "condition": "During (no feedback)",
+      "run": "1",
+      "command": "1",
+      "started_utc": "2026-11-10T14:14:37.114Z",
+      "seconds": "74.80",
+      "result": "abandoned",
+      "inputs": "2",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "1",
+      "cancels": "0",
+      "stops": "0",
+      "instruction": "",
+      "meant": "",
+      "moved": "",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "1",
+      "late_corrections": "1",
+      "unclear_corrections": "0",
+      "first_correction_s": "16.47",
+      "initial_source_name": "Teddy (2)",
+      "initial_destination_name": "",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "debug",
+      "source_file": "Debug/P01_20261110_141246_290_commands.csv",
+      "csv_line": 4,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Debug"
+      },
+      "events": [
+        {
+          "event_id": "1007",
+          "time_utc": "2026-11-10T14:14:37.114Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "1070",
+          "time_utc": "2026-11-10T14:14:44.231Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Put the pink bear into the box one.",
+          "trial_elapsed_s": "7.12"
+        },
+        {
+          "event_id": "1100",
+          "time_utc": "2026-11-10T14:14:46.874Z",
+          "event": "initial_selection",
+          "detail": "source=Teddy (2); destination=Grid_Unit_01",
+          "trial_elapsed_s": "9.76"
+        },
+        {
+          "event_id": "1101",
+          "time_utc": "2026-11-10T14:14:46.874Z",
+          "event": "task_started",
+          "detail": "pink bear (Teddy (2)) -> box 1 (Grid_Unit_01)",
+          "trial_elapsed_s": "9.76"
+        },
+        {
+          "event_id": "1213",
+          "time_utc": "2026-11-10T14:14:58.422Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Put this pink bear.",
+          "trial_elapsed_s": "21.31"
+        },
+        {
+          "event_id": "1260",
+          "time_utc": "2026-11-10T14:15:01.666Z",
+          "event": "correction_too_late",
+          "detail": "toy Teddy (2) -> Teddy (14) (region estimate): the toy was already down; doing it again once done",
+          "trial_elapsed_s": "24.55"
+        },
+        {
+          "event_id": "1279",
+          "time_utc": "2026-11-10T14:15:03.349Z",
+          "event": "task_completed",
+          "detail": "pink bear (Teddy (2)) -> box 1 (Grid_Unit_01)",
+          "trial_elapsed_s": "26.23"
+        },
+        {
+          "event_id": "1280",
+          "time_utc": "2026-11-10T14:15:03.349Z",
+          "event": "corrected",
+          "detail": "after the task (said while working), region estimate: toy Teddy (2) -> Teddy (14)",
+          "trial_elapsed_s": "26.23"
+        },
+        {
+          "event_id": "1372",
+          "time_utc": "2026-11-10T14:15:12.723Z",
+          "event": "task_failed",
+          "detail": "No clear flight path to the target; blocked by Cap (cruise 1.86 m, ceiling limit 2.88 m).",
+          "trial_elapsed_s": "35.61"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_145658_777",
+      "condition": "During (no feedback)",
+      "run": "1",
+      "command": "1",
+      "started_utc": "2026-11-10T14:57:01.787Z",
+      "seconds": "89.67",
+      "result": "abandoned",
+      "inputs": "2",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "0",
+      "instruction": "",
+      "meant": "",
+      "moved": "",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "1",
+      "late_corrections": "1",
+      "unclear_corrections": "0",
+      "first_correction_s": "22.00",
+      "initial_source_name": "Teddy (11)",
+      "initial_destination_name": "Grid_Unit_03",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "debug",
+      "source_file": "Debug/P01_20261110_145658_777_commands.csv",
+      "csv_line": 2,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Debug"
+      },
+      "events": [
+        {
+          "event_id": "4",
+          "time_utc": "2026-11-10T14:57:01.787Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "353",
+          "time_utc": "2026-11-10T14:57:44.272Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Put the white bear into the box three.",
+          "trial_elapsed_s": "42.49"
+        },
+        {
+          "event_id": "381",
+          "time_utc": "2026-11-10T14:57:46.577Z",
+          "event": "initial_selection",
+          "detail": "source=Teddy (11); destination=Grid_Unit_03",
+          "trial_elapsed_s": "44.79"
+        },
+        {
+          "event_id": "382",
+          "time_utc": "2026-11-10T14:57:46.577Z",
+          "event": "task_started",
+          "detail": "teddy (Teddy (11)) -> box 3 (Grid_Unit_03)",
+          "trial_elapsed_s": "44.79"
+        },
+        {
+          "event_id": "548",
+          "time_utc": "2026-11-10T14:58:03.892Z",
+          "event": "command",
+          "detail": "Voice (trigger held): No, put another one.",
+          "trial_elapsed_s": "62.10"
+        },
+        {
+          "event_id": "594",
+          "time_utc": "2026-11-10T14:58:07.536Z",
+          "event": "task_completed",
+          "detail": "teddy (Teddy (11)) -> box 3 (Grid_Unit_03)",
+          "trial_elapsed_s": "65.75"
+        },
+        {
+          "event_id": "611",
+          "time_utc": "2026-11-10T14:58:08.580Z",
+          "event": "correction_too_late",
+          "detail": "toy Teddy (11) -> Teddy (3) (region estimate): understood once the task was done; doing it again",
+          "trial_elapsed_s": "66.79"
+        },
+        {
+          "event_id": "612",
+          "time_utc": "2026-11-10T14:58:08.580Z",
+          "event": "corrected",
+          "detail": "after the task (said while working), region estimate: toy Teddy (11) -> Teddy (3)",
+          "trial_elapsed_s": "66.79"
+        },
+        {
+          "event_id": "758",
+          "time_utc": "2026-11-10T14:58:23.487Z",
+          "event": "task_started",
+          "detail": "teddy (Teddy (3)) -> box 3",
+          "trial_elapsed_s": "81.70"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_145658_777",
+      "condition": "During (feedback)",
+      "run": "1",
+      "command": "1",
+      "started_utc": "2026-11-10T14:58:41.845Z",
+      "seconds": "64.09",
+      "result": "abandoned",
+      "inputs": "3",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "2",
+      "instruction": "",
+      "meant": "",
+      "moved": "",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "2",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "19.60",
+      "initial_source_name": "Teddy (14)",
+      "initial_destination_name": "Grid_Unit_03",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "debug",
+      "source_file": "Debug/P01_20261110_145658_777_commands.csv",
+      "csv_line": 3,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Debug"
+      },
+      "events": [
+        {
+          "event_id": "876",
+          "time_utc": "2026-11-10T14:58:41.845Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "972",
+          "time_utc": "2026-11-10T14:58:52.186Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Put the pink bear into the box three.",
+          "trial_elapsed_s": "10.34"
+        },
+        {
+          "event_id": "1026",
+          "time_utc": "2026-11-10T14:58:57.374Z",
+          "event": "initial_selection",
+          "detail": "source=Teddy (14); destination=Grid_Unit_03",
+          "trial_elapsed_s": "15.53"
+        },
+        {
+          "event_id": "1027",
+          "time_utc": "2026-11-10T14:58:57.374Z",
+          "event": "task_started",
+          "detail": "teddy (Teddy (14)) -> box 3 (Grid_Unit_03)",
+          "trial_elapsed_s": "15.53"
+        },
+        {
+          "event_id": "1089",
+          "time_utc": "2026-11-10T14:59:03.625Z",
+          "event": "stopped",
+          "detail": "You pressed the trigger",
+          "trial_elapsed_s": "21.78"
+        },
+        {
+          "event_id": "1182",
+          "time_utc": "2026-11-10T14:59:13.849Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Note this is another one in front of you.",
+          "trial_elapsed_s": "32.00"
+        },
+        {
+          "event_id": "1219",
+          "time_utc": "2026-11-10T14:59:16.979Z",
+          "event": "corrected",
+          "detail": "while working (stopped), model: toy Teddy (14) -> Teddy (13)",
+          "trial_elapsed_s": "35.13"
+        },
+        {
+          "event_id": "1272",
+          "time_utc": "2026-11-10T14:59:21.878Z",
+          "event": "task_started",
+          "detail": "brown bear (Teddy (13)) -> box 3",
+          "trial_elapsed_s": "40.03"
+        },
+        {
+          "event_id": "1316",
+          "time_utc": "2026-11-10T14:59:26.275Z",
+          "event": "stopped",
+          "detail": "You pressed the trigger",
+          "trial_elapsed_s": "44.43"
+        },
+        {
+          "event_id": "1371",
+          "time_utc": "2026-11-10T14:59:32.491Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Notice, it's this one.",
+          "trial_elapsed_s": "50.65"
+        },
+        {
+          "event_id": "1425",
+          "time_utc": "2026-11-10T14:59:37.469Z",
+          "event": "corrected",
+          "detail": "while working (stopped), model: toy Teddy (13) -> Teddy (6)",
+          "trial_elapsed_s": "55.62"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_151947_048",
+      "condition": "During (feedback)",
+      "run": "1",
+      "command": "1",
+      "started_utc": "2026-11-10T15:19:48.278Z",
+      "seconds": "57.99",
+      "result": "abandoned",
+      "inputs": "2",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "1",
+      "cancels": "0",
+      "stops": "1",
+      "instruction": "",
+      "meant": "",
+      "moved": "",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "0",
+      "late_corrections": "0",
+      "unclear_corrections": "1",
+      "first_correction_s": "",
+      "initial_source_name": "Apple (15)",
+      "initial_destination_name": "",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "debug",
+      "source_file": "Debug/P01_20261110_151947_048_commands.csv",
+      "csv_line": 2,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Debug"
+      },
+      "events": [
+        {
+          "event_id": "4",
+          "time_utc": "2026-11-10T15:19:48.278Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "91",
+          "time_utc": "2026-11-10T15:19:57.763Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Put the pink bear into box four.",
+          "trial_elapsed_s": "9.49"
+        },
+        {
+          "event_id": "118",
+          "time_utc": "2026-11-10T15:20:00.358Z",
+          "event": "initial_selection",
+          "detail": "source=Apple (15); destination=Grid_Unit_04",
+          "trial_elapsed_s": "12.08"
+        },
+        {
+          "event_id": "119",
+          "time_utc": "2026-11-10T15:20:00.358Z",
+          "event": "task_started",
+          "detail": "pink teddy bear (Apple (15)) -> box 4 (Grid_Unit_04)",
+          "trial_elapsed_s": "12.08"
+        },
+        {
+          "event_id": "177",
+          "time_utc": "2026-11-10T15:20:06.241Z",
+          "event": "stopped",
+          "detail": "You pressed the trigger",
+          "trial_elapsed_s": "17.96"
+        },
+        {
+          "event_id": "262",
+          "time_utc": "2026-11-10T15:20:15.959Z",
+          "event": "command",
+          "detail": "Voice (trigger held): I'll move this one, then another one in front of you.",
+          "trial_elapsed_s": "27.68"
+        },
+        {
+          "event_id": "306",
+          "time_utc": "2026-11-10T15:20:19.556Z",
+          "event": "correction_failed",
+          "detail": "The visible target points did not agree on one matching toy. (517.0, 683.0) reached - (no-hit); (509.0, 672.0) reached Apple (category-mismatch); (524.0, 691.0) reached Teddy (matching)",
+          "trial_elapsed_s": "31.28"
+        },
+        {
+          "event_id": "491",
+          "time_utc": "2026-11-10T15:20:46.267Z",
+          "event": "task_failed",
+          "detail": "DroneMove was disabled.",
+          "trial_elapsed_s": "57.99"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_160100_975",
+      "condition": "During (feedback)",
+      "run": "1",
+      "command": "1",
+      "started_utc": "2026-11-10T16:01:02.126Z",
+      "seconds": "195.82",
+      "result": "abandoned",
+      "inputs": "8",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "3",
+      "instruction": "",
+      "meant": "",
+      "moved": "",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "0",
+      "late_corrections": "0",
+      "unclear_corrections": "5",
+      "first_correction_s": "",
+      "initial_source_name": "Teddy (14)",
+      "initial_destination_name": "Grid_Unit_04",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "debug",
+      "source_file": "Debug/P01_20261110_160100_975_commands.csv",
+      "csv_line": 2,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Debug"
+      },
+      "events": [
+        {
+          "event_id": "4",
+          "time_utc": "2026-11-10T16:01:02.127Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "205",
+          "time_utc": "2026-11-10T16:01:26.132Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Put the pink bear into box four.",
+          "trial_elapsed_s": "24.01"
+        },
+        {
+          "event_id": "234",
+          "time_utc": "2026-11-10T16:01:28.723Z",
+          "event": "initial_selection",
+          "detail": "source=Teddy (14); destination=Grid_Unit_04",
+          "trial_elapsed_s": "26.60"
+        },
+        {
+          "event_id": "235",
+          "time_utc": "2026-11-10T16:01:28.723Z",
+          "event": "task_started",
+          "detail": "pink teddy bear (Teddy (14)) -> box 4 (Grid_Unit_04)",
+          "trial_elapsed_s": "26.60"
+        },
+        {
+          "event_id": "270",
+          "time_utc": "2026-11-10T16:01:32.114Z",
+          "event": "stopped",
+          "detail": "You pressed the trigger",
+          "trial_elapsed_s": "29.99"
+        },
+        {
+          "event_id": "341",
+          "time_utc": "2026-11-10T16:01:40.158Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Stop, not this one. There's another one in front of you.",
+          "trial_elapsed_s": "38.03"
+        },
+        {
+          "event_id": "357",
+          "time_utc": "2026-11-10T16:01:41.564Z",
+          "event": "correction_failed",
+          "detail": "No matching visible target was identified.",
+          "trial_elapsed_s": "39.44"
+        },
+        {
+          "event_id": "534",
+          "time_utc": "2026-11-10T16:02:00.995Z",
+          "event": "command",
+          "detail": "Voice (trigger held): I mean, another one in front of it.",
+          "trial_elapsed_s": "58.87"
+        },
+        {
+          "event_id": "556",
+          "time_utc": "2026-11-10T16:02:02.958Z",
+          "event": "correction_failed",
+          "detail": "No matching visible target was identified.",
+          "trial_elapsed_s": "60.83"
+        },
+        {
+          "event_id": "830",
+          "time_utc": "2026-11-10T16:02:33.297Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Take another one in front of it.",
+          "trial_elapsed_s": "91.17"
+        },
+        {
+          "event_id": "847",
+          "time_utc": "2026-11-10T16:02:34.646Z",
+          "event": "correction_failed",
+          "detail": "No matching visible target was identified.",
+          "trial_elapsed_s": "92.52"
+        },
+        {
+          "event_id": "994",
+          "time_utc": "2026-11-10T16:02:50.715Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Continue.",
+          "trial_elapsed_s": "108.59"
+        },
+        {
+          "event_id": "1022",
+          "time_utc": "2026-11-10T16:02:53.053Z",
+          "event": "stopped",
+          "detail": "You pressed the trigger",
+          "trial_elapsed_s": "110.93"
+        },
+        {
+          "event_id": "1193",
+          "time_utc": "2026-11-10T16:03:12.907Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Love it. Put another one in front.",
+          "trial_elapsed_s": "130.78"
+        },
+        {
+          "event_id": "1259",
+          "time_utc": "2026-11-10T16:03:18.526Z",
+          "event": "stopped",
+          "detail": "You pressed the trigger",
+          "trial_elapsed_s": "136.40"
+        },
+        {
+          "event_id": "1296",
+          "time_utc": "2026-11-10T16:03:22.573Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Stop.",
+          "trial_elapsed_s": "140.45"
+        },
+        {
+          "event_id": "1297",
+          "time_utc": "2026-11-10T16:03:22.574Z",
+          "event": "correction_unclear",
+          "detail": "Stop.",
+          "trial_elapsed_s": "140.45"
+        },
+        {
+          "event_id": "1385",
+          "time_utc": "2026-11-10T16:03:31.838Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Put another one in front of it.",
+          "trial_elapsed_s": "149.71"
+        },
+        {
+          "event_id": "1409",
+          "time_utc": "2026-11-10T16:03:33.802Z",
+          "event": "correction_failed",
+          "detail": "The supplied point did not reach a numbered box.",
+          "trial_elapsed_s": "151.68"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_162157_612",
+      "condition": "During (feedback)",
+      "run": "1",
+      "command": "1",
+      "started_utc": "2026-11-10T16:21:58.950Z",
+      "seconds": "169.84",
+      "result": "completed",
+      "inputs": "6",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "1",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "4",
+      "instruction": "",
+      "meant": "",
+      "moved": "Teddy (11) -> Grid_Unit_01",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "4",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "26.99",
+      "initial_source_name": "Teddy (2)",
+      "initial_destination_name": "Grid_Unit_01",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "debug",
+      "source_file": "Debug/P01_20261110_162157_612_commands.csv",
+      "csv_line": 2,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Debug"
+      },
+      "events": [
+        {
+          "event_id": "4",
+          "time_utc": "2026-11-10T16:21:58.950Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "233",
+          "time_utc": "2026-11-10T16:22:25.253Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Put the pink bear into the box for...",
+          "trial_elapsed_s": "26.30"
+        },
+        {
+          "event_id": "468",
+          "time_utc": "2026-11-10T16:22:50.529Z",
+          "event": "command",
+          "detail": "Voice clarification: No, I mean the box four.",
+          "trial_elapsed_s": "51.58"
+        },
+        {
+          "event_id": "507",
+          "time_utc": "2026-11-10T16:22:53.875Z",
+          "event": "initial_selection",
+          "detail": "source=Teddy (2); destination=Grid_Unit_01",
+          "trial_elapsed_s": "54.92"
+        },
+        {
+          "event_id": "508",
+          "time_utc": "2026-11-10T16:22:53.875Z",
+          "event": "task_started",
+          "detail": "teddy (Teddy (2)) -> box 1 (Grid_Unit_01)",
+          "trial_elapsed_s": "54.92"
+        },
+        {
+          "event_id": "614",
+          "time_utc": "2026-11-10T16:23:04.722Z",
+          "event": "stopped",
+          "detail": "You pressed the trigger",
+          "trial_elapsed_s": "65.77"
+        },
+        {
+          "event_id": "732",
+          "time_utc": "2026-11-10T16:23:17.569Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Note this one, another one on the left.",
+          "trial_elapsed_s": "78.62"
+        },
+        {
+          "event_id": "777",
+          "time_utc": "2026-11-10T16:23:20.865Z",
+          "event": "corrected",
+          "detail": "while working (stopped), candidate estimate: toy Teddy (2) -> Teddy",
+          "trial_elapsed_s": "81.92"
+        },
+        {
+          "event_id": "831",
+          "time_utc": "2026-11-10T16:23:25.748Z",
+          "event": "task_started",
+          "detail": "teddy (Teddy) -> box 1",
+          "trial_elapsed_s": "86.80"
+        },
+        {
+          "event_id": "899",
+          "time_utc": "2026-11-10T16:23:32.470Z",
+          "event": "stopped",
+          "detail": "You pressed the trigger",
+          "trial_elapsed_s": "93.52"
+        },
+        {
+          "event_id": "979",
+          "time_utc": "2026-11-10T16:23:41.665Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Not this one. Pick up this pink bear.",
+          "trial_elapsed_s": "102.72"
+        },
+        {
+          "event_id": "1010",
+          "time_utc": "2026-11-10T16:23:43.783Z",
+          "event": "corrected",
+          "detail": "while working (stopped), model: toy Teddy -> Teddy (6)",
+          "trial_elapsed_s": "104.83"
+        },
+        {
+          "event_id": "1053",
+          "time_utc": "2026-11-10T16:23:47.484Z",
+          "event": "task_started",
+          "detail": "pink bear (Teddy (6)) -> box 1",
+          "trial_elapsed_s": "108.53"
+        },
+        {
+          "event_id": "1104",
+          "time_utc": "2026-11-10T16:23:52.663Z",
+          "event": "stopped",
+          "detail": "You pressed the trigger",
+          "trial_elapsed_s": "113.71"
+        },
+        {
+          "event_id": "1188",
+          "time_utc": "2026-11-10T16:24:02.277Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Not this one, pick up this one which is behind you.",
+          "trial_elapsed_s": "123.33"
+        },
+        {
+          "event_id": "1235",
+          "time_utc": "2026-11-10T16:24:05.732Z",
+          "event": "corrected",
+          "detail": "while working (stopped), candidate estimate: toy Teddy (6) -> Teddy (3)",
+          "trial_elapsed_s": "126.78"
+        },
+        {
+          "event_id": "1305",
+          "time_utc": "2026-11-10T16:24:12.508Z",
+          "event": "stopped",
+          "detail": "You pressed the trigger",
+          "trial_elapsed_s": "133.56"
+        },
+        {
+          "event_id": "1388",
+          "time_utc": "2026-11-10T16:24:21.777Z",
+          "event": "command",
+          "detail": "Voice (trigger held): No, pick up the pink bear on the left of you.",
+          "trial_elapsed_s": "142.83"
+        },
+        {
+          "event_id": "1437",
+          "time_utc": "2026-11-10T16:24:25.398Z",
+          "event": "corrected",
+          "detail": "while working (stopped), candidate estimate: toy Teddy (3) -> Teddy (11)",
+          "trial_elapsed_s": "146.45"
+        },
+        {
+          "event_id": "1491",
+          "time_utc": "2026-11-10T16:24:30.316Z",
+          "event": "task_started",
+          "detail": "teddy (Teddy (11)) -> box 1",
+          "trial_elapsed_s": "151.37"
+        },
+        {
+          "event_id": "1667",
+          "time_utc": "2026-11-10T16:24:48.791Z",
+          "event": "task_completed",
+          "detail": "teddy (Teddy (11)) -> box 1",
+          "trial_elapsed_s": "169.84"
+        },
+        {
+          "event_id": "1668",
+          "time_utc": "2026-11-10T16:24:48.794Z",
+          "event": "command_done",
+          "detail": "1 / 5",
+          "trial_elapsed_s": "169.84"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_164626_859",
+      "condition": "During (feedback)",
+      "run": "1",
+      "command": "1",
+      "started_utc": "2026-11-10T16:46:28.224Z",
+      "seconds": "119.10",
+      "result": "completed",
+      "inputs": "5",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "4",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "0",
+      "instruction": "",
+      "meant": "",
+      "moved": "Teddy (6) -> Grid_Unit_02",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "0",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "",
+      "initial_source_name": "Teddy (6)",
+      "initial_destination_name": "Grid_Unit_02",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "debug",
+      "source_file": "Debug/P01_20261110_164626_859_commands.csv",
+      "csv_line": 2,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Debug"
+      },
+      "events": [
+        {
+          "event_id": "4",
+          "time_utc": "2026-11-10T16:46:28.225Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "223",
+          "time_utc": "2026-11-10T16:46:56.459Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Hello, hello. Pick up the pink bear into the box for...",
+          "trial_elapsed_s": "28.23"
+        },
+        {
+          "event_id": "438",
+          "time_utc": "2026-11-10T16:47:19.712Z",
+          "event": "command",
+          "detail": "Voice clarification: Note this one, another one.",
+          "trial_elapsed_s": "51.49"
+        },
+        {
+          "event_id": "589",
+          "time_utc": "2026-11-10T16:47:35.600Z",
+          "event": "command",
+          "detail": "Voice clarification: Another one.",
+          "trial_elapsed_s": "67.38"
+        },
+        {
+          "event_id": "710",
+          "time_utc": "2026-11-10T16:47:48.536Z",
+          "event": "command",
+          "detail": "Voice clarification: Another pink bear in front of you.",
+          "trial_elapsed_s": "80.31"
+        },
+        {
+          "event_id": "897",
+          "time_utc": "2026-11-10T16:48:08.292Z",
+          "event": "command",
+          "detail": "Voice clarification: Yes.",
+          "trial_elapsed_s": "100.07"
+        },
+        {
+          "event_id": "929",
+          "time_utc": "2026-11-10T16:48:11.192Z",
+          "event": "initial_selection",
+          "detail": "source=Teddy (6); destination=Grid_Unit_02",
+          "trial_elapsed_s": "102.97"
+        },
+        {
+          "event_id": "930",
+          "time_utc": "2026-11-10T16:48:11.192Z",
+          "event": "task_started",
+          "detail": "pink bear behind green circle (Teddy (6)) -> box 2 (Grid_Unit_02)",
+          "trial_elapsed_s": "102.97"
+        },
+        {
+          "event_id": "1085",
+          "time_utc": "2026-11-10T16:48:27.289Z",
+          "event": "task_completed",
+          "detail": "pink bear behind green circle (Teddy (6)) -> box 2 (Grid_Unit_02)",
+          "trial_elapsed_s": "119.07"
+        },
+        {
+          "event_id": "1086",
+          "time_utc": "2026-11-10T16:48:27.322Z",
+          "event": "command_done",
+          "detail": "1 / 5",
+          "trial_elapsed_s": "119.10"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_164626_859",
+      "condition": "During (feedback)",
+      "run": "1",
+      "command": "2",
+      "started_utc": "2026-11-10T16:48:28.539Z",
+      "seconds": "44.76",
+      "result": "completed",
+      "inputs": "2",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "1",
+      "instruction": "",
+      "meant": "",
+      "moved": "Teddy (14) -> Grid_Unit_04",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "1",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "16.87",
+      "initial_source_name": "Teddy",
+      "initial_destination_name": "Grid_Unit_04",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "debug",
+      "source_file": "Debug/P01_20261110_164626_859_commands.csv",
+      "csv_line": 3,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Debug"
+      },
+      "events": [
+        {
+          "event_id": "1087",
+          "time_utc": "2026-11-10T16:48:28.539Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "1157",
+          "time_utc": "2026-11-10T16:48:35.726Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Pick up the bear into the box four.",
+          "trial_elapsed_s": "7.19"
+        },
+        {
+          "event_id": "1195",
+          "time_utc": "2026-11-10T16:48:39.211Z",
+          "event": "initial_selection",
+          "detail": "source=Teddy; destination=Grid_Unit_04",
+          "trial_elapsed_s": "10.67"
+        },
+        {
+          "event_id": "1196",
+          "time_utc": "2026-11-10T16:48:39.211Z",
+          "event": "task_started",
+          "detail": "teddy (Teddy) -> box 4 (Grid_Unit_04)",
+          "trial_elapsed_s": "10.67"
+        },
+        {
+          "event_id": "1266",
+          "time_utc": "2026-11-10T16:48:46.345Z",
+          "event": "stopped",
+          "detail": "You pressed the trigger",
+          "trial_elapsed_s": "17.81"
+        },
+        {
+          "event_id": "1336",
+          "time_utc": "2026-11-10T16:48:54.206Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Stop, not this one. I mean the pink bear.",
+          "trial_elapsed_s": "25.67"
+        },
+        {
+          "event_id": "1364",
+          "time_utc": "2026-11-10T16:48:56.083Z",
+          "event": "corrected",
+          "detail": "while working (stopped), model: toy Teddy -> Teddy (14)",
+          "trial_elapsed_s": "27.54"
+        },
+        {
+          "event_id": "1531",
+          "time_utc": "2026-11-10T16:49:13.302Z",
+          "event": "task_completed",
+          "detail": "pink bear (Teddy (14)) -> box 4",
+          "trial_elapsed_s": "44.76"
+        },
+        {
+          "event_id": "1532",
+          "time_utc": "2026-11-10T16:49:13.302Z",
+          "event": "command_done",
+          "detail": "2 / 5",
+          "trial_elapsed_s": "44.76"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_164626_859",
+      "condition": "During (feedback)",
+      "run": "1",
+      "command": "3",
+      "started_utc": "2026-11-10T16:49:14.426Z",
+      "seconds": "2.31",
+      "result": "abandoned",
+      "inputs": "0",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "0",
+      "instruction": "",
+      "meant": "",
+      "moved": "",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "0",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "",
+      "initial_source_name": "",
+      "initial_destination_name": "",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "debug",
+      "source_file": "Debug/P01_20261110_164626_859_commands.csv",
+      "csv_line": 4,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Debug"
+      },
+      "events": [
+        {
+          "event_id": "1533",
+          "time_utc": "2026-11-10T16:49:14.426Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_145658_777",
+      "condition": "Post-hoc",
+      "run": "1",
+      "command": "1",
+      "started_utc": "2026-11-10T14:58:34.916Z",
+      "seconds": "3.09",
+      "result": "abandoned",
+      "inputs": "0",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "0",
+      "instruction": "",
+      "meant": "",
+      "moved": "",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "0",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "",
+      "initial_source_name": "",
+      "initial_destination_name": "",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "experiment",
+      "source_file": "Experiment/P01_20261110_145658_777_commands.csv",
+      "csv_line": 2,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Experiment"
+      },
+      "events": [
+        {
+          "event_id": "841",
+          "time_utc": "2026-11-10T14:58:34.916Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_164626_859",
+      "condition": "Post-hoc",
+      "run": "1",
+      "command": "1",
+      "started_utc": "2026-11-10T16:49:28.265Z",
+      "seconds": "37.36",
+      "result": "completed",
+      "inputs": "2",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "0",
+      "instruction": "",
+      "meant": "",
+      "moved": "Teddy (14) -> Grid_Unit_04",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "0",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "",
+      "initial_source_name": "Teddy (14)",
+      "initial_destination_name": "Grid_Unit_04",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "experiment",
+      "source_file": "Experiment/P01_20261110_164626_859_commands.csv",
+      "csv_line": 2,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Experiment"
+      },
+      "events": [
+        {
+          "event_id": "1561",
+          "time_utc": "2026-11-10T16:49:28.265Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "1648",
+          "time_utc": "2026-11-10T16:49:37.143Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Pick up the pink bear into the box four.",
+          "trial_elapsed_s": "8.88"
+        },
+        {
+          "event_id": "1677",
+          "time_utc": "2026-11-10T16:49:39.720Z",
+          "event": "initial_selection",
+          "detail": "source=Teddy (14); destination=Grid_Unit_04",
+          "trial_elapsed_s": "11.45"
+        },
+        {
+          "event_id": "1678",
+          "time_utc": "2026-11-10T16:49:39.720Z",
+          "event": "task_started",
+          "detail": "pink bear (Teddy (14)) -> box 4 (Grid_Unit_04)",
+          "trial_elapsed_s": "11.45"
+        },
+        {
+          "event_id": "1867",
+          "time_utc": "2026-11-10T16:49:59.608Z",
+          "event": "task_completed",
+          "detail": "pink bear (Teddy (14)) -> box 4 (Grid_Unit_04)",
+          "trial_elapsed_s": "31.34"
+        },
+        {
+          "event_id": "1926",
+          "time_utc": "2026-11-10T16:50:05.625Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Yes.",
+          "trial_elapsed_s": "37.36"
+        },
+        {
+          "event_id": "1928",
+          "time_utc": "2026-11-10T16:50:05.626Z",
+          "event": "command_done",
+          "detail": "1 / 5",
+          "trial_elapsed_s": "37.36"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_164626_859",
+      "condition": "Post-hoc",
+      "run": "1",
+      "command": "2",
+      "started_utc": "2026-11-10T16:50:14.551Z",
+      "seconds": "45.88",
+      "result": "completed",
+      "inputs": "2",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "0",
+      "instruction": "",
+      "meant": "",
+      "moved": "Teddy -> Grid_Unit_08",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "0",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "",
+      "initial_source_name": "Teddy",
+      "initial_destination_name": "Grid_Unit_08",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "experiment",
+      "source_file": "Experiment/P01_20261110_164626_859_commands.csv",
+      "csv_line": 3,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Experiment"
+      },
+      "events": [
+        {
+          "event_id": "1929",
+          "time_utc": "2026-11-10T16:50:14.551Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "2055",
+          "time_utc": "2026-11-10T16:50:27.846Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Pick up the brown bear into the box eight.",
+          "trial_elapsed_s": "13.30"
+        },
+        {
+          "event_id": "2141",
+          "time_utc": "2026-11-10T16:50:36.417Z",
+          "event": "initial_selection",
+          "detail": "source=Teddy; destination=Grid_Unit_08",
+          "trial_elapsed_s": "21.87"
+        },
+        {
+          "event_id": "2142",
+          "time_utc": "2026-11-10T16:50:36.417Z",
+          "event": "task_started",
+          "detail": "teddy (Teddy) -> box 8 (Grid_Unit_08)",
+          "trial_elapsed_s": "21.87"
+        },
+        {
+          "event_id": "2293",
+          "time_utc": "2026-11-10T16:50:52.232Z",
+          "event": "task_completed",
+          "detail": "teddy (Teddy) -> box 8 (Grid_Unit_08)",
+          "trial_elapsed_s": "37.68"
+        },
+        {
+          "event_id": "2373",
+          "time_utc": "2026-11-10T16:51:00.430Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Yes.",
+          "trial_elapsed_s": "45.88"
+        },
+        {
+          "event_id": "2375",
+          "time_utc": "2026-11-10T16:51:00.431Z",
+          "event": "command_done",
+          "detail": "2 / 5",
+          "trial_elapsed_s": "45.88"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_164626_859",
+      "condition": "Post-hoc",
+      "run": "1",
+      "command": "3",
+      "started_utc": "2026-11-10T16:51:02.255Z",
+      "seconds": "62.50",
+      "result": "completed",
+      "inputs": "2",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "0",
+      "instruction": "",
+      "meant": "",
+      "moved": "Teddy (3) -> Grid_Unit_05",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "0",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "",
+      "initial_source_name": "Teddy (3)",
+      "initial_destination_name": "Grid_Unit_05",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "experiment",
+      "source_file": "Experiment/P01_20261110_164626_859_commands.csv",
+      "csv_line": 4,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Experiment"
+      },
+      "events": [
+        {
+          "event_id": "2376",
+          "time_utc": "2026-11-10T16:51:02.255Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "2491",
+          "time_utc": "2026-11-10T16:51:14.496Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Pick up the white bear into the box five.",
+          "trial_elapsed_s": "12.24"
+        },
+        {
+          "event_id": "2532",
+          "time_utc": "2026-11-10T16:51:18.082Z",
+          "event": "initial_selection",
+          "detail": "source=Teddy (3); destination=Grid_Unit_05",
+          "trial_elapsed_s": "15.83"
+        },
+        {
+          "event_id": "2533",
+          "time_utc": "2026-11-10T16:51:18.082Z",
+          "event": "task_started",
+          "detail": "teddy (Teddy (3)) -> box 5 (Grid_Unit_05)",
+          "trial_elapsed_s": "15.83"
+        },
+        {
+          "event_id": "2724",
+          "time_utc": "2026-11-10T16:51:38.205Z",
+          "event": "task_completed",
+          "detail": "teddy (Teddy (3)) -> box 5 (Grid_Unit_05)",
+          "trial_elapsed_s": "35.95"
+        },
+        {
+          "event_id": "2967",
+          "time_utc": "2026-11-10T16:52:04.751Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Yes.",
+          "trial_elapsed_s": "62.50"
+        },
+        {
+          "event_id": "2969",
+          "time_utc": "2026-11-10T16:52:04.752Z",
+          "event": "command_done",
+          "detail": "3 / 5",
+          "trial_elapsed_s": "62.50"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_164626_859",
+      "condition": "Post-hoc",
+      "run": "1",
+      "command": "4",
+      "started_utc": "2026-11-10T16:52:06.155Z",
+      "seconds": "38.91",
+      "result": "completed",
+      "inputs": "2",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "0",
+      "instruction": "",
+      "meant": "",
+      "moved": "Teddy (2) -> Grid_Unit_01",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "0",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "",
+      "initial_source_name": "Teddy (2)",
+      "initial_destination_name": "Grid_Unit_01",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "experiment",
+      "source_file": "Experiment/P01_20261110_164626_859_commands.csv",
+      "csv_line": 5,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Experiment"
+      },
+      "events": [
+        {
+          "event_id": "2970",
+          "time_utc": "2026-11-10T16:52:06.155Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "3050",
+          "time_utc": "2026-11-10T16:52:14.908Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Pick up the pink bear into box one.",
+          "trial_elapsed_s": "8.75"
+        },
+        {
+          "event_id": "3086",
+          "time_utc": "2026-11-10T16:52:17.968Z",
+          "event": "initial_selection",
+          "detail": "source=Teddy (2); destination=Grid_Unit_01",
+          "trial_elapsed_s": "11.81"
+        },
+        {
+          "event_id": "3087",
+          "time_utc": "2026-11-10T16:52:17.968Z",
+          "event": "task_started",
+          "detail": "teddy (Teddy (2)) -> box 1 (Grid_Unit_01)",
+          "trial_elapsed_s": "11.81"
+        },
+        {
+          "event_id": "3294",
+          "time_utc": "2026-11-10T16:52:39.842Z",
+          "event": "task_completed",
+          "detail": "teddy (Teddy (2)) -> box 1 (Grid_Unit_01)",
+          "trial_elapsed_s": "33.69"
+        },
+        {
+          "event_id": "3344",
+          "time_utc": "2026-11-10T16:52:45.067Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Yes.",
+          "trial_elapsed_s": "38.91"
+        },
+        {
+          "event_id": "3346",
+          "time_utc": "2026-11-10T16:52:45.067Z",
+          "event": "command_done",
+          "detail": "4 / 5",
+          "trial_elapsed_s": "38.91"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_164626_859",
+      "condition": "Post-hoc",
+      "run": "1",
+      "command": "5",
+      "started_utc": "2026-11-10T16:52:46.682Z",
+      "seconds": "98.75",
+      "result": "completed",
+      "inputs": "3",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "0",
+      "instruction": "",
+      "meant": "",
+      "moved": "Bottle (6) -> Grid_Unit_02",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "1",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "41.88",
+      "initial_source_name": "Cup (15)",
+      "initial_destination_name": "Grid_Unit_02",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "experiment",
+      "source_file": "Experiment/P01_20261110_164626_859_commands.csv",
+      "csv_line": 6,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Experiment"
+      },
+      "events": [
+        {
+          "event_id": "3347",
+          "time_utc": "2026-11-10T16:52:46.682Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "3456",
+          "time_utc": "2026-11-10T16:52:58.275Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Pick up the green bottle into the box two.",
+          "trial_elapsed_s": "11.59"
+        },
+        {
+          "event_id": "3485",
+          "time_utc": "2026-11-10T16:53:00.936Z",
+          "event": "initial_selection",
+          "detail": "source=Cup (15); destination=Grid_Unit_02",
+          "trial_elapsed_s": "14.25"
+        },
+        {
+          "event_id": "3486",
+          "time_utc": "2026-11-10T16:53:00.936Z",
+          "event": "task_started",
+          "detail": "Green bottle (Cup (15)) -> box 2 (Grid_Unit_02)",
+          "trial_elapsed_s": "14.25"
+        },
+        {
+          "event_id": "3718",
+          "time_utc": "2026-11-10T16:53:25.410Z",
+          "event": "task_completed",
+          "detail": "Green bottle (Cup (15)) -> box 2 (Grid_Unit_02)",
+          "trial_elapsed_s": "38.73"
+        },
+        {
+          "event_id": "3852",
+          "time_utc": "2026-11-10T16:53:39.789Z",
+          "event": "command",
+          "detail": "Voice (trigger held): No, pick up the green bottle which is behind the green card.",
+          "trial_elapsed_s": "53.11"
+        },
+        {
+          "event_id": "3895",
+          "time_utc": "2026-11-10T16:53:42.818Z",
+          "event": "corrected",
+          "detail": "after the task, candidate estimate: toy Cup (15) -> Bottle (6)",
+          "trial_elapsed_s": "56.14"
+        },
+        {
+          "event_id": "4074",
+          "time_utc": "2026-11-10T16:54:01.247Z",
+          "event": "task_started",
+          "detail": "bottle (Bottle (6)) -> box 2",
+          "trial_elapsed_s": "74.56"
+        },
+        {
+          "event_id": "4258",
+          "time_utc": "2026-11-10T16:54:20.566Z",
+          "event": "task_completed",
+          "detail": "bottle (Bottle (6)) -> box 2",
+          "trial_elapsed_s": "93.88"
+        },
+        {
+          "event_id": "4306",
+          "time_utc": "2026-11-10T16:54:25.429Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Yes.",
+          "trial_elapsed_s": "98.75"
+        },
+        {
+          "event_id": "4308",
+          "time_utc": "2026-11-10T16:54:25.429Z",
+          "event": "command_done",
+          "detail": "5 / 5",
+          "trial_elapsed_s": "98.75"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_164626_859",
+      "condition": "During (no feedback)",
+      "run": "1",
+      "command": "1",
+      "started_utc": "2026-11-10T16:54:38.757Z",
+      "seconds": "31.08",
+      "result": "completed",
+      "inputs": "1",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "0",
+      "instruction": "",
+      "meant": "",
+      "moved": "Teddy (3) -> Grid_Unit_03",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "0",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "",
+      "initial_source_name": "Teddy (3)",
+      "initial_destination_name": "Grid_Unit_03",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "experiment",
+      "source_file": "Experiment/P01_20261110_164626_859_commands.csv",
+      "csv_line": 7,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Experiment"
+      },
+      "events": [
+        {
+          "event_id": "4313",
+          "time_utc": "2026-11-10T16:54:38.757Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "4404",
+          "time_utc": "2026-11-10T16:54:48.519Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Pick up the white bear into box three.",
+          "trial_elapsed_s": "9.76"
+        },
+        {
+          "event_id": "4435",
+          "time_utc": "2026-11-10T16:54:51.091Z",
+          "event": "initial_selection",
+          "detail": "source=Teddy (3); destination=Grid_Unit_03",
+          "trial_elapsed_s": "12.33"
+        },
+        {
+          "event_id": "4436",
+          "time_utc": "2026-11-10T16:54:51.091Z",
+          "event": "task_started",
+          "detail": "teddy (Teddy (3)) -> box 3 (Grid_Unit_03)",
+          "trial_elapsed_s": "12.33"
+        },
+        {
+          "event_id": "4615",
+          "time_utc": "2026-11-10T16:55:09.840Z",
+          "event": "task_completed",
+          "detail": "teddy (Teddy (3)) -> box 3 (Grid_Unit_03)",
+          "trial_elapsed_s": "31.08"
+        },
+        {
+          "event_id": "4616",
+          "time_utc": "2026-11-10T16:55:09.840Z",
+          "event": "command_done",
+          "detail": "1 / 5",
+          "trial_elapsed_s": "31.08"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_164626_859",
+      "condition": "During (no feedback)",
+      "run": "1",
+      "command": "2",
+      "started_utc": "2026-11-10T16:55:19.312Z",
+      "seconds": "44.85",
+      "result": "completed",
+      "inputs": "1",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "0",
+      "instruction": "",
+      "meant": "",
+      "moved": "Teddy (14) -> Grid_Unit_04",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "0",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "",
+      "initial_source_name": "Teddy (14)",
+      "initial_destination_name": "Grid_Unit_04",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "experiment",
+      "source_file": "Experiment/P01_20261110_164626_859_commands.csv",
+      "csv_line": 8,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Experiment"
+      },
+      "events": [
+        {
+          "event_id": "4617",
+          "time_utc": "2026-11-10T16:55:19.312Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "4819",
+          "time_utc": "2026-11-10T16:55:41.285Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Pick up the pink bear into box four.",
+          "trial_elapsed_s": "21.97"
+        },
+        {
+          "event_id": "4850",
+          "time_utc": "2026-11-10T16:55:44.129Z",
+          "event": "initial_selection",
+          "detail": "source=Teddy (14); destination=Grid_Unit_04",
+          "trial_elapsed_s": "24.82"
+        },
+        {
+          "event_id": "4851",
+          "time_utc": "2026-11-10T16:55:44.129Z",
+          "event": "task_started",
+          "detail": "pink teddy bear (Teddy (14)) -> box 4 (Grid_Unit_04)",
+          "trial_elapsed_s": "24.82"
+        },
+        {
+          "event_id": "5041",
+          "time_utc": "2026-11-10T16:56:04.159Z",
+          "event": "task_completed",
+          "detail": "pink teddy bear (Teddy (14)) -> box 4 (Grid_Unit_04)",
+          "trial_elapsed_s": "44.85"
+        },
+        {
+          "event_id": "5042",
+          "time_utc": "2026-11-10T16:56:04.159Z",
+          "event": "command_done",
+          "detail": "2 / 5",
+          "trial_elapsed_s": "44.85"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_164626_859",
+      "condition": "During (no feedback)",
+      "run": "1",
+      "command": "3",
+      "started_utc": "2026-11-10T16:56:05.755Z",
+      "seconds": "80.47",
+      "result": "completed",
+      "inputs": "4",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "1",
+      "failures": "1",
+      "cancels": "0",
+      "stops": "0",
+      "instruction": "",
+      "meant": "",
+      "moved": "Sphere (26) -> Grid_Unit_05",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "0",
+      "late_corrections": "0",
+      "unclear_corrections": "1",
+      "first_correction_s": "",
+      "initial_source_name": "Train (2)",
+      "initial_destination_name": "Grid_Unit_05",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "experiment",
+      "source_file": "Experiment/P01_20261110_164626_859_commands.csv",
+      "csv_line": 9,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Experiment"
+      },
+      "events": [
+        {
+          "event_id": "5043",
+          "time_utc": "2026-11-10T16:56:05.755Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "5131",
+          "time_utc": "2026-11-10T16:56:15.046Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Pick up the yellow ball into the box five.",
+          "trial_elapsed_s": "9.29"
+        },
+        {
+          "event_id": "5158",
+          "time_utc": "2026-11-10T16:56:17.449Z",
+          "event": "initial_selection",
+          "detail": "source=Train (2); destination=Grid_Unit_05",
+          "trial_elapsed_s": "11.69"
+        },
+        {
+          "event_id": "5159",
+          "time_utc": "2026-11-10T16:56:17.449Z",
+          "event": "task_started",
+          "detail": "Yellow ball (Train (2)) -> box 5 (Grid_Unit_05)",
+          "trial_elapsed_s": "11.69"
+        },
+        {
+          "event_id": "5295",
+          "time_utc": "2026-11-10T16:56:31.579Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Not this one, I mean the yellow ball.",
+          "trial_elapsed_s": "25.82"
+        },
+        {
+          "event_id": "5313",
+          "time_utc": "2026-11-10T16:56:32.724Z",
+          "event": "task_failed",
+          "detail": "The winch lowering path is blocked by Grid_Unit_05/Right_Wall.",
+          "trial_elapsed_s": "26.97"
+        },
+        {
+          "event_id": "5342",
+          "time_utc": "2026-11-10T16:56:34.847Z",
+          "event": "correction_failed",
+          "detail": "toy Train (2) -> Sphere (26): The drone already holds the object.",
+          "trial_elapsed_s": "29.09"
+        },
+        {
+          "event_id": "5442",
+          "time_utc": "2026-11-10T16:56:45.439Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Pick up a yellow ball.",
+          "trial_elapsed_s": "39.68"
+        },
+        {
+          "event_id": "5593",
+          "time_utc": "2026-11-10T16:57:01.203Z",
+          "event": "command",
+          "detail": "Voice clarification: Pick up the yellow ball into the box five.",
+          "trial_elapsed_s": "55.45"
+        },
+        {
+          "event_id": "5621",
+          "time_utc": "2026-11-10T16:57:03.435Z",
+          "event": "task_started",
+          "detail": "sphere (Sphere (26)) -> box 5 (Grid_Unit_05)",
+          "trial_elapsed_s": "57.68"
+        },
+        {
+          "event_id": "5837",
+          "time_utc": "2026-11-10T16:57:26.229Z",
+          "event": "task_completed",
+          "detail": "sphere (Sphere (26)) -> box 5 (Grid_Unit_05)",
+          "trial_elapsed_s": "80.47"
+        },
+        {
+          "event_id": "5838",
+          "time_utc": "2026-11-10T16:57:26.230Z",
+          "event": "command_done",
+          "detail": "3 / 5",
+          "trial_elapsed_s": "80.47"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_164626_859",
+      "condition": "During (no feedback)",
+      "run": "1",
+      "command": "4",
+      "started_utc": "2026-11-10T16:57:27.685Z",
+      "seconds": "118.68",
+      "result": "completed",
+      "inputs": "5",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "0",
+      "instruction": "",
+      "meant": "",
+      "moved": "Duck (12) -> Grid_Unit_05",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "4",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "15.49",
+      "initial_source_name": "Duck (1)",
+      "initial_destination_name": "Grid_Unit_05",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "experiment",
+      "source_file": "Experiment/P01_20261110_164626_859_commands.csv",
+      "csv_line": 10,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Experiment"
+      },
+      "events": [
+        {
+          "event_id": "5839",
+          "time_utc": "2026-11-10T16:57:27.685Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "5918",
+          "time_utc": "2026-11-10T16:57:36.161Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Pick up the yellow duck into box five.",
+          "trial_elapsed_s": "8.48"
+        },
+        {
+          "event_id": "5960",
+          "time_utc": "2026-11-10T16:57:39.841Z",
+          "event": "initial_selection",
+          "detail": "source=Duck (1); destination=Grid_Unit_05",
+          "trial_elapsed_s": "12.16"
+        },
+        {
+          "event_id": "5961",
+          "time_utc": "2026-11-10T16:57:39.841Z",
+          "event": "task_started",
+          "detail": "duck (Duck (1)) -> box 5 (Grid_Unit_05)",
+          "trial_elapsed_s": "12.16"
+        },
+        {
+          "event_id": "6083",
+          "time_utc": "2026-11-10T16:57:52.417Z",
+          "event": "command",
+          "detail": "Voice (trigger held): What's this one?",
+          "trial_elapsed_s": "24.73"
+        },
+        {
+          "event_id": "6125",
+          "time_utc": "2026-11-10T16:57:55.330Z",
+          "event": "corrected",
+          "detail": "while working (holding the toy), candidate estimate: toy Duck (1) -> Duck (6)",
+          "trial_elapsed_s": "27.64"
+        },
+        {
+          "event_id": "6232",
+          "time_utc": "2026-11-10T16:58:06.243Z",
+          "event": "task_started",
+          "detail": "duck (Duck (6)) -> box 5",
+          "trial_elapsed_s": "38.56"
+        },
+        {
+          "event_id": "6241",
+          "time_utc": "2026-11-10T16:58:07.147Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Pick up the yellow duck into the box five.",
+          "trial_elapsed_s": "39.46"
+        },
+        {
+          "event_id": "6288",
+          "time_utc": "2026-11-10T16:58:10.455Z",
+          "event": "corrected",
+          "detail": "while working (before picking the toy up), candidate estimate: toy Duck (6) -> Duck (1)",
+          "trial_elapsed_s": "42.77"
+        },
+        {
+          "event_id": "6401",
+          "time_utc": "2026-11-10T16:58:22.203Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Stop, pick up this one.",
+          "trial_elapsed_s": "54.52"
+        },
+        {
+          "event_id": "6446",
+          "time_utc": "2026-11-10T16:58:25.473Z",
+          "event": "corrected",
+          "detail": "while working (holding the toy), candidate estimate: toy Duck (1) -> Duck (6)",
+          "trial_elapsed_s": "57.79"
+        },
+        {
+          "event_id": "6551",
+          "time_utc": "2026-11-10T16:58:36.341Z",
+          "event": "task_started",
+          "detail": "duck (Duck (6)) -> box 5",
+          "trial_elapsed_s": "68.66"
+        },
+        {
+          "event_id": "6684",
+          "time_utc": "2026-11-10T16:58:50.182Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Not this one, the one.",
+          "trial_elapsed_s": "82.50"
+        },
+        {
+          "event_id": "6733",
+          "time_utc": "2026-11-10T16:58:53.631Z",
+          "event": "corrected",
+          "detail": "while working (holding the toy), candidate estimate: toy Duck (6) -> Duck (12)",
+          "trial_elapsed_s": "85.95"
+        },
+        {
+          "event_id": "6864",
+          "time_utc": "2026-11-10T16:59:07.340Z",
+          "event": "task_started",
+          "detail": "duck (Duck (12)) -> box 5",
+          "trial_elapsed_s": "99.65"
+        },
+        {
+          "event_id": "7045",
+          "time_utc": "2026-11-10T16:59:26.365Z",
+          "event": "task_completed",
+          "detail": "duck (Duck (12)) -> box 5",
+          "trial_elapsed_s": "118.68"
+        },
+        {
+          "event_id": "7046",
+          "time_utc": "2026-11-10T16:59:26.365Z",
+          "event": "command_done",
+          "detail": "4 / 5",
+          "trial_elapsed_s": "118.68"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_164626_859",
+      "condition": "During (no feedback)",
+      "run": "1",
+      "command": "5",
+      "started_utc": "2026-11-10T16:59:27.920Z",
+      "seconds": "38.07",
+      "result": "completed",
+      "inputs": "1",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "0",
+      "instruction": "",
+      "meant": "",
+      "moved": "Car (13) -> Grid_Unit_05",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "0",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "",
+      "initial_source_name": "Car (13)",
+      "initial_destination_name": "Grid_Unit_05",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "experiment",
+      "source_file": "Experiment/P01_20261110_164626_859_commands.csv",
+      "csv_line": 11,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Experiment"
+      },
+      "events": [
+        {
+          "event_id": "7047",
+          "time_utc": "2026-11-10T16:59:27.920Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "7149",
+          "time_utc": "2026-11-10T16:59:38.701Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Pick up the yellow car into the box five.",
+          "trial_elapsed_s": "10.78"
+        },
+        {
+          "event_id": "7193",
+          "time_utc": "2026-11-10T16:59:42.734Z",
+          "event": "initial_selection",
+          "detail": "source=Car (13); destination=Grid_Unit_05",
+          "trial_elapsed_s": "14.81"
+        },
+        {
+          "event_id": "7194",
+          "time_utc": "2026-11-10T16:59:42.734Z",
+          "event": "task_started",
+          "detail": "car (Car (13)) -> box 5 (Grid_Unit_05)",
+          "trial_elapsed_s": "14.81"
+        },
+        {
+          "event_id": "7414",
+          "time_utc": "2026-11-10T17:00:05.992Z",
+          "event": "task_completed",
+          "detail": "car (Car (13)) -> box 5 (Grid_Unit_05)",
+          "trial_elapsed_s": "38.07"
+        },
+        {
+          "event_id": "7415",
+          "time_utc": "2026-11-10T17:00:05.992Z",
+          "event": "command_done",
+          "detail": "5 / 5",
+          "trial_elapsed_s": "38.07"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_164626_859",
+      "condition": "During (feedback)",
+      "run": "2",
+      "command": "1",
+      "started_utc": "2026-11-10T17:00:08.267Z",
+      "seconds": "59.00",
+      "result": "completed",
+      "inputs": "3",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "2",
+      "instruction": "",
+      "meant": "",
+      "moved": "Teddy (11) -> Grid_Unit_04",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "2",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "16.08",
+      "initial_source_name": "Teddy (14)",
+      "initial_destination_name": "Grid_Unit_04",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "experiment",
+      "source_file": "Experiment/P01_20261110_164626_859_commands.csv",
+      "csv_line": 12,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Experiment"
+      },
+      "events": [
+        {
+          "event_id": "7420",
+          "time_utc": "2026-11-10T17:00:08.267Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "7497",
+          "time_utc": "2026-11-10T17:00:16.231Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Pick up the white bear into box four.",
+          "trial_elapsed_s": "7.96"
+        },
+        {
+          "event_id": "7525",
+          "time_utc": "2026-11-10T17:00:18.800Z",
+          "event": "initial_selection",
+          "detail": "source=Teddy (14); destination=Grid_Unit_04",
+          "trial_elapsed_s": "10.53"
+        },
+        {
+          "event_id": "7526",
+          "time_utc": "2026-11-10T17:00:18.800Z",
+          "event": "task_started",
+          "detail": "white bear (Teddy (14)) -> box 4 (Grid_Unit_04)",
+          "trial_elapsed_s": "10.53"
+        },
+        {
+          "event_id": "7589",
+          "time_utc": "2026-11-10T17:00:25.195Z",
+          "event": "stopped",
+          "detail": "You pressed the trigger",
+          "trial_elapsed_s": "16.93"
+        },
+        {
+          "event_id": "7647",
+          "time_utc": "2026-11-10T17:00:31.380Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Stop, I mean the white bear.",
+          "trial_elapsed_s": "23.11"
+        },
+        {
+          "event_id": "7694",
+          "time_utc": "2026-11-10T17:00:34.883Z",
+          "event": "corrected",
+          "detail": "while working (stopped), model: toy Teddy (14) -> Teddy (3)",
+          "trial_elapsed_s": "26.62"
+        },
+        {
+          "event_id": "7738",
+          "time_utc": "2026-11-10T17:00:38.959Z",
+          "event": "stopped",
+          "detail": "You pressed the trigger",
+          "trial_elapsed_s": "30.69"
+        },
+        {
+          "event_id": "7807",
+          "time_utc": "2026-11-10T17:00:46.560Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Not this one. There's another one in front of you.",
+          "trial_elapsed_s": "38.29"
+        },
+        {
+          "event_id": "7853",
+          "time_utc": "2026-11-10T17:00:49.687Z",
+          "event": "corrected",
+          "detail": "while working (stopped), candidate estimate: toy Teddy (3) -> Teddy (11)",
+          "trial_elapsed_s": "41.42"
+        },
+        {
+          "event_id": "8024",
+          "time_utc": "2026-11-10T17:01:07.269Z",
+          "event": "task_completed",
+          "detail": "teddy (Teddy (11)) -> box 4",
+          "trial_elapsed_s": "59.00"
+        },
+        {
+          "event_id": "8025",
+          "time_utc": "2026-11-10T17:01:07.269Z",
+          "event": "command_done",
+          "detail": "1 / 5",
+          "trial_elapsed_s": "59.00"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_164626_859",
+      "condition": "During (feedback)",
+      "run": "2",
+      "command": "2",
+      "started_utc": "2026-11-10T17:01:08.629Z",
+      "seconds": "76.33",
+      "result": "completed",
+      "inputs": "3",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "2",
+      "instruction": "",
+      "meant": "",
+      "moved": "Apple (3) -> Grid_Unit_03",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "2",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "17.73",
+      "initial_source_name": "Teddy (3)",
+      "initial_destination_name": "Grid_Unit_03",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "experiment",
+      "source_file": "Experiment/P01_20261110_164626_859_commands.csv",
+      "csv_line": 13,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Experiment"
+      },
+      "events": [
+        {
+          "event_id": "8026",
+          "time_utc": "2026-11-10T17:01:08.629Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "8108",
+          "time_utc": "2026-11-10T17:01:17.341Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Pick up the green apple into the box three.",
+          "trial_elapsed_s": "8.71"
+        },
+        {
+          "event_id": "8137",
+          "time_utc": "2026-11-10T17:01:19.903Z",
+          "event": "initial_selection",
+          "detail": "source=Teddy (3); destination=Grid_Unit_03",
+          "trial_elapsed_s": "11.27"
+        },
+        {
+          "event_id": "8138",
+          "time_utc": "2026-11-10T17:01:19.903Z",
+          "event": "task_started",
+          "detail": "green apple (Teddy (3)) -> box 3 (Grid_Unit_03)",
+          "trial_elapsed_s": "11.27"
+        },
+        {
+          "event_id": "8223",
+          "time_utc": "2026-11-10T17:01:28.530Z",
+          "event": "stopped",
+          "detail": "You pressed the trigger",
+          "trial_elapsed_s": "19.90"
+        },
+        {
+          "event_id": "8279",
+          "time_utc": "2026-11-10T17:01:34.326Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Stop, I mean the green apple.",
+          "trial_elapsed_s": "25.70"
+        },
+        {
+          "event_id": "8323",
+          "time_utc": "2026-11-10T17:01:37.633Z",
+          "event": "corrected",
+          "detail": "while working (stopped), candidate estimate: toy Teddy (3) -> Apple (14)",
+          "trial_elapsed_s": "29.00"
+        },
+        {
+          "event_id": "8376",
+          "time_utc": "2026-11-10T17:01:42.407Z",
+          "event": "task_started",
+          "detail": "apple (Apple (14)) -> box 3",
+          "trial_elapsed_s": "33.78"
+        },
+        {
+          "event_id": "8435",
+          "time_utc": "2026-11-10T17:01:48.128Z",
+          "event": "stopped",
+          "detail": "You pressed the trigger",
+          "trial_elapsed_s": "39.50"
+        },
+        {
+          "event_id": "8504",
+          "time_utc": "2026-11-10T17:01:55.631Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Note this one, another one in front of the bear.",
+          "trial_elapsed_s": "47.00"
+        },
+        {
+          "event_id": "8551",
+          "time_utc": "2026-11-10T17:01:59.030Z",
+          "event": "corrected",
+          "detail": "while working (stopped), candidate estimate: toy Apple (14) -> Apple (3)",
+          "trial_elapsed_s": "50.40"
+        },
+        {
+          "event_id": "8616",
+          "time_utc": "2026-11-10T17:02:05.158Z",
+          "event": "task_started",
+          "detail": "apple (Apple (3)) -> box 3",
+          "trial_elapsed_s": "56.53"
+        },
+        {
+          "event_id": "8804",
+          "time_utc": "2026-11-10T17:02:24.960Z",
+          "event": "task_completed",
+          "detail": "apple (Apple (3)) -> box 3",
+          "trial_elapsed_s": "76.33"
+        },
+        {
+          "event_id": "8805",
+          "time_utc": "2026-11-10T17:02:24.960Z",
+          "event": "command_done",
+          "detail": "2 / 5",
+          "trial_elapsed_s": "76.33"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_164626_859",
+      "condition": "During (feedback)",
+      "run": "2",
+      "command": "3",
+      "started_utc": "2026-11-10T17:02:26.792Z",
+      "seconds": "73.00",
+      "result": "completed",
+      "inputs": "3",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "2",
+      "instruction": "",
+      "meant": "",
+      "moved": "Robot (10) -> Grid_Unit_02",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "2",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "18.22",
+      "initial_source_name": "Teddy (2)",
+      "initial_destination_name": "Grid_Unit_02",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "experiment",
+      "source_file": "Experiment/P01_20261110_164626_859_commands.csv",
+      "csv_line": 14,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Experiment"
+      },
+      "events": [
+        {
+          "event_id": "8806",
+          "time_utc": "2026-11-10T17:02:26.792Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "8946",
+          "time_utc": "2026-11-10T17:02:41.810Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Pick up the yellow robot into the box two.",
+          "trial_elapsed_s": "15.02"
+        },
+        {
+          "event_id": "8976",
+          "time_utc": "2026-11-10T17:02:44.555Z",
+          "event": "initial_selection",
+          "detail": "source=Teddy (2); destination=Grid_Unit_02",
+          "trial_elapsed_s": "17.76"
+        },
+        {
+          "event_id": "8977",
+          "time_utc": "2026-11-10T17:02:44.555Z",
+          "event": "task_started",
+          "detail": "Yellow robot (Teddy (2)) -> box 2 (Grid_Unit_02)",
+          "trial_elapsed_s": "17.76"
+        },
+        {
+          "event_id": "9048",
+          "time_utc": "2026-11-10T17:02:51.808Z",
+          "event": "stopped",
+          "detail": "You pressed the trigger",
+          "trial_elapsed_s": "25.02"
+        },
+        {
+          "event_id": "9117",
+          "time_utc": "2026-11-10T17:02:59.230Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Notice one, another one behind the brown bear.",
+          "trial_elapsed_s": "32.44"
+        },
+        {
+          "event_id": "9165",
+          "time_utc": "2026-11-10T17:03:02.771Z",
+          "event": "corrected",
+          "detail": "while working (stopped), candidate estimate: toy Teddy (2) -> Robot (1)",
+          "trial_elapsed_s": "35.98"
+        },
+        {
+          "event_id": "9223",
+          "time_utc": "2026-11-10T17:03:08.223Z",
+          "event": "stopped",
+          "detail": "You pressed the trigger",
+          "trial_elapsed_s": "41.43"
+        },
+        {
+          "event_id": "9292",
+          "time_utc": "2026-11-10T17:03:15.606Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Note this one, another one behind the brown bear.",
+          "trial_elapsed_s": "48.81"
+        },
+        {
+          "event_id": "9332",
+          "time_utc": "2026-11-10T17:03:18.414Z",
+          "event": "corrected",
+          "detail": "while working (stopped), candidate estimate: toy Robot (1) -> Robot (10)",
+          "trial_elapsed_s": "51.62"
+        },
+        {
+          "event_id": "9384",
+          "time_utc": "2026-11-10T17:03:23.030Z",
+          "event": "task_started",
+          "detail": "robot (Robot (10)) -> box 2",
+          "trial_elapsed_s": "56.24"
+        },
+        {
+          "event_id": "9545",
+          "time_utc": "2026-11-10T17:03:39.792Z",
+          "event": "task_completed",
+          "detail": "robot (Robot (10)) -> box 2",
+          "trial_elapsed_s": "73.00"
+        },
+        {
+          "event_id": "9546",
+          "time_utc": "2026-11-10T17:03:39.792Z",
+          "event": "command_done",
+          "detail": "3 / 5",
+          "trial_elapsed_s": "73.00"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_164626_859",
+      "condition": "During (feedback)",
+      "run": "2",
+      "command": "4",
+      "started_utc": "2026-11-10T17:03:41.139Z",
+      "seconds": "37.65",
+      "result": "completed",
+      "inputs": "1",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "0",
+      "cancels": "0",
+      "stops": "0",
+      "instruction": "",
+      "meant": "",
+      "moved": "Teddy (3) -> Grid_Unit_03",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "0",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "",
+      "initial_source_name": "Teddy (3)",
+      "initial_destination_name": "Grid_Unit_03",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "experiment",
+      "source_file": "Experiment/P01_20261110_164626_859_commands.csv",
+      "csv_line": 15,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Experiment"
+      },
+      "events": [
+        {
+          "event_id": "9547",
+          "time_utc": "2026-11-10T17:03:41.139Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "9699",
+          "time_utc": "2026-11-10T17:03:57.464Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Pick up the white bear into the box three.",
+          "trial_elapsed_s": "16.32"
+        },
+        {
+          "event_id": "9740",
+          "time_utc": "2026-11-10T17:04:00.975Z",
+          "event": "initial_selection",
+          "detail": "source=Teddy (3); destination=Grid_Unit_03",
+          "trial_elapsed_s": "19.84"
+        },
+        {
+          "event_id": "9741",
+          "time_utc": "2026-11-10T17:04:00.975Z",
+          "event": "task_started",
+          "detail": "teddy (Teddy (3)) -> box 3 (Grid_Unit_03)",
+          "trial_elapsed_s": "19.84"
+        },
+        {
+          "event_id": "9911",
+          "time_utc": "2026-11-10T17:04:18.793Z",
+          "event": "task_completed",
+          "detail": "teddy (Teddy (3)) -> box 3 (Grid_Unit_03)",
+          "trial_elapsed_s": "37.65"
+        },
+        {
+          "event_id": "9912",
+          "time_utc": "2026-11-10T17:04:18.793Z",
+          "event": "command_done",
+          "detail": "4 / 5",
+          "trial_elapsed_s": "37.65"
+        }
+      ]
+    },
+    {
+      "participant": "P01",
+      "session_id": "P01_20261110_164626_859",
+      "condition": "During (feedback)",
+      "run": "2",
+      "command": "5",
+      "started_utc": "2026-11-10T17:04:23.763Z",
+      "seconds": "107.92",
+      "result": "completed",
+      "inputs": "4",
+      "pointings": "0",
+      "pointing_errors": "0",
+      "mean_pointing_offset_deg": "",
+      "changes": "0",
+      "clarifications": "0",
+      "failures": "1",
+      "cancels": "0",
+      "stops": "2",
+      "instruction": "",
+      "meant": "",
+      "moved": "Bottle (6) -> Grid_Unit_01",
+      "toy_correct": "",
+      "box_correct": "",
+      "planned_error": "",
+      "corrections": "2",
+      "late_corrections": "0",
+      "unclear_corrections": "0",
+      "first_correction_s": "50.92",
+      "initial_source_name": "Bottle (6)",
+      "initial_destination_name": "Grid_Unit_03",
+      "initial_toy_correct": "",
+      "initial_box_correct": "",
+      "initial_selection_error": "",
+      "mode": "experiment",
+      "source_file": "Experiment/P01_20261110_164626_859_commands.csv",
+      "csv_line": 16,
+      "mode_evidence": {
+        "basis": "Explicit logging folder: Experiment"
+      },
+      "events": [
+        {
+          "event_id": "9913",
+          "time_utc": "2026-11-10T17:04:23.763Z",
+          "event": "command_start",
+          "detail": "",
+          "trial_elapsed_s": "0.00"
+        },
+        {
+          "event_id": "10004",
+          "time_utc": "2026-11-10T17:04:33.544Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Pick up the green bottle into the box three.",
+          "trial_elapsed_s": "9.78"
+        },
+        {
+          "event_id": "10035",
+          "time_utc": "2026-11-10T17:04:36.169Z",
+          "event": "initial_selection",
+          "detail": "source=Bottle (6); destination=Grid_Unit_03",
+          "trial_elapsed_s": "12.41"
+        },
+        {
+          "event_id": "10036",
+          "time_utc": "2026-11-10T17:04:36.169Z",
+          "event": "task_started",
+          "detail": "bottle (Bottle (6)) -> box 3 (Grid_Unit_03)",
+          "trial_elapsed_s": "12.41"
+        },
+        {
+          "event_id": "10178",
+          "time_utc": "2026-11-10T17:04:51.223Z",
+          "event": "task_failed",
+          "detail": "The winch lowering path is blocked by KidsRoom (1)/Toys/Teddy (3)/ArmR.",
+          "trial_elapsed_s": "27.46"
+        },
+        {
+          "event_id": "10307",
+          "time_utc": "2026-11-10T17:05:05.155Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Pick up the green bottle into the box one.",
+          "trial_elapsed_s": "41.39"
+        },
+        {
+          "event_id": "10339",
+          "time_utc": "2026-11-10T17:05:08.054Z",
+          "event": "task_started",
+          "detail": "Green bottle (Block (48)) -> box 1 (Grid_Unit_01)",
+          "trial_elapsed_s": "44.29"
+        },
+        {
+          "event_id": "10417",
+          "time_utc": "2026-11-10T17:05:15.976Z",
+          "event": "stopped",
+          "detail": "You pressed the trigger",
+          "trial_elapsed_s": "52.21"
+        },
+        {
+          "event_id": "10489",
+          "time_utc": "2026-11-10T17:05:23.782Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Not this one, I mean the green bottle.",
+          "trial_elapsed_s": "60.02"
+        },
+        {
+          "event_id": "10535",
+          "time_utc": "2026-11-10T17:05:27.089Z",
+          "event": "corrected",
+          "detail": "while working (stopped), candidate estimate: toy Block (48) -> Bottle",
+          "trial_elapsed_s": "63.33"
+        },
+        {
+          "event_id": "10609",
+          "time_utc": "2026-11-10T17:05:34.279Z",
+          "event": "stopped",
+          "detail": "You pressed the trigger",
+          "trial_elapsed_s": "70.52"
+        },
+        {
+          "event_id": "10698",
+          "time_utc": "2026-11-10T17:05:43.727Z",
+          "event": "command",
+          "detail": "Voice (trigger held): Not this one. It's not green. Pick up the green bottle.",
+          "trial_elapsed_s": "79.96"
+        },
+        {
+          "event_id": "10741",
+          "time_utc": "2026-11-10T17:05:46.789Z",
+          "event": "corrected",
+          "detail": "while working (stopped), candidate estimate: toy Bottle -> Bottle (6)",
+          "trial_elapsed_s": "83.03"
+        },
+        {
+          "event_id": "10801",
+          "time_utc": "2026-11-10T17:05:52.377Z",
+          "event": "task_started",
+          "detail": "bottle (Bottle (6)) -> box 1",
+          "trial_elapsed_s": "88.61"
+        },
+        {
+          "event_id": "10985",
+          "time_utc": "2026-11-10T17:06:11.679Z",
+          "event": "task_completed",
+          "detail": "bottle (Bottle (6)) -> box 1",
+          "trial_elapsed_s": "107.92"
+        },
+        {
+          "event_id": "10986",
+          "time_utc": "2026-11-10T17:06:11.680Z",
+          "event": "command_done",
+          "detail": "5 / 5",
+          "trial_elapsed_s": "107.92"
+        }
+      ]
+    }
+  ],
+  "review": {
+    "default_session": "P01_20261110_164626_859",
+    "default_mode": "experiment",
+    "all_trials": 27,
+    "generated_utc": "2026-11-10T18:07:45.4926111Z",
+    "update_policy": "Updated by Unity after a task is saved; reload this same HTML to view the latest saved tasks.",
+    "mode_source": "Debug / Experiment log directories; historical files were split using event markers.",
+    "accuracy": "Blank correctness labels are unavailable, not zero. Correction events do not establish true selection error."
+  }
+}

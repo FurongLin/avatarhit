@@ -1,0 +1,68 @@
+{
+  "passed": true,
+  "checkedUtc": "2026-11-10T17:47:50.814Z",
+  "browser": "Headless Microsoft Edge via Playwright",
+  "pageErrors": [],
+  "externalRequests": [],
+  "checks": [
+    "Default latest complete session has 15 formal trials",
+    "Post-hoc metrics agree with independent CSV/event analysis",
+    "Post-hoc missing accuracy is null, not zero",
+    "During (no feedback) metrics agree with independent CSV/event analysis",
+    "During (no feedback) missing accuracy is null, not zero",
+    "During (feedback) metrics agree with independent CSV/event analysis",
+    "During (feedback) missing accuracy is null, not zero",
+    "Default total reconciles",
+    "Failure metric updates visible bars",
+    "Initial error chart renders N/A in all conditions",
+    "Final error chart renders N/A in all conditions",
+    "Per-trial correction values update",
+    "Trial chart has one clickable point per trial",
+    "Clicking a chart point opens task details",
+    "Details include actual event provenance",
+    "Condition bar narrows details, preserving overall comparison",
+    "Correction detail filter includes unclear events",
+    "Failure detail filter finds one affected no-feedback task",
+    "Failure detail filter across conditions finds two tasks",
+    "No conditions yields empty selection",
+    "Single condition selection recomputes all metrics",
+    "Latest session debug records isolated",
+    "Unknown mode empty state uses unavailable rates",
+    "Empty state has no NaN or Infinity",
+    "All-session selection includes all 27 source records",
+    "All formal selection includes the earlier abandoned attempt",
+    "Result filter isolates the abandoned formal attempt",
+    "Export contains one header and three condition rows",
+    "Export preserves missing accuracy markers",
+    "Task search filters details",
+    "Narrow viewport has no page-level horizontal overflow",
+    "Offline dashboard makes no network requests",
+    "Browser runtime has no uncaught errors"
+  ],
+  "defaultSummary": {
+    "Post-hoc": {
+      "accepted": 1,
+      "correctionRate": 0.2,
+      "failureRate": 0,
+      "meanSeconds": 56.68
+    },
+    "During (no feedback)": {
+      "accepted": 4,
+      "correctionRate": 0.4,
+      "failureRate": 0.2,
+      "meanSeconds": 62.63
+    },
+    "During (feedback)": {
+      "accepted": 8,
+      "correctionRate": 0.8,
+      "failureRate": 0.2,
+      "meanSeconds": 70.78
+    }
+  },
+  "artifacts": [
+    "dashboard-desktop.png",
+    "dashboard-summary.png",
+    "dashboard-task-detail.png",
+    "dashboard-mobile.png"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "changedSceneTransform": 851375024,
+  "allOtherSceneBytesEqualAfterNewlineNormalization": true,
+  "anchorWorldPosition": [
+    0,
+    3.25,
+    -5.88
+  ],
+  "anchorYawDegrees": 180,
+  "anchorScale": 3.2,
+  "canvasReadableFrontWorld": [
+    0,
+    0,
+    1
+  ],
+  "wallInteriorZ": -6.0,
+  "wallClearanceMeters": 0.12,
+  "panelWidthMeters": 1.408,
+  "panelHeightMeters": 1.76,
+  "panelCenter": [
+    0,
+    2.37,
+    -5.88
+  ],
+  "panelBottomY": 1.49,
+  "userStartPosition": [
+    0,
+    1.515,
+    -4.284
+  ],
+  "observedEyePosition": [
+    0.012324,
+    2.625368,
+    -4.295214
+  ],
+  "oldEyeToPanelCenterMeters": 5.114,
+  "newEyeToPanelCenterMeters": 1.605,
+  "frontToEyeDotPositive": true,
+  "sceneSha256": "0094588e3679c3655e09f98a0ffdee1d4a5c65cd9bd616001835b6156b491a2f",
+  "validationLimit": "Source geometry verification only; no GUI/headset rendering was inspected."
+}

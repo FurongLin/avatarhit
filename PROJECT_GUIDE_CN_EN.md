@@ -1,5 +1,7 @@
 # Unity VR/MR 语音视觉交互项目说明
 
+> **阅读入口（2026-11-10）：** 面向读者的中英文项目介绍 PDF 见 [项目介绍](项目介绍.md)。本文件是技术与操作指南；其中旧日志目录、中文 CSV 副本和 VLM 左墙位置已有后续更新，请结合 [修改记录目录](修改记录/README.md#2026-11-10) 阅读。
+
 > **文档范围 / Scope:** Current behavior and setup notes. Values read from `Assets/Scenes/1.unity` describe that scene only; code defaults may differ. `ProjectSettings/EditorBuildSettings.asset` now lists `Assets/Scenes/1.unity` first and retains `SampleScene`. 静态文件核对日期：2026-11-09（未进入 Unity Play Mode）。
 
 ## 目录 / Contents
@@ -46,11 +48,15 @@ Gemini API key 可在 <https://aistudio.google.com/apikey> 创建，保存到 `U
 
 ## 用户实验 / User Study
 
+**2026-11-10 问卷流程：** Experiment 在 Post-hoc、During (no feedback)、During (feedback) 各条件的全部试次结束后显示同一份 12 题、1–7 分问卷，全部作答并保存成功后才进入下一条件；Debug 不强制问卷。三个条件问卷保存后，在 VR 面板回答最终比较题 Q1–Q4，再到本机 `127.0.0.1` 网页填写必答开放题 Q5；全部 5 题保存成功后才显示 Experiment complete。网页填写期间保持 Unity 运行，当前面向 PC Editor / Link，不代表 Quest standalone 已验证。问卷独立保存至 `ExperimentData/Experiment/Questionnaires/`（构建版根目录为 `Application.persistentDataPath`，受 `logFolder` 配置影响），每份条件后问卷即时保存；参与者、会话和条件顺序元数据固定，题目不含认知负荷或 NASA-TLX。题目、使用方法及验证步骤见 [项目问卷说明](实验后问卷_项目定制.md)，CSV 22 字段见 [日志字段说明](实验日志字段中文说明.md)。
+
+**Questionnaire flow (2026-11-10):** Experiment requires the same twelve-item, seven-point questionnaire after each correction condition; every item must be answered and successfully saved before continuing. Debug keeps its existing flow. After all three condition forms are saved, participants answer comparative Q1–Q4 in VR, then complete required free-text Q5 in a browser on the same computer. The loopback page (`127.0.0.1`) requires Unity to remain running; this is the PC Editor / Link workflow, not verified Quest standalone support. Experiment completes only after all five comparative answers are saved. Each completed form is an independent CSV under `ExperimentData/Experiment/Questionnaires/`, relative to `Application.persistentDataPath` in a build and configurable through `logFolder`. Metadata preserves the participant, session, condition and experienced order. No cognitive workload or NASA-TLX questions are included. See the [questionnaire and test steps](实验后问卷_项目定制.md) and [CSV field guide](实验日志字段中文说明.md).
+
 **2026-11-09 当前流程更新：** Play 后首先显示 **Debug / Experiment** 两个选项。Debug 保留条件选择菜单、语音状态面板和 VLM 识图调试层；VLM 截图预览固定在房间左侧墙面。Experiment 先显示实验总介绍，再逐页介绍全部条件的操作方法，随后自动按 `Condition Order` 执行，不出现条件选择菜单。每组完成后自动切换到下一条件的操作说明，按 Start 继续；`breakSeconds` 作为此页 Start 的最短等待时间。任务中隐藏进度 / 状态文字，保留 End experiment / Right 结果按钮与无人机的 `DroneDialogUI` 对话气泡。单次任务完成后仍显示不带次数的 Continue 页面，全部条件结束后显示 Experiment complete。所有运行时 UI 使用英文。项目定制的条件后问卷见 [实验后问卷_项目定制.md](实验后问卷_项目定制.md)，流程修改见 [顺序引导流程记录](修改记录/2026-11-09_Experiment顺序引导流程.md)。
 
 **Current flow update (2026-11-09):** Play starts with **Debug / Experiment**. Debug keeps free condition selection and voice/VLM diagnostics; the screenshot preview stays on the left wall. Experiment presents an overview and every condition's instructions before the trials, then follows a snapshot of `Condition Order` automatically without a condition menu. At each transition it selects the next condition and repeats its instructions; Start waits at least `breakSeconds`. Trial status text stays hidden while End experiment, result confirmation and the drone dialogue remain available. Individual trials use Continue; the full sequence ends on Experiment complete. Runtime UI is English. See the [flow change record](修改记录/2026-11-09_Experiment顺序引导流程.md) and [project questionnaire](实验后问卷_项目定制.md).
 
-> **2026-11-04 起的默认实验：三个纠正条件**（详见 `修改记录_2026-11-04.md`）。研究问题：纠正的时机和助手的反馈方式如何影响用户纠正助手错误时的控制感、效率和偏好。三个条件都用 **语音 + 手势**：
+> **2026-11-04 起的默认实验：三个纠正条件**（详见 [2026-11-04 修改记录](修改记录/修改记录_2026-11-04.md)）。研究问题：纠正的时机和助手的反馈方式如何影响用户纠正助手错误时的控制感、效率和偏好。三个条件都用 **语音 + 手势**：
 > - **事后纠正**（Post-hoc，菜单名 Correct afterwards）：无人机工作时不听（按扳机无效）；完成后问 "Done! Is it right?"，参与者说 yes / 竖拇指 / 按 Right √ 确认，或按住扳机说要改什么，无人机重新执行（错的玩具先放回原处）。
 > - **过程中纠正、无反馈**（During, no feedback，Correct on the way）：工作时按住扳机说纠正，无人机不停、不转向、不回答，途中直接改目标。
 > - **过程中纠正、有反馈**（During, feedback，Stop and correct）：按下扳机无人机立刻停下并转向参与者，松开并识别出话后说 "OK, box 5!"，按新目标继续。
@@ -76,7 +82,7 @@ Gemini API key 可在 <https://aistudio.google.com/apikey> 创建，保存到 `U
 - 日志默认写在项目根目录（`UserStudy.logFolder: .`；Editor），播放器构建写在 `Application.persistentDataPath`。每次同时生成原始 CSV 和 `_中文注释.csv` 副本；原始字段名保持英文，中文副本表头写成“中文含义（原始字段名）”，数据行相同。UTF-8 带 BOM，Excel 可直接打开。事件表含时间、位姿、目标、指向、选区、模型输出及纠正定位核对；另每 0.1 秒记录玩具位姿 JSON。试次表记录最终 `toy_correct` / `box_correct`，并在原列末尾追加 `initial_source_name`、`initial_destination_name`、`initial_toy_correct`、`initial_box_correct`、`initial_selection_error`，区分初始误选与最后纠正结果；预期目标未配置时，相应正确性字段为空。预期配置只用于指标记录，不参与选择。字段读法见 [实验日志字段中文说明.md](实验日志字段中文说明.md)。
 - 实验员按键：入口 1 / 2 选择 Debug / Experiment；仅 Debug 条件菜单支持 1 / 2 / 3 / 4 选条件。F6 前进介绍 / 开始任务 / 确认 Right；F7 取消退出确认或使用当前面板的第二按钮。任务中 F9 按两次退出，Experiment 会结束当前实验。按住 F8 = 按住扳机说话。被试编号在 Inspector 的 `UserStudy.participantId` 修改。
 
-**旧输入条件中的停下与纠正 / Legacy stopping and correcting**：旧的 Voice / Gesture / Voice + Gesture 输入条件可以按住扳机说 "stop"（也认 "wait"、"hold on"、"停"、"停下"）、掌心朝无人机举手，或凝视无人机来停下并问 "What's wrong?"。三个默认纠正实验条件不使用这套交互：事后纠正条件在任务完成后确认；过程中无反馈条件不停、不转向、不回答；过程中有反馈条件由按下扳机触发停止。实验条件细节见上文和 `修改记录_2026-11-04.md`。
+**旧输入条件中的停下与纠正 / Legacy stopping and correcting**：旧的 Voice / Gesture / Voice + Gesture 输入条件可以按住扳机说 "stop"（也认 "wait"、"hold on"、"停"、"停下"）、掌心朝无人机举手，或凝视无人机来停下并问 "What's wrong?"。三个默认纠正实验条件不使用这套交互：事后纠正条件在任务完成后确认；过程中无反馈条件不停、不转向、不回答；过程中有反馈条件由按下扳机触发停止。实验条件细节见上文和 [2026-11-04 修改记录](修改记录/修改记录_2026-11-04.md)。
 
 **按住扳机说话 / Hold to talk**（`VoiceManager.holdToTalk`，默认开）：按住左手或右手手柄的扳机（键盘按住 F8）说话，松开就结束；按下时手柄短震，松开时轻震。只有按住期间的话会被听到和转写，不需要说 "Leon"，旁边的人说话、自言自语都不会干扰。命令、回答无人机的提问、说 "stop" 都一样要按住扳机。按下时如果这个手柄的射线正指着面板上的按钮，这一下只按按钮，不开麦克风。日志记 `push_to_talk`（哪个手柄）和 `talk_released`（按了几秒）。关闭 `holdToTalk` 恢复旧方式：麦克风一直听，命令以 "Leon" 开头，按一下右手扳机后 `triggerListenSeconds`（8 s）内的话不需要 "Leon"。
 

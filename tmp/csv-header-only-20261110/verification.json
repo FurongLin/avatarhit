@@ -1,0 +1,19 @@
+{
+  "checkedUtc": "2026-11-10T17:32:38.441527+00:00",
+  "eventsColumns": 68,
+  "commandsColumns": 32,
+  "referenceRows": 100,
+  "referenceContainsOnlyFieldDefinitions": true,
+  "referenceUtf8Bom": true,
+  "englishHeadersUnchanged": true,
+  "englishDataFilesRetained": 12,
+  "englishDataSha256Unchanged": true,
+  "chineseDataDuplicatesRemoved": 12,
+  "bytesRemoved": 1363980926,
+  "build": "dotnet build Assembly-CSharp.csproj --no-restore -p:BuildProjectReferences=false -v:minimal: 0 warnings, 0 errors",
+  "generation": "Invoked compiled production WriteCsvHeaderReference via reflection; checked existing English CSV headers.",
+  "review": "Independent review: English Log and WriteTrial bodies unchanged except removal of Chinese duplicate writes.",
+  "runtimeScope": "No new headset experiment or Unity Play session was run.",
+  "sourceSha256": "3bb37eb2d8247ce730ba05a7bcf9e73801110adf0e7473767cdf3724a27195d5",
+  "referenceSha256": "fb40cd1043b2cf265833f3dd98b749985e036b9b3d46aa2b460ccfcece6b25df"
+}

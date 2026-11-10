@@ -1,0 +1,89 @@
+--- before/SceneVision.cs
++++ after/SceneVision.cs
+@@ -244,6 +244,7 @@
+         private Ray bottomRight;
+         private Ray topLeft;
+         private Ray topRight;
++        private Matrix4x4 worldToClip;
+         private Vector3 forward;
+         private bool hasSelectionRegion;
+         private Ray selectionRegionAxis;
+@@ -256,6 +257,7 @@
+ 
+         public CapturedView(Camera camera, bool regionActive, Vector3 regionCenter, float regionAngle)
+         {
++            worldToClip = camera.projectionMatrix * camera.worldToCameraMatrix;
+             forward = camera.cameraToWorldMatrix.MultiplyVector(Vector3.back).normalized;
+             bottomLeft = camera.ViewportPointToRay(new Vector3(0f, 0f, 0f), Camera.MonoOrStereoscopicEye.Mono);
+             bottomRight = camera.ViewportPointToRay(new Vector3(1f, 0f, 0f), Camera.MonoOrStereoscopicEye.Mono);
+@@ -271,6 +273,20 @@
+             if (!HasValidDepth(bottomLeft) || !HasValidDepth(bottomRight) ||
+                 !HasValidDepth(topLeft) || !HasValidDepth(topRight))
+                 throw new System.InvalidOperationException("Invalid camera capture rays. Check the camera projection.");
++        }
++
++        public bool TryProjectPoint(Vector3 world, out Vector2 imagePoint)
++        {
++            imagePoint = default;
++            Vector4 clip = worldToClip * new Vector4(world.x, world.y, world.z, 1f);
++            if (!(clip.w > 0f) || float.IsInfinity(clip.w))
++                return false;
++            float x = (clip.x / clip.w + 1f) * .5f;
++            float y = (clip.y / clip.w + 1f) * .5f;
++            if (!(x >= 0f && x <= 1f && y >= 0f && y <= 1f))
++                return false;
++            imagePoint = new Vector2(x * CoordinateScale, (1f - y) * CoordinateScale);
++            return true;
+         }
+ 
+         public Ray ViewportPointToRay(float x, float y)
+@@ -947,7 +963,39 @@
+             "right and y increases downward; follow the requested JSON field or array order. The robot-relative words " +
+             "describe which object to select, while its point remains an image location. " +
+             "This reference describes the drone at the moment THIS image was captured; use it for this " +
+-            "request even if the drone turns later.]";
++            "request even if the drone turns later.]" + DescribeHeldToyReference(camera);
++    }
++
++    // Captured with the image. A returning wrong toy can still be held after taskSource changes.
++    string DescribeHeldToyReference(Camera camera)
++    {
++        if (robotMove == null || !robotMove.HoldsObject)
++            return string.Empty;
++        Transform held = returnedToy != null && IsHeld(returnedToy) ? returnedToy :
++            taskSource != null && IsHeld(taskSource) ? taskSource : null;
++        if (held == null)
++            return string.Empty;
++        Vector3 centre = TrySeenBounds(held, out Bounds bounds) ? bounds.center : held.position;
++        string location = "projected centre " + DescribeImagePoint(camera, centre);
++        if (gestures != null)
++        {
++            Vector3 ground = new Vector3(centre.x, gestures.selectionFloorHeight, centre.z);
++            location += "; ground reference directly beneath it " + DescribeImagePoint(camera, ground);
++        }
++        return " [Held toy in THIS image: the drone holds the " + FriendlyName(held) + ", " + location + ". " +
++            "If 'it' or 'this toy' has no other named or pointed referent, use this held toy. Use its CURRENT horizontal " +
++            "position, not its former pickup position. It remains a spatial reference; 'another' selects a different toy. " +
++            "For unqualified front/back/left/right of this toy, apply the supplied drone directions at the toy's ground " +
++            "reference. If the user explicitly means the toy's own facing, use its visible face/orientation instead; " +
++            "the toy's model axes are not supplied as evidence of its facing. Positions use 0-1000 image coordinates.]";
++    }
++
++    static string DescribeImagePoint(Camera camera, Vector3 world)
++    {
++        Vector3 at = camera.WorldToViewportPoint(world, Camera.MonoOrStereoscopicEye.Mono);
++        if (at.z <= 0f || at.x < 0f || at.x > 1f || at.y < 0f || at.y > 1f)
++            return "outside the image";
++        return "x=" + Mathf.RoundToInt(at.x * CoordinateScale) + ", y=" + Mathf.RoundToInt((1f - at.y) * CoordinateScale);
+     }
+ 
+     // Wording only: include both components for an oblique heading, without filtering any candidate.
+@@ -1629,7 +1677,7 @@
+         {
+             commandFailureReported = true;
+             Debug.LogWarning("[SceneVision] Correction not made: \"" + command + "\". " + reason);
+-            CorrectionFailed(reason);
++            CorrectionFailed(reason, true);
+             return;
+         }
+         if (pendingCommand)

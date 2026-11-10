@@ -1,0 +1,21 @@
+--- before/VisionDebugOverlay.cs
++++ after/VisionDebugOverlay.cs
+@@ -13,7 +13,7 @@
+     private static readonly Vector2 PanelSize = new Vector2(440f, 550f);
+     private static readonly Vector2 ImageSize = new Vector2(408f, 306f);
+ 
+-    [Tooltip("The VLM screenshot and diagnostic panel is pinned to this world-space anchor (the left wall in the study " +
++    [Tooltip("The VLM screenshot and diagnostic panel is pinned to this world-space anchor (the wall behind the user's starting position in the study " +
+         "scene). Found by name when empty; without it the panel follows the headset or uses a screen overlay.")]
+     [SerializeField] private Transform headsetAnchor;
+     private const string HeadsetAnchorName = "Vision Panel Anchor";
+@@ -345,7 +345,8 @@
+         RectTransform rect = previewCanvas.GetComponent<RectTransform>();
+         if (worldSpace)
+         {
+-            // Prefer the fixed left-wall anchor in the study scene. If it is absent in another scene, follow the headset.
++            // Prefer the fixed rear-wall anchor in the study scene. Its local -Z (the readable canvas front) faces the room.
++            // If it is absent in another scene, follow the headset.
+             Transform parent = headsetAnchor != null ? headsetAnchor : camera.transform;
+             if (!uiInWorldSpace || previewCanvas.transform.parent != parent)
+             {

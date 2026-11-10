@@ -1,0 +1,346 @@
+{
+  "executedAtUtc": "2026-11-10T16:18:44.4167588Z",
+  "mode": "reflection against built production Assembly-CSharp.dll; no copied algorithm",
+  "assemblyPath": "C:\\Users\\65679\\rotate avatar\\Temp\\bin\\Debug\\Assembly-CSharp.dll",
+  "assemblySha256": "46f0119fd79d13b75596d36fe50b25110f92376a412bb892fe8988aa3c63430a",
+  "passed": 56,
+  "failed": 0,
+  "tests": [
+    {
+      "name": "Existential is not a place: There\u0027s another one in front of you.",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Existential is not a place: There\u2019s another one in front of you.",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Existential is not a place: There is another one in front of you.",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Existential is not a place: There are two bears in front of it.",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Existential is not a place: There was another one.",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Existential is not a place: There were two bears.",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Put it there retains destination routing",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Put it here retains destination routing",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Put this bear there retains destination routing",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Put this one there retains destination routing",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Bring the other bear here retains destination routing",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Another one overrides previous box=true",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "The other one overrides previous box=true",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "A different toy overrides previous box=true",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Named bear overrides previous box=true",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Toy in front of box is source location",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Explicit box keeps destination",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Explicit destination overrides source relation",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Another toy with explicit box keeps destination",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "This box remains destination",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Target clause excludes reference category: in front of",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Target clause excludes reference category: behind",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Target clause excludes reference category: left of",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Target clause excludes reference category: right of",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Target clause excludes reference category: to the left of",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Target clause excludes reference category: on the right side of",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Target clause excludes reference category: next to",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Target clause excludes reference category: near",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Target clause excludes reference category: beside",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Target clause excludes reference category: between",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Target clause excludes reference category: above",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Target clause excludes reference category: below",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Target clause excludes reference category: under",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Target clause excludes reference category: over",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Target clause excludes reference category: closest to",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Target clause keeps explicit bear and excludes robot reference",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Original bear command preserves named target clause",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Target clause handles missing text",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Category outranks more model hits",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Nonmatching category cannot beat matching category",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Model hits outrank distance within category",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Fewer model hits cannot beat nearer distance",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Distance breaks same category and hit count",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Exact tie preserves earlier candidate",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Projection front centre -\u003E 500,500",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Projection behind camera rejected",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Projection zero depth rejected",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Projection left edge -\u003E 0,500",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Projection right edge -\u003E 1000,500",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Projection top edge -\u003E 500,0",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Projection bottom edge -\u003E 500,1000",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Projection outside left rejected",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Projection outside right rejected",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Projection outside top rejected",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Projection outside bottom rejected",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Projection NaN rejected",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    }
+  ]
+}

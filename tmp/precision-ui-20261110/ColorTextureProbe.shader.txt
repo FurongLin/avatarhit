@@ -1,0 +1,11 @@
+Shader "Hidden/ColorTextureProbe"
+{
+    Properties
+    {
+        _BaseMap("Base map", 2D) = "white" {}
+        _MainTex("Legacy map", 2D) = "white" {}
+        _BaseColor("Base color", Color) = (1,1,1,1)
+        _Color("Legacy color", Color) = (1,1,1,1)
+    }
+    SubShader { Pass { Color (1,1,1,1) } }
+}

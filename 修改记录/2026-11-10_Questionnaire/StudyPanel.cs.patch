@@ -1,0 +1,47 @@
+--- before/StudyPanel.cs
++++ after/StudyPanel.cs
+@@ -5,7 +5,7 @@
+ using UnityEngine.UI;
+ using UnityEngine.XR;
+ 
+-// A panel of the user study: a title, a few lines of text and up to four buttons. In the headset it floats where it
++// A panel of the user study: a title, instructions and an action row or a matrix of choices. In the headset it floats where it
+ // was placed (relative to the eyes when shown, within reach) and stays there. A button is pressed by touching it with a
+ // fingertip, or with a controller's tip, or from afar with a ray (PanelPointers: a controller's trigger, a hand's
+ // pinch); on a flat screen it is clicked with the mouse. A button can also have a key,
+@@ -175,6 +175,8 @@
+         Paint(-1);
+     }
+ 
++    public void RequireTouchRelease() => armed = false;
++
+     // Shows the panel with this text and these buttons, placed afresh in front of the user.
+     public void Show(Transform viewer, HandGestureInput handInput, string titleText, string bodyText, params Button[] buttonSpecs)
+     {
+@@ -182,8 +184,6 @@
+         hands = handInput;
+         if (canvas == null)
+             Build();
+-        foreach (RowView view in contentRows)
+-            view.root.gameObject.SetActive(false);
+         SetContent(titleText, bodyText, buttonSpecs);
+         canvas.gameObject.SetActive(true);
+         ApplyMode(Headset);
+@@ -194,6 +194,8 @@
+     {
+         if (canvas == null)
+             Build();
++        foreach (RowView view in contentRows)
++            view.root.gameObject.SetActive(false);
+         title.text = titleText ?? string.Empty;
+         body.text = bodyText ?? string.Empty;
+         body.gameObject.SetActive(!string.IsNullOrEmpty(bodyText));
+@@ -399,7 +401,7 @@
+         for (int i = 0; i < backgrounds.Count; i++)
+             backgrounds[i].color = i == pressedButton ? PressedColor
+                 : i >= specs.Length || !ready || !specs[i].enabled ? WaitingColor
+-                : i == hovered ? HoverColor : specs[i].selected ? SelectedColor : ButtonColor;
++                : specs[i].selected ? SelectedColor : i == hovered ? HoverColor : ButtonColor;
+     }
+ 
+     void ApplyMode(bool headset)

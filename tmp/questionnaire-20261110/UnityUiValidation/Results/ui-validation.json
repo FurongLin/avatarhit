@@ -1,0 +1,226 @@
+{
+    "unityVersion": "6000.3.8f1",
+    "utc": "2026-11-10T19:18:17.4703329Z",
+    "scope": "Real Unity Play Mode in an isolated minimal project; actual Canvas, uGUI, Input System, and copied questionnaire source files. Mouse events are synthetic Input System events; button callbacks run through StudyPanel.Update.",
+    "limitation": "Only HandGestureInput.GetIndexTips and OVRManager.instance/isUserPresent are stubbed. No XR, microphone, drone task, or original-main-scene validation. Web source is compiled; HTTP behaviour is validated separately.",
+    "passed": 42,
+    "failed": 0,
+    "checks": [
+        {
+            "name": "condition_initial_progress",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "condition_submit_disabled_initially",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "condition_previous_disabled_initially",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "condition_page_1_text_fits",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "condition_page_1_panel_fits_screen",
+            "detail": "panel=(1100.00, 533.94), screen=640x480",
+            "passed": true
+        },
+        {
+            "name": "condition_page_1_usable_button_sizes",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "mouse_rating_selection",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "mouse_rating_change",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "selected_answer_visually_distinct",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "next_page",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "previous_page_preserves_answer",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "condition_page_1_text_fits",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "condition_page_1_panel_fits_screen",
+            "detail": "panel=(1100.00, 533.94), screen=640x480",
+            "passed": true
+        },
+        {
+            "name": "condition_page_1_usable_button_sizes",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "condition_page_2_text_fits",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "condition_page_2_panel_fits_screen",
+            "detail": "panel=(1100.00, 533.94), screen=640x480",
+            "passed": true
+        },
+        {
+            "name": "condition_page_2_usable_button_sizes",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "condition_page_3_text_fits",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "condition_page_3_panel_fits_screen",
+            "detail": "panel=(1100.00, 533.94), screen=640x480",
+            "passed": true
+        },
+        {
+            "name": "condition_page_3_usable_button_sizes",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "condition_page_4_text_fits",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "condition_page_4_panel_fits_screen",
+            "detail": "panel=(1100.00, 533.94), screen=640x480",
+            "passed": true
+        },
+        {
+            "name": "condition_page_4_usable_button_sizes",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "all_twelve_condition_answers",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "last_page_next_disabled",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "submit_emits_once",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "duplicate_submit_blocked",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "save_failure_retry_keeps_answers",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "hidden_panel_refuses_input",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "final_two_pages",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "final_continue_disabled_initially",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "final_page_1_text_fits",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "final_page_1_panel_fits_screen",
+            "detail": "panel=(1100.00, 429.94), screen=640x480",
+            "passed": true
+        },
+        {
+            "name": "final_page_1_usable_button_sizes",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "comparison_options_recorded",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "final_next_page",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "final_page_2_text_fits",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "final_page_2_panel_fits_screen",
+            "detail": "panel=(1100.00, 429.94), screen=640x480",
+            "passed": true
+        },
+        {
+            "name": "final_page_2_usable_button_sizes",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "four_choices_allow_web_handoff",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "web_handoff_event",
+            "detail": "",
+            "passed": true
+        },
+        {
+            "name": "comparison_data_not_changed_by_handoff",
+            "detail": "",
+            "passed": true
+        }
+    ],
+    "screenshots": [
+        "condition_page_1.png",
+        "condition_page_4_complete.png",
+        "final_page_1.png",
+        "final_page_2_complete.png"
+    ]
+}

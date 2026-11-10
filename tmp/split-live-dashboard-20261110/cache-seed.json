@@ -1,0 +1,7 @@
+{
+  "sessions_by_mode": 8,
+  "trials": 27,
+  "timeline_events": 259,
+  "source": "tmp/condition-dashboard-20261110/dashboard_data.json",
+  "note": "Only event-detail cache; report aggregates always read mode-specific commands.csv."
+}

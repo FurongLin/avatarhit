@@ -119,7 +119,7 @@ public partial class SceneVision
     private const string MarkedLabel = "√", PointedLabel = "?", PlaceLabel = "↓";
     // Words that leave the place ("there", "that box") or the toy ("this", "it") to the finger.
     private static readonly Regex PlaceDeixis = new Regex(
-        @"\b(?:here|there)\b|\b(?:this|that)\s+box\b|这里|那里|这儿|那儿|(?:这|那)个?[盒箱]", RegexOptions.IgnoreCase);
+        @"\b(?:here|there)\b(?!['’]s\b|\s+(?:is|are|was|were)\b)|\b(?:this|that)\s+box\b|这里|那里|这儿|那儿|(?:这|那)个?[盒箱]", RegexOptions.IgnoreCase);
     private static readonly Regex ObjectDeixis = new Regex(
         @"\b(?:this|that|these|those|it)\b(?!\s+box)|(?:这|那)个(?![盒箱])|它", RegexOptions.IgnoreCase);
     // What else people call the toys, by the name the drone has for them (FriendlyName).

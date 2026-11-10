@@ -1,0 +1,108 @@
+diff --git "a/C:\\Users\\65679\\rotate avatar\\tmp\\csv-header-only-20261110\\UserStudy.before.cs.txt" "b/C:\\Users\\65679\\rotate avatar\\Assets\\script\\UserStudy.cs"
+index 1ba2443..fc654aa 100644
+--- "a/C:\\Users\\65679\\rotate avatar\\tmp\\csv-header-only-20261110\\UserStudy.before.cs.txt"	
++++ "b/C:\\Users\\65679\\rotate avatar\\Assets\\script\\UserStudy.cs"	
+@@ -248,7 +248,7 @@ sealed class ToySampleSet
+     float nextStateSampleAt;
+     const float StateSampleSeconds = .1f;
+     readonly List<ToyPose> startPoses = new List<ToyPose>();
+-    StreamWriter events, trials, eventsChinese, trialsChinese;
++    StreamWriter events, trials;
+ 
+     // Spoken and typed commands count only while the participant is on a command, not on a panel.
+     public bool AcceptsCommands => stage == Stage.Command;
+@@ -1278,12 +1278,28 @@ void OnInteraction(string kind, string detail)
+         ["initial_selection_error"] = "首次选择是否有错误（yes/no）"
+     };
+ 
+-    static string TranslateCsvHeader(string header)
++    // One shared schema reference; never copy participant rows into this file.
++    static void WriteCsvHeaderReference(string folder, string eventHeader, string trialHeader)
++    {
++        var reference = new StringBuilder();
++        reference.AppendLine("file_type,column_index,english_title,chinese_title");
++        AppendCsvHeaderReference(reference, "events", eventHeader);
++        AppendCsvHeaderReference(reference, "commands", trialHeader);
++        string path = Path.Combine(folder, "header_translation.csv");
++        string contents = reference.ToString();
++        if (!File.Exists(path) || File.ReadAllText(path, Encoding.UTF8) != contents)
++            File.WriteAllText(path, contents, new UTF8Encoding(true));
++    }
++
++    static void AppendCsvHeaderReference(StringBuilder reference, string fileType, string header)
+     {
+         string[] fields = header.Split(',');
+         for (int i = 0; i < fields.Length; i++)
+-            fields[i] = (CsvHeaderNames.TryGetValue(fields[i], out string chinese) ? chinese : "其他字段") + "（" + fields[i] + "）";
+-        return string.Join(",", fields);
++        {
++            string chinese = CsvHeaderNames.TryGetValue(fields[i], out string name) ? name : "其他字段";
++            reference.AppendLine(fileType + "," + (i + 1).ToString(CultureInfo.InvariantCulture) + "," +
++                Csv(fields[i]) + "," + Csv(chinese));
++        }
+     }
+ 
+     static string ResolveLogDirectory(string root, string configuredFolder)
+@@ -1326,10 +1342,7 @@ void OpenLogs()
+             trials = new StreamWriter(Path.Combine(folder, id + "_" + stamp + "_commands.csv"), false, new UTF8Encoding(true)) { AutoFlush = true };
+             events.WriteLine(eventHeader);
+             trials.WriteLine(trialHeader);
+-            eventsChinese = new StreamWriter(Path.Combine(folder, id + "_" + stamp + "_events_中文注释.csv"), false, new UTF8Encoding(true)) { AutoFlush = true };
+-            trialsChinese = new StreamWriter(Path.Combine(folder, id + "_" + stamp + "_commands_中文注释.csv"), false, new UTF8Encoding(true)) { AutoFlush = true };
+-            eventsChinese.WriteLine(TranslateCsvHeader(eventHeader));
+-            trialsChinese.WriteLine(TranslateCsvHeader(trialHeader));
++            WriteCsvHeaderReference(folder, eventHeader, trialHeader);
+             Debug.Log("[UserStudy] Logging to " + folder);
+         }
+         catch (Exception exception)
+@@ -1397,7 +1410,6 @@ void Log(string kind, string detail)
+         columns.Add(kind == "state_sample" ? Csv(ToyStateJson()) : string.Empty);
+         string row = string.Join(",", columns.ToArray());
+         events.WriteLine(row);
+-        eventsChinese?.WriteLine(row);
+     }
+ 
+     static bool IsUtteranceEvent(string kind)
+@@ -1502,7 +1514,6 @@ void WriteTrial(string result)
+             initialToyCorrect, initialBoxCorrect, initialError
+         });
+         trials.WriteLine(row);
+-        trialsChinese?.WriteLine(row);
+     }
+ 
+     // "yes" / "no" when the experimenter named what was meant and the command finished; empty otherwise.
+@@ -1521,9 +1532,7 @@ void CloseLogs()
+     {
+         events?.Dispose();
+         trials?.Dispose();
+-        eventsChinese?.Dispose();
+-        trialsChinese?.Dispose();
+-        events = trials = eventsChinese = trialsChinese = null;
++        events = trials = null;
+     }
+ 
+     void Disconnect()
+
+diff --git "a/C:\\Users\\65679\\rotate avatar\\tmp\\csv-header-only-20261110\\README_CN.before.txt" "b/C:\\Users\\65679\\rotate avatar\\ExperimentData\\README_CN.txt"
+index 5a2cdf6..d0f4e0f 100644
+--- "a/C:\\Users\\65679\\rotate avatar\\tmp\\csv-header-only-20261110\\README_CN.before.txt"	
++++ "b/C:\\Users\\65679\\rotate avatar\\ExperimentData\\README_CN.txt"	
+@@ -3,10 +3,16 @@
+ 现有实验记录已集中归档到本目录。以后 Unity Editor 中运行实验，也会自动写入这里。
+ 打包后的程序写入应用 persistentDataPath 下的 ExperimentData 文件夹。
+ 
+-同一次会话共四个文件，参与者编号和时间戳相同：
++同一次会话只保存两个英文表头的数据文件，参与者编号和时间戳相同：
+ *_events.csv：事件、语音、状态采样、选物过程及失败原因。
+ *_commands.csv：每次任务的完成状态、耗时和计数汇总。
+-*_events_中文注释.csv、*_commands_中文注释.csv：对应的中文表头版本。
++不再生成 *_events_中文注释.csv、*_commands_中文注释.csv 数据副本。
++
++header_translation.csv：所有会话共用的一份表头中英文对照表，不包含任何实验数据。
++file_type：对应 events 或 commands 文件。
++column_index：该字段在对应数据文件中的列号，从 1 开始。
++english_title：英文表头；chinese_title：中文含义。
++后续运行沿用这一份对照表；字段变化时更新，不按会话重复创建。
+ 
+ 本次完整实验的文件前缀：P01_20261110_164626_859。
+ 原始数据内容与文件名保持不变。

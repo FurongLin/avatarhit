@@ -1,0 +1,531 @@
+{
+  "run": "P01_20261110_162157_612_events.csv",
+  "scope": "Read-only log/source/material diagnosis; no source changes.",
+  "summary": {
+    "corrections": 4,
+    "correction_estimate_execution": 3,
+    "precise_consensus": 1,
+    "correction_kept_task": 0
+  },
+  "findings": [
+    {
+      "events": [
+        757,
+        772,
+        776,
+        777
+      ],
+      "cause": "First localization labeled pink bear, retry drifted to brown bear. Each had one valid hit. Estimation retained category but not the pink constraint and selected the brown Teddy at (1.024665,0.030053,-0.330336)."
+    },
+    {
+      "events": [
+        1008,
+        1009,
+        1010
+      ],
+      "cause": "The only precise correction had 2/3 votes for Teddy (6), whose scene materials are pink."
+    },
+    {
+      "events": [
+        1213,
+        1230,
+        1234,
+        1235
+      ],
+      "cause": "Behind-you correction had no valid matching hits; estimate selected cream Teddy (3), losing the continuing pink constraint."
+    },
+    {
+      "events": [
+        1415,
+        1416,
+        1433,
+        1434,
+        1436,
+        1437
+      ],
+      "cause": "Four points reached pink Teddy (2), but the first correction had permanently rejected it. Estimate selected cream Teddy (11) instead."
+    }
+  ],
+  "scene_material_evidence": {
+    "Teddy (2)": {
+      "color": "pink",
+      "materials": [
+        "KR_E8B4C8_0.10.mat",
+        "KR_F5DDE6_0.10.mat"
+      ]
+    },
+    "Teddy (6)": {
+      "color": "pink",
+      "materials": [
+        "KR_E8B4C8_0.10.mat",
+        "KR_F5DDE6_0.10.mat"
+      ]
+    },
+    "Teddy (3)": {
+      "color": "cream",
+      "materials": [
+        "KR_F0D9A8_0.10.mat",
+        "KR_F8EED8_0.10.mat"
+      ]
+    },
+    "Teddy (11)": {
+      "color": "cream",
+      "materials": [
+        "KR_F0D9A8_0.10.mat",
+        "KR_F8EED8_0.10.mat"
+      ]
+    }
+  },
+  "direction_caution": "At correction execution poses, selected brown Teddy was left, Teddy (3) was behind, and Teddy (11) only slightly left but mainly in front. These are not capture-time checks; do not claim every direction was reversed.",
+  "box_four_to_one": {
+    "events": [
+      281,
+      468,
+      469,
+      507
+    ],
+    "root_cause": "PinExplicitDestination receives AppendClarification combined text, including Robot question box 1. TryExplicitCorrectionDestination takes suffix starting at original into the box for...; TryNumberedBoxIn uses first BoxNumberInText.Match, which finds the robot question box 1 before the latest user box four. Robot-generated wording is therefore misclassified as an explicit user destination.",
+    "source_functions": [
+      "SceneVision.FindObject -> AppendClarification -> PinExplicitDestination",
+      "SceneVisionCorrections.TryExplicitCorrectionDestination -> TryNumberedBoxIn",
+      "SceneVisionShowing.RecordReply"
+    ],
+    "reconstructed_relevant_combined_text": "Original transfer command: Put the pink bear into the box for...\nClarification conversation:\nRobot question: Is this the destination (box 1)?\nUser clarification: No, I mean the box four.",
+    "first_numbered_box_match_using_production_first_alternative": "box 1",
+    "suggested_scope": "Parse explicit destination from latest raw user utterance before building combined history; a source-location box reference must remain distinct."
+  },
+  "events": [
+    {
+      "event_id": "233",
+      "time_utc": "2026-11-10T16:22:25.253Z",
+      "event": "command",
+      "detail": "Voice (trigger held): Put the pink bear into the box for...",
+      "source_name": "",
+      "destination_name": "",
+      "model_object_label": "",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "281",
+      "time_utc": "2026-11-10T16:22:30.222Z",
+      "event": "candidate",
+      "detail": "box 1",
+      "source_name": "",
+      "destination_name": "",
+      "model_object_label": "pink teddy bear",
+      "model_object_x": "520",
+      "model_object_y": "830",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "468",
+      "time_utc": "2026-11-10T16:22:50.529Z",
+      "event": "command",
+      "detail": "Voice clarification: No, I mean the box four.",
+      "source_name": "",
+      "destination_name": "",
+      "model_object_label": "pink teddy bear",
+      "model_object_x": "520",
+      "model_object_y": "830",
+      "selection_region_active": "0"
+    },
+    {
+      "event_id": "469",
+      "time_utc": "2026-11-10T16:22:50.531Z",
+      "event": "destination_pinned",
+      "detail": "box 1; source=explicit user destination",
+      "source_name": "",
+      "destination_name": "",
+      "model_object_label": "pink teddy bear",
+      "model_object_x": "520",
+      "model_object_y": "830",
+      "selection_region_active": "0"
+    },
+    {
+      "event_id": "503",
+      "time_utc": "2026-11-10T16:22:53.859Z",
+      "event": "selection_region_failed",
+      "detail": "Could not find pink bear inside the pointing region.",
+      "source_name": "",
+      "destination_name": "",
+      "model_object_label": "",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "0"
+    },
+    {
+      "event_id": "504",
+      "time_utc": "2026-11-10T16:22:53.862Z",
+      "event": "region_execution_fallback",
+      "detail": "target=Teddy (2); Uncertain broad-region execution choice; named category preferred; distance from floor-circle centre=0.343 m. The model did not identify a verified target point.; description=pink bear",
+      "source_name": "",
+      "destination_name": "",
+      "model_object_label": "",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "0"
+    },
+    {
+      "event_id": "505",
+      "time_utc": "2026-11-10T16:22:53.863Z",
+      "event": "source_estimate_execution",
+      "detail": "Uncertain broad-region execution choice; named category preferred; distance from floor-circle centre=0.343 m. The model did not identify a verified target point.; destination=Grid_Unit_01",
+      "source_name": "",
+      "destination_name": "",
+      "model_object_label": "",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "0"
+    },
+    {
+      "event_id": "507",
+      "time_utc": "2026-11-10T16:22:53.875Z",
+      "event": "initial_selection",
+      "detail": "source=Teddy (2); destination=Grid_Unit_01",
+      "source_name": "Teddy (2)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "0"
+    },
+    {
+      "event_id": "732",
+      "time_utc": "2026-11-10T16:23:17.569Z",
+      "event": "command",
+      "detail": "Voice (trigger held): Note this one, another one on the left.",
+      "source_name": "Teddy (2)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "734",
+      "time_utc": "2026-11-10T16:23:17.576Z",
+      "event": "correction_intent",
+      "detail": "target=toy; differentToy=True; words=Note this one, another one on the left.",
+      "source_name": "Teddy (2)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "735",
+      "time_utc": "2026-11-10T16:23:17.576Z",
+      "event": "correction_source_rejected",
+      "detail": "Teddy (2)",
+      "source_name": "Teddy (2)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "757",
+      "time_utc": "2026-11-10T16:23:19.782Z",
+      "event": "correction_primary_point",
+      "detail": "pixel=(450.0, 720.0); label=pink bear",
+      "source_name": "Teddy (2)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "772",
+      "time_utc": "2026-11-10T16:23:20.852Z",
+      "event": "correction_primary_point",
+      "detail": "pixel=(568.0, 692.0); label=brown bear",
+      "source_name": "Teddy (2)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "776",
+      "time_utc": "2026-11-10T16:23:20.864Z",
+      "event": "correction_estimate_execution",
+      "detail": "Estimated toy=Teddy; area=pointing circle; user category match=True; model point hits=1; remaining ties use model pixel proximity. This is an execution estimate, not a verified VLM identification.; localizationMiss=The visible target points did not agree on one matching toy. (568.0, 692.0) reached Teddy (matching); (547.0, 670.0) reached - (no-hit); (583.0, 715.0) reached - (no-hit)",
+      "source_name": "Teddy (2)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "777",
+      "time_utc": "2026-11-10T16:23:20.865Z",
+      "event": "corrected",
+      "detail": "while working (stopped), candidate estimate: toy Teddy (2) -> Teddy",
+      "source_name": "Teddy",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "979",
+      "time_utc": "2026-11-10T16:23:41.665Z",
+      "event": "command",
+      "detail": "Voice (trigger held): Not this one. Pick up this pink bear.",
+      "source_name": "Teddy",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "981",
+      "time_utc": "2026-11-10T16:23:41.669Z",
+      "event": "correction_intent",
+      "detail": "target=toy; differentToy=False; words=Not this one. Pick up this pink bear.",
+      "source_name": "Teddy",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "982",
+      "time_utc": "2026-11-10T16:23:41.669Z",
+      "event": "correction_source_rejected",
+      "detail": "Teddy",
+      "source_name": "Teddy",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "1004",
+      "time_utc": "2026-11-10T16:23:43.780Z",
+      "event": "correction_primary_point",
+      "detail": "pixel=(508.0, 796.0); label=pink bear",
+      "source_name": "Teddy",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "1008",
+      "time_utc": "2026-11-10T16:23:43.781Z",
+      "event": "correction_point_consensus",
+      "detail": "Teddy (6); hits=2/3",
+      "source_name": "Teddy",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "1009",
+      "time_utc": "2026-11-10T16:23:43.781Z",
+      "event": "correction_target_resolved",
+      "detail": "toy=Teddy (6); label=pink bear",
+      "source_name": "Teddy",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "pink bear",
+      "model_object_x": "508",
+      "model_object_y": "796",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "1010",
+      "time_utc": "2026-11-10T16:23:43.783Z",
+      "event": "corrected",
+      "detail": "while working (stopped), model: toy Teddy -> Teddy (6)",
+      "source_name": "Teddy (6)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "pink bear",
+      "model_object_x": "508",
+      "model_object_y": "796",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "1188",
+      "time_utc": "2026-11-10T16:24:02.277Z",
+      "event": "command",
+      "detail": "Voice (trigger held): Not this one, pick up this one which is behind you.",
+      "source_name": "Teddy (6)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "pink bear",
+      "model_object_x": "508",
+      "model_object_y": "796",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "1190",
+      "time_utc": "2026-11-10T16:24:02.283Z",
+      "event": "correction_intent",
+      "detail": "target=toy; differentToy=False; words=Not this one, pick up this one which is behind you.",
+      "source_name": "Teddy (6)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "pink bear",
+      "model_object_x": "508",
+      "model_object_y": "796",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "1191",
+      "time_utc": "2026-11-10T16:24:02.283Z",
+      "event": "correction_source_rejected",
+      "detail": "Teddy (6)",
+      "source_name": "Teddy (6)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "pink bear",
+      "model_object_x": "508",
+      "model_object_y": "796",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "1213",
+      "time_utc": "2026-11-10T16:24:04.377Z",
+      "event": "correction_primary_point",
+      "detail": "pixel=(523.0, 522.0); label=pink bear",
+      "source_name": "Teddy (6)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "pink bear",
+      "model_object_x": "508",
+      "model_object_y": "796",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "1230",
+      "time_utc": "2026-11-10T16:24:05.712Z",
+      "event": "correction_primary_point",
+      "detail": "pixel=(492.0, 568.0); label=pink bear",
+      "source_name": "Teddy (6)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "pink bear",
+      "model_object_x": "508",
+      "model_object_y": "796",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "1234",
+      "time_utc": "2026-11-10T16:24:05.730Z",
+      "event": "correction_estimate_execution",
+      "detail": "Estimated toy=Teddy (3); area=pointing circle; user category match=True; model point hits=0; remaining ties use model pixel proximity. This is an execution estimate, not a verified VLM identification.; localizationMiss=The visible target points did not agree on one matching toy. (492.0, 568.0) reached - (no-hit); (470.0, 550.0) reached - (no-hit); (510.0, 580.0) reached Top (12) (outside-region)",
+      "source_name": "Teddy (6)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "1235",
+      "time_utc": "2026-11-10T16:24:05.732Z",
+      "event": "corrected",
+      "detail": "while working (stopped), candidate estimate: toy Teddy (6) -> Teddy (3)",
+      "source_name": "Teddy (3)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "1388",
+      "time_utc": "2026-11-10T16:24:21.777Z",
+      "event": "command",
+      "detail": "Voice (trigger held): No, pick up the pink bear on the left of you.",
+      "source_name": "Teddy (3)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "1390",
+      "time_utc": "2026-11-10T16:24:21.781Z",
+      "event": "correction_intent",
+      "detail": "target=toy; differentToy=False; words=No, pick up the pink bear on the left of you.",
+      "source_name": "Teddy (3)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "1391",
+      "time_utc": "2026-11-10T16:24:21.781Z",
+      "event": "correction_source_rejected",
+      "detail": "Teddy (3)",
+      "source_name": "Teddy (3)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "1414",
+      "time_utc": "2026-11-10T16:24:24.016Z",
+      "event": "correction_primary_point",
+      "detail": "pixel=(390.0, 785.0); label=pink bear",
+      "source_name": "Teddy (3)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "1432",
+      "time_utc": "2026-11-10T16:24:25.378Z",
+      "event": "correction_primary_point",
+      "detail": "pixel=(382.0, 770.0); label=pink bear",
+      "source_name": "Teddy (3)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "1436",
+      "time_utc": "2026-11-10T16:24:25.398Z",
+      "event": "correction_estimate_execution",
+      "detail": "Estimated toy=Teddy (11); area=pointing circle; user category match=True; model point hits=0; remaining ties use model pixel proximity. This is an execution estimate, not a verified VLM identification.; localizationMiss=The visible target points did not agree on one matching toy. (382.0, 770.0) reached Teddy (2) (rejected-source-instance); (395.0, 760.0) reached Teddy (2) (rejected-source-instance); (370.0, 780.0) reached - (no-hit)",
+      "source_name": "Teddy (3)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    },
+    {
+      "event_id": "1437",
+      "time_utc": "2026-11-10T16:24:25.398Z",
+      "event": "corrected",
+      "detail": "while working (stopped), candidate estimate: toy Teddy (3) -> Teddy (11)",
+      "source_name": "Teddy (11)",
+      "destination_name": "Grid_Unit_01",
+      "model_object_label": "teddy",
+      "model_object_x": "",
+      "model_object_y": "",
+      "selection_region_active": "1"
+    }
+  ]
+}

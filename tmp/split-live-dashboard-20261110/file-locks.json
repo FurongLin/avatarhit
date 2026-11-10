@@ -1,0 +1,16 @@
+{
+  "target": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_164626_859_commands.csv",
+  "query": "Windows Restart Manager, read-only",
+  "processes": [
+    {
+      "pid": 50484,
+      "application_name": "Microsoft Excel",
+      "service_name": "",
+      "application_type": 1,
+      "application_status": 1,
+      "terminal_session_id": 5,
+      "restartable": true
+    }
+  ],
+  "actions_taken": "None: no process or handle was closed; no restart/shutdown requested."
+}

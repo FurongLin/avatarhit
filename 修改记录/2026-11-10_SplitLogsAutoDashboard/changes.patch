@@ -1,0 +1,208 @@
+diff --git "a/C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\UserStudy.before.cs.txt" "b/C:\\Users\\65679\\rotate avatar\\Assets\\script\\UserStudy.cs"
+index fc654aa..0d74c8d 100644
+--- "a/C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\UserStudy.before.cs.txt"	
++++ "b/C:\\Users\\65679\\rotate avatar\\Assets\\script\\UserStudy.cs"	
+@@ -157,8 +157,8 @@ public class StudyTask
+     public Vector3 menuButtonPlacement = new Vector3(-.4f, -.15f, .38f);
+ 
+     private const string DefaultLogFolder = "ExperimentData";
+-    [Tooltip("Folder for CSV logs, relative to the project in the Editor or persistent data in a build. " +
+-        "Empty or legacy '.' settings use ExperimentData.")]
++    [Tooltip("Root folder for logs, relative to the project in the Editor or persistent data in a build. " +
++        "Debug and Experiment use separate subfolders. Empty or legacy '.' settings use ExperimentData.")]
+     public string logFolder = DefaultLogFolder;
+ 
+     [Tooltip("The object with the panels' texts and button delay (Study UI Settings). Empty: the first in the scene, " +
+@@ -249,6 +249,7 @@ sealed class ToySampleSet
+     const float StateSampleSeconds = .1f;
+     readonly List<ToyPose> startPoses = new List<ToyPose>();
+     StreamWriter events, trials;
++    StudyDashboardReport dashboardReport;
+ 
+     // Spoken and typed commands count only while the participant is on a command, not on a panel.
+     public bool AcceptsCommands => stage == Stage.Command;
+@@ -408,6 +409,9 @@ void ShowExperimentIntroduction()
+ 
+     void SetInterfaceMode(InterfaceMode mode)
+     {
++        // Finish the old writers before a new mode can open its own session.
++        if (interfaceMode != mode)
++            CloseLogs();
+         interfaceMode = mode;
+         bool debug = mode == InterfaceMode.Debug;
+         // This only toggles the experimenter's voice/VLM diagnostics. DroneDialogUI belongs to the drone
+@@ -1317,7 +1321,8 @@ void OpenLogs()
+         try
+         {
+             string root = Application.isEditor ? Directory.GetParent(Application.dataPath).FullName : Application.persistentDataPath;
+-            string folder = ResolveLogDirectory(root, logFolder);
++            string logRoot = ResolveLogDirectory(root, logFolder);
++            string folder = Path.Combine(logRoot, IsDebugMode ? "Debug" : "Experiment");
+             Directory.CreateDirectory(folder);
+             string id = Regex.Replace(participantId ?? string.Empty, @"[^\w-]", "_");
+             string stamp = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff", CultureInfo.InvariantCulture);
+@@ -1342,7 +1347,8 @@ void OpenLogs()
+             trials = new StreamWriter(Path.Combine(folder, id + "_" + stamp + "_commands.csv"), false, new UTF8Encoding(true)) { AutoFlush = true };
+             events.WriteLine(eventHeader);
+             trials.WriteLine(trialHeader);
+-            WriteCsvHeaderReference(folder, eventHeader, trialHeader);
++            WriteCsvHeaderReference(logRoot, eventHeader, trialHeader);
++            InitializeDashboard(logRoot);
+             Debug.Log("[UserStudy] Logging to " + folder);
+         }
+         catch (Exception exception)
+@@ -1410,6 +1416,13 @@ void Log(string kind, string detail)
+         columns.Add(kind == "state_sample" ? Csv(ToyStateJson()) : string.Empty);
+         string row = string.Join(",", columns.ToArray());
+         events.WriteLine(row);
++        if (dashboardReport != null)
++        {
++            try { dashboardReport.RecordEvent(kind, row); }
++            catch (Exception exception) { Debug.LogWarning("[UserStudy] Cannot update dashboard events: " + exception.Message); }
++        }
++        if (kind == "command_done" || kind == "experiment_complete" || kind == "experiment_exit" || kind == "exit_to_menu")
++            PublishDashboard();
+     }
+ 
+     static bool IsUtteranceEvent(string kind)
+@@ -1514,6 +1527,9 @@ void WriteTrial(string result)
+             initialToyCorrect, initialBoxCorrect, initialError
+         });
+         trials.WriteLine(row);
++        // Completed trials publish after command_done, so that event is included too.
++        if (!completed)
++            PublishDashboard();
+     }
+ 
+     // "yes" / "no" when the experimenter named what was meant and the command finished; empty otherwise.
+@@ -1528,11 +1544,38 @@ static string Csv(string value)
+         return value.IndexOfAny(new[] { ',', '"' }) >= 0 ? "\"" + value.Replace("\"", "\"\"") + "\"" : value;
+     }
+ 
++    void InitializeDashboard(string logRoot)
++    {
++        try
++        {
++            TextAsset template = Resources.Load<TextAsset>("StudyDashboardTemplate");
++            if (template == null)
++                throw new FileNotFoundException("StudyDashboardTemplate resource is missing.");
++            dashboardReport = new StudyDashboardReport(logRoot, IsDebugMode ? "debug" : "experiment", logSessionId, template.text);
++            PublishDashboard();
++        }
++        catch (Exception exception)
++        {
++            // Report errors must never interrupt the primary CSV recording.
++            Debug.LogWarning("[UserStudy] Cannot initialize the dashboard: " + exception.Message);
++        }
++    }
++
++    void PublishDashboard()
++    {
++        if (dashboardReport == null)
++            return;
++        try { dashboardReport.Publish(); }
++        catch (Exception exception) { Debug.LogWarning("[UserStudy] Cannot refresh the dashboard; CSV logging continues: " + exception.Message); }
++    }
++
+     void CloseLogs()
+     {
+         events?.Dispose();
+         trials?.Dispose();
+         events = trials = null;
++        PublishDashboard();
++        dashboardReport = null;
+     }
+ 
+     void Disconnect()
+
+diff --git "a/C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\README_CN.before.txt" "b/C:\\Users\\65679\\rotate avatar\\ExperimentData\\README_CN.txt"
+index d0f4e0f..a7c2517 100644
+--- "a/C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\README_CN.before.txt"	
++++ "b/C:\\Users\\65679\\rotate avatar\\ExperimentData\\README_CN.txt"	
+@@ -1,7 +1,13 @@
+ 实验 CSV 保存目录
+ 
+-现有实验记录已集中归档到本目录。以后 Unity Editor 中运行实验，也会自动写入这里。
+-打包后的程序写入应用 persistentDataPath 下的 ExperimentData 文件夹。
++本目录按运行模式保存记录：
++Debug/：调试记录。
++Experiment/：正式实验记录。
++Analysis/condition_dashboard.html：固定的交互图表入口。
++打包后的程序使用应用 persistentDataPath 下相同的 ExperimentData 目录结构。
++
++选择不同模式时会关闭旧日志，并在对应目录建立新会话，避免一份日志混入两种模式。
++历史混合会话已按事件边界拆分；分目录内保留原文件名、session_id 和 event_id。
+ 
+ 同一次会话只保存两个英文表头的数据文件，参与者编号和时间戳相同：
+ *_events.csv：事件、语音、状态采样、选物过程及失败原因。
+@@ -14,5 +20,10 @@ column_index：该字段在对应数据文件中的列号，从 1 开始。
+ english_title：英文表头；chinese_title：中文含义。
+ 后续运行沿用这一份对照表；字段变化时更新，不按会话重复创建。
+ 
+-本次完整实验的文件前缀：P01_20261110_164626_859。
+-原始数据内容与文件名保持不变。
++这次完整实验的文件前缀：P01_20261110_164626_859，正式任务在 Experiment/，开头调试任务在 Debug/。
++原有数据行内容保持不变。
++
++后续每个任务结束并保存后，Unity 自动更新 Analysis/condition_dashboard.html。
++直接打开同一个 HTML，或在浏览器按 F5 刷新，即可查看最新已保存任务，无需手动生成。
++正在进行的任务结束后才纳入统计。手动复制 CSV 不会触发 Unity 的自动更新。
++Analysis/.cache 只存精简的事件详情缓存；统计数值始终从原始 commands.csv 读取。
+
+diff --git "a/C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\analysis_readme.before.txt" "b/C:\\Users\\65679\\rotate avatar\\ExperimentData\\Analysis\\使用说明.txt"
+index 43551e8..9d835ac 100644
+--- "a/C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\analysis_readme.before.txt"	
++++ "b/C:\\Users\\65679\\rotate avatar\\ExperimentData\\Analysis\\使用说明.txt"	
+@@ -2,12 +2,17 @@
+ 
+ 双击 condition_dashboard.html，在浏览器中打开。所有图表和数据均已内嵌，可离线使用。
+ 
+-默认显示 P01_20261110_164626_859 会话的 15 个正式实验任务，排除同一会话开头的 3 条调试记录。可切换会话、模式和 condition；点击任务查看事件明细。
++默认显示最近已有任务记录的正式实验会话。可切换会话、模式和 condition；点击任务查看事件明细。
++原始数据在上一级的 Debug/ 与 Experiment/ 两个目录中分开保存。
+ 
+ 目前真正的首次选错率、最终正确率无法计算：日志中的预期目标及正确性评分均为空。页面的“发生纠正的任务占比”是观测指标，不代表真正选错率；没有纠正也不能证明没有选错。
+ 
+ “接受纠正次数”来自 corrected 事件，不表示最终物体或盒子已经正确。“执行失败”来自 cannot_execute/task_failed，可以发生在最后完成的任务中。completed 只代表流程结束，不代表正确率 100%。
+ 
+-这是一份已有记录的交互快照，不会自动读取以后新生成的 CSV。筛选只改变显示，不修改原始实验数据。当前仅 P01 一个参与者，不据此推断统计显著性。
++以后做完一个任务、记录保存后，Unity 会自动更新同一个 condition_dashboard.html。
++重新打开，或在已打开的页面按 F5，就能看到新的已保存记录；不需要手动生成 HTML。
++正在进行的任务结束后才纳入。手动复制 CSV 不会触发自动更新。
++筛选只改变显示，不修改原始实验数据。当前仅 P01 一个参与者，不据此推断统计显著性。
+ 
+-原始数据：本目录上一级的 *_commands.csv；模式区分、关键事件和计数核对来自对应 *_events.csv。原始文件均保留不变。
++原始数据：上一级 Debug/、Experiment/ 中的 *_commands.csv 与 *_events.csv。
++历史混合记录已分目录，原数据行内容保持不变。Analysis/.cache 仅保存查看详情所需的少量事件，统计以原始 commands.csv 为准。
+
+diff --git "a/C:\\Users\\65679\\rotate avatar\\tmp\\condition-dashboard-20261110\\dashboard.template.html" "b/C:\\Users\\65679\\rotate avatar\\Assets\\Resources\\StudyDashboardTemplate.txt"
+index 8267eb1..9f6ee64 100644
+--- "a/C:\\Users\\65679\\rotate avatar\\tmp\\condition-dashboard-20261110\\dashboard.template.html"	
++++ "b/C:\\Users\\65679\\rotate avatar\\Assets\\Resources\\StudyDashboardTemplate.txt"	
+@@ -17,7 +17,7 @@
+ <main class="wrap">
+  <header class="mast">
+   <div><div class="eyebrow">HUMAN–ROBOT INTERACTION / EXPERIMENT REVIEW</div><h1>实验条件 · 交互分析</h1><p>比较三个 condition 的纠正、执行失败与任务耗时，点击图表回看具体任务。</p></div>
+-  <div class="snapshot"><strong>本地数据快照</strong><span id="snapshot-time"></span><div style="margin-top:8px"><span class="pill">离线可用 · 不自动接入新日志</span></div></div>
++  <div class="snapshot"><strong>最新已保存任务</strong><span id="snapshot-time"></span><div style="margin-top:8px"><span class="pill">任务保存后自动更新 · 按 F5 查看</span></div></div>
+  </header>
+  <section class="panel controls" aria-label="数据筛选">
+   <div class="filter-row">
+@@ -64,7 +64,7 @@
+    <div><h3>纠正与失误分别计算</h3><p>发生纠正的任务：corrections + late_corrections + unclear_corrections &gt; 0。每个任务只计一次；此占比反映纠正行为，不能代替真实选错率。</p><div class="formula">真实首次选错率 = initial_selection_error 为 yes 的任务数 ÷ 该字段为 yes / no 的任务数</div><p style="margin-top:7px">空白不进入评分分母。最终错误率使用 toy_correct / box_correct：任一 no 记错，至少一项有评分才纳入；只评一项的任务会单独注明。</p></div>
+    <div><h3>纠正与失败计数</h3><ul><li>已接受：corrected；未理解 / 未执行：correction_unclear、correction_failed；过晚：correction_too_late。</li><li>执行失败：cannot_execute、task_failed。一条任务可能失败后恢复，因此 completed 不代表从未失败，也不等于目标正确。</li><li>纠正次数是系统事件计数，不是所有纠正性话语的完整计数。同一次交互可能产生过晚与已接受事件，三类次数不能相加解释为独立纠正尝试次数。</li></ul></div>
+    <div><h3>耗时的起点与终点</h3><p>seconds 从 command_start 到试次结束，包含交互和等待。Post-hoc 在参与者确认后结束，During 条件在任务完成时结束。first_correction_s 从第一次 task_started 起算，到首次已接受纠正，不能当作从试次开始计时。</p></div>
+-   <div><h3>范围与解释</h3><p>默认选择最近会话的正式实验；根据事件日志的 experiment_start 区间识别正式实验，其余记录推定为调试。顶部筛选影响全部统计；任务搜索、异常筛选与图表点击只影响明细。数据快照不会自动读取新增日志。</p><p style="margin-top:7px">当前完整实验来自 P01，每个条件 5 个任务。这是描述性结果，不作显著性或因果推断。</p></div>
++   <div><h3>范围与更新</h3><p>默认选择最近有任务记录的正式实验会话。Debug 与 Experiment 分目录保存，模式以来源目录为准；历史混合记录按事件边界拆分。顶部筛选影响全部统计；任务搜索、异常筛选与图表点击只影响明细。</p><p style="margin-top:7px">Unity 每次保存已结束任务后自动更新这份报告，重新打开或按 F5 即可看到新记录；正在进行的任务结束后才纳入。当前样本量显示在图表中，结果仅作描述性观察，不作显著性或因果推断。</p></div>
+   </div><div class="sources" id="sources"></div>
+  </details>
+  <footer class="footer"><span>原始实验 CSV 保持不变 · 所有比例按当前筛选重新计算</span><span>数据缺失始终显示 N/A</span></footer>
+@@ -120,7 +120,7 @@ function exportSummary(){const summaries=getSummaries(getFilteredTrials()),heade
+ $('session-filter').innerHTML='<option value="all">全部会话</option>'+sessionIds.map(id=>{const sessionRows=rows.filter(r=>r.session_id===id),count=sessionRows.filter(r=>r.mode==='experiment').length;return `<option value="${esc(id)}">${esc(id)}${count?' · 正式 '+count+' 个任务':' · 调试 / 其他'}</option>`;}).join('');$('session-filter').value=defaultSession;
+ $('condition-filters').insertAdjacentHTML('beforeend',conditions.map(c=>`<label class="condition-chip"><input type="checkbox" data-condition="${esc(c)}" checked><i class="dot" style="background:${color(c)}"></i><span>${esc(label(c))}</span></label>`).join(''));
+ const latest=Math.max(0,...rows.map(r=>Date.parse(r.started_utc)+(number(r.seconds)||0)*1000).filter(Number.isFinite));$('snapshot-time').textContent=latest?new Date(latest).toISOString().replace('T',' ').slice(0,19)+' UTC':'时间未记录';
+-$('sources').innerHTML='<strong>源文件</strong><br>'+sessionIds.map(id=>{const s=(DATA.sessions||[]).find(x=>(x.id||x.session_id)===id)||{};return esc(s.command_file||id+'_commands.csv')+'；'+esc(s.event_file||id+'_events.csv');}).join('<br>')+'<br><br>字段含义：ExperimentData/header_translation.csv。模式识别及指标定义来自项目 UserStudy.cs 与对应事件日志。';
++$('sources').innerHTML='<strong>源文件（相对于 ExperimentData）</strong><br>'+(DATA.sessions||[]).map(s=>esc(s.command_file)+'；'+esc(s.event_file)).join('<br>')+'<br><br>字段含义：header_translation.csv。统计读取各模式目录的 commands.csv；事件缓存仅用于任务详情，不参与改写原始计数。';
+ ['session-filter','mode-filter','result-filter'].forEach(id=>$(id).addEventListener('change',()=>{detailCondition=null;render();}));['metric-select','correction-scale','trend-metric'].forEach(id=>$(id).addEventListener('change',render));$('condition-filters').addEventListener('change',e=>{const c=e.target.dataset.condition;if(!c)return;e.target.checked?selectedConditions.add(c):selectedConditions.delete(c);detailCondition=null;render();});$('trial-search').addEventListener('input',renderDetails);$('detail-kind').addEventListener('change',renderDetails);$('clear-detail-condition').addEventListener('click',()=>{detailCondition=null;renderDetails();});$('export-summary').addEventListener('click',exportSummary);$('close-dialog').addEventListener('click',()=>$('trial-dialog').close());$('trial-dialog').addEventListener('click',e=>{if(e.target===$('trial-dialog')){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close();}});
+ document.addEventListener('click',e=>{const bar=e.target.closest('[data-detail-condition]');if(bar){detailCondition=bar.dataset.detailCondition;renderDetails();$('detail-title').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});}const point=e.target.closest('[data-task]');if(point)showTask(point.dataset.task);});document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('circle[data-task]')){e.preventDefault();showTask(e.target.dataset.task);}});
+ window.dashboardApi={getFilteredTrials,aggregate,render,getSummaries:()=>getSummaries(getFilteredTrials()),getDetailTrials,showTask,data:DATA};

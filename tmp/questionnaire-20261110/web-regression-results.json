@@ -1,0 +1,26 @@
+﻿{
+  "passed": true,
+  "check_count": 20,
+  "checks": [
+    "Browser waits for all four comparative choices",
+    "HttpListener starts on Windows loopback without elevation: ",
+    "Only loopback is bound and the URL has an unguessable token",
+    "Unity continues updating after the browser gains focus",
+    "Reopening the same questionnaire retains the server and token",
+    "Page contains only the requested Q5 and no participant metadata",
+    "Browser responses disable external resources and referral disclosure",
+    "Requests without a valid token are rejected",
+    "Blank comments are rejected without invoking save",
+    "Comments longer than 4,000 characters are rejected",
+    "Cross-origin submissions are rejected",
+    "POST waits for save confirmation and invokes callback only in main-thread Update",
+    "Concurrent submissions cannot create duplicate save callbacks",
+    "Browser form decoding preserves Unicode, quotes, commas and line breaks",
+    "A failed CSV write is shown as failure rather than success",
+    "A failed submission can retry and 4,000 Unicode characters save through the actual CSV layer",
+    "Reloaded page can retrieve confirmed save status",
+    "Repeated browser submit after save returns receipt without duplicate data",
+    "Closing clears URL and restores the previous background setting",
+    "Closing releases the listening socket"
+  ]
+}

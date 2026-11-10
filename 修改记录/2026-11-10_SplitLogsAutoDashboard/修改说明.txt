@@ -1,0 +1,24 @@
+﻿Debug 与正式实验分目录，HTML 随已保存任务自动更新
+
+用户要求
+把 Debug 和正式实验数据分别放进不同文件夹；希望新实验后直接打开或刷新同一个 HTML 就能看到新数据。
+
+已完成
+1. ExperimentData/Debug 保存调试 CSV；ExperimentData/Experiment 保存正式实验 CSV。
+2. 历史 6 会话的 12 个 CSV 已整理为 Debug 12 个、Experiment 4 个。共 27 条任务无重复、无遗漏，其中 Debug 11、Experiment 16。最近完整实验仍为 15 条，三个 condition 各 5 条；另一条是早期放弃任务。
+3. 混合历史文件按原运行模式拆分。原 session_id、event_id、字段内容保留；用各分区按原顺序重组后，SHA256 与每个原文件完全一致。根目录只留一份 header_translation.csv。
+4. UserStudy 切换模式时先关闭旧 writer，下一次打开写入对应子目录；每个模式保持 events/commands 两个英文 CSV，字段和计数不变。
+5. 新增 StudyDashboardReport 与 Resources/StudyDashboardTemplate.txt。任务保存后自动更新固定的 ExperimentData/Analysis/condition_dashboard.html。每次只扫描很小的 commands CSV，并使用 Analysis/.cache 下按模式分开的精简事件缓存，不扫描巨大状态采样文件。
+6. 数据内嵌在更新后的 HTML 中，离线打开即可；新任务结束保存后，打开同一个 HTML 或按 F5 可看到新记录。HTML 本身不扫描文件夹，手动复制 CSV 不会触发 Unity 自动更新。正在进行的任务尚无汇总行，结束后才纳入。
+7. 报告采用原子替换，生成异常保留旧 HTML；报告异常不会中断原始 CSV 写入。统计以 commands CSV 为准，事件缓存只用于查看详情。
+
+验证
+Unity 工程 dotnet 编译：0 警告、0 错误。
+报告导出器独立检查 25 项通过，包含追加任务、模式隔离、去重、引号/BOM/空值、原子写入和失败保留旧报告。
+实际历史数据 HTML 浏览器检查 33 项通过。
+专门验证固定同一 URL：临时数据新增一条任务并发布后，页面刷新由 1 条变为 2 条，纠正次数 0 变为 2；Debug 的 9 次纠正仍独立显示。未把测试数据放入 ExperimentData。
+独立复核模式切换、退出、OnDestroy、刷盘与发布顺序通过。未重新进行头显实验。
+
+过程记录
+迁移时旧 commands CSV 被 Excel 占用，已告知用户；用户关闭后，最后一个旧副本已安全清理。
+只更新日志与报告功能，没有修改无人机行为、场景布局或 VLM 设置。

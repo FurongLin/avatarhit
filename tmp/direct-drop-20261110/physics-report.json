@@ -1,0 +1,369 @@
+{
+    "scope": "Synthetic Unity physics; direct production placement-state entry, not end-to-end flight or VLM",
+    "utc": "2026-11-10T17:25:32.5452886Z",
+    "passed": true,
+    "cases": [
+        {
+            "name": "box wall blocks lowering",
+            "checks": [
+                {
+                    "name": "expected sweep detection",
+                    "passed": true,
+                    "detail": "reason=The winch lowering path is blocked by NumberedBox/Right_Wall."
+                },
+                {
+                    "name": "blocked lowering begins opening",
+                    "passed": true,
+                    "detail": "OpenClaw"
+                },
+                {
+                    "name": "winch freezes at current cable",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "release preserves current pose",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "release proceeds to retract",
+                    "passed": true,
+                    "detail": "RetractClaw"
+                },
+                {
+                    "name": "drop task completes",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "drop has no task failed event",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "toy detached from claw",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "dynamic gravity restored",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "not rolled back to original position",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "colliders remain enabled",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "physics produces a downward fall",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "remains near destination after physics",
+                    "passed": true,
+                    "detail": "(-0.291, 0.150, 0.005)"
+                },
+                {
+                    "name": "no physical fall through room floor",
+                    "passed": true,
+                    "detail": ""
+                }
+            ],
+            "statuses": [
+                "Dropping object at destination: The winch lowering path is blocked by NumberedBox/Right_Wall.",
+                "Object released above destination; physical landing is not yet confirmed",
+                "Object released above destination. Retracting claw",
+                "Task completed"
+            ],
+            "beforeRelease": {
+                "x": 0.0,
+                "y": 1.2000000476837159,
+                "z": 0.0
+            },
+            "afterRelease": {
+                "x": 0.0,
+                "y": 1.2000000476837159,
+                "z": 0.0
+            },
+            "afterPhysics": {
+                "x": -0.29137861728668215,
+                "y": 0.15000000596046449,
+                "z": 0.00493385037407279
+            }
+        },
+        {
+            "name": "previous toy blocks lowering",
+            "checks": [
+                {
+                    "name": "expected sweep detection",
+                    "passed": true,
+                    "detail": "reason=The winch lowering path is blocked by PreviousToy."
+                },
+                {
+                    "name": "blocked lowering begins opening",
+                    "passed": true,
+                    "detail": "OpenClaw"
+                },
+                {
+                    "name": "winch freezes at current cable",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "release preserves current pose",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "release proceeds to retract",
+                    "passed": true,
+                    "detail": "RetractClaw"
+                },
+                {
+                    "name": "drop task completes",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "drop has no task failed event",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "toy detached from claw",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "dynamic gravity restored",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "not rolled back to original position",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "colliders remain enabled",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "physics produces a downward fall",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "remains near destination after physics",
+                    "passed": true,
+                    "detail": "(0.000, 0.550, 0.000)"
+                },
+                {
+                    "name": "no physical fall through room floor",
+                    "passed": true,
+                    "detail": ""
+                }
+            ],
+            "statuses": [
+                "Dropping object at destination: The winch lowering path is blocked by PreviousToy.",
+                "Object released above destination; physical landing is not yet confirmed",
+                "Object released above destination. Retracting claw",
+                "Task completed"
+            ],
+            "beforeRelease": {
+                "x": 0.0,
+                "y": 1.2000000476837159,
+                "z": 0.0
+            },
+            "afterRelease": {
+                "x": 0.0,
+                "y": 1.2000000476837159,
+                "z": 0.0
+            },
+            "afterPhysics": {
+                "x": 0.0000022229949081520319,
+                "y": 0.550000011920929,
+                "z": 0.0000011001784514519387
+            }
+        },
+        {
+            "name": "clear normal lowering",
+            "checks": [
+                {
+                    "name": "expected sweep detection",
+                    "passed": true,
+                    "detail": "reason="
+                },
+                {
+                    "name": "clear path starts normal lowering",
+                    "passed": true,
+                    "detail": "LowerToPlace"
+                },
+                {
+                    "name": "normal lowering then opens",
+                    "passed": true,
+                    "detail": "OpenClaw"
+                },
+                {
+                    "name": "release preserves current pose",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "release proceeds to retract",
+                    "passed": true,
+                    "detail": "RetractClaw"
+                },
+                {
+                    "name": "drop task completes",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "drop has no task failed event",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "toy detached from claw",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "dynamic gravity restored",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "not rolled back to original position",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "colliders remain enabled",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "physics produces a downward fall",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "remains near destination after physics",
+                    "passed": true,
+                    "detail": "(0.000, 0.150, 0.000)"
+                },
+                {
+                    "name": "no physical fall through room floor",
+                    "passed": true,
+                    "detail": ""
+                }
+            ],
+            "statuses": [
+                "Lowering object onto destination",
+                "Opening claw",
+                "Object placed. Retracting claw",
+                "Task completed"
+            ],
+            "beforeRelease": {
+                "x": 0.0,
+                "y": 0.16000008583068849,
+                "z": 0.0
+            },
+            "afterRelease": {
+                "x": 0.0,
+                "y": 0.16000008583068849,
+                "z": 0.0
+            },
+            "afterPhysics": {
+                "x": -5.12749309677929e-8,
+                "y": 0.15000000596046449,
+                "z": -2.751683503277036e-8
+            }
+        },
+        {
+            "name": "cancel held toy at current pose",
+            "checks": [
+                {
+                    "name": "cancel retains current world position",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "cancel is no longer busy",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "cancel still reports cancellation failure",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "toy detached from claw",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "dynamic gravity restored",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "not rolled back to original position",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "colliders remain enabled",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "physics produces a downward fall",
+                    "passed": true,
+                    "detail": ""
+                },
+                {
+                    "name": "remains near destination after physics",
+                    "passed": true,
+                    "detail": "(0.000, 0.150, 0.000)"
+                },
+                {
+                    "name": "no physical fall through room floor",
+                    "passed": true,
+                    "detail": ""
+                }
+            ],
+            "statuses": [
+                "Task failed: test cancellation"
+            ],
+            "beforeRelease": {
+                "x": 0.0,
+                "y": 1.2000000476837159,
+                "z": 0.0
+            },
+            "afterRelease": {
+                "x": 0.0,
+                "y": 1.2000000476837159,
+                "z": 0.0
+            },
+            "afterPhysics": {
+                "x": -1.803828268975849e-7,
+                "y": 0.15000000596046449,
+                "z": -2.5923654334292225e-7
+            }
+        }
+    ],
+    "exception": ""
+}

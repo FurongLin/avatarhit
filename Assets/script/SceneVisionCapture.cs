@@ -242,7 +242,9 @@ public partial class SceneVision
                 camera.Render();
             var capture = new ViewCapture
             {
-                view = new CapturedView(camera, regionActive, regionCenter, regionAngle),
+                view = new CapturedView(camera, regionActive, regionCenter, regionAngle,
+                    robotMove != null ? robotMove.transform : null,
+                    returnedToy != null && IsHeld(returnedToy) ? returnedToy : taskSource),
                 droneNote = DescribeDrone(camera),
                 selectionRegionActive = regionActive,
                 selectionRegionCenter = regionCenter,

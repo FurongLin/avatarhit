@@ -1,0 +1,76 @@
+{
+  "checkedAtUtc": "2026-11-10T16:35:52.080441Z",
+  "mode": "Reflection against production regex and static parsing methods, plus read-only review of FindObject/PinExplicitDestination call site. No Unity scene or physics test.",
+  "assemblySha256": "9ff3b04a90524bf1bc175b454fb8f788b9ad8d4d187eaa8201257036fc716b4a",
+  "sceneVisionSourceSha256": "77ae29912889afe72451391d7ad63d8ac520e257864146df155fb16ce8113bbe",
+  "codeReview": {
+    "latestUserWordsCapturedAfterTrim": true,
+    "pinUsesLatestRawWords": true,
+    "pinGuardsSourceLocation": true,
+    "result": "The latest user\u0027s raw words are retained before history concatenation. Pinning reads only those words; source-location box references remain excluded unless a separate explicit destination is present."
+  },
+  "passed": 6,
+  "failed": 0,
+  "tests": [
+    {
+      "name": "Old combined history reproduces robot-question box 1",
+      "input": "Original transfer command: Put the pink bear into the box for...\nClarification conversation:\nRobot question: Is this the destination (box 1)?\nUser clarification: No, I mean the box four.",
+      "explicitBox": true,
+      "sourceLocation": false,
+      "matchedText": "box 1",
+      "expected": "1",
+      "actual": "1",
+      "passed": true
+    },
+    {
+      "name": "Latest raw user clarification resolves box four",
+      "input": "No, I mean the box four.",
+      "explicitBox": false,
+      "sourceLocation": false,
+      "matchedText": "box four",
+      "expected": "four",
+      "actual": "four",
+      "passed": true
+    },
+    {
+      "name": "Explicit numeric latest user destination",
+      "input": "No, into box 4.",
+      "explicitBox": true,
+      "sourceLocation": false,
+      "matchedText": "box 4",
+      "expected": "4",
+      "actual": "4",
+      "passed": true
+    },
+    {
+      "name": "Front-of-box source relation does not pin destination",
+      "input": "Take the bear in front of box four.",
+      "explicitBox": false,
+      "sourceLocation": true,
+      "matchedText": "box four",
+      "expected": "blocked-source-location",
+      "actual": "blocked-source-location",
+      "passed": true
+    },
+    {
+      "name": "Next-to-box source relation does not pin destination",
+      "input": "Take the bear next to box four.",
+      "explicitBox": false,
+      "sourceLocation": true,
+      "matchedText": "box four",
+      "expected": "blocked-source-location",
+      "actual": "blocked-source-location",
+      "passed": true
+    },
+    {
+      "name": "Explicit destination survives a separate source reference",
+      "input": "Take the bear in front of box four into box five.",
+      "explicitBox": true,
+      "sourceLocation": false,
+      "matchedText": "box five",
+      "expected": "five",
+      "actual": "five",
+      "passed": true
+    }
+  ]
+}

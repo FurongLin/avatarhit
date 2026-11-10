@@ -244,6 +244,10 @@ public partial class SceneVision : MonoBehaviour
         private Ray bottomRight;
         private Ray topLeft;
         private Ray topRight;
+        private Matrix4x4 worldToClip;
+        private bool hasDroneReference, hasToyReference;
+        private Vector3 dronePosition, droneForward, droneRight, referenceToyPosition;
+        private Vector3 userPosition, userForward, userRight;
         private Vector3 forward;
         private bool hasSelectionRegion;
         private Ray selectionRegionAxis;
@@ -253,9 +257,23 @@ public partial class SceneVision : MonoBehaviour
 
         public bool HasSelectionRegion => hasSelectionRegion;
         public Vector3 SelectionRegionCenter => selectionFloorCenter;
+        public Vector3 SearchAnchor => hasSelectionRegion ? selectionFloorCenter : hasToyReference ? referenceToyPosition : dronePosition;
 
-        public CapturedView(Camera camera, bool regionActive, Vector3 regionCenter, float regionAngle)
+        public CapturedView(Camera camera, bool regionActive, Vector3 regionCenter, float regionAngle,
+            Transform drone = null, Transform referenceToy = null)
         {
+            hasDroneReference = drone != null;
+            hasToyReference = referenceToy != null;
+            dronePosition = drone != null ? drone.position : Vector3.zero;
+            droneForward = drone != null ? Vector3.ProjectOnPlane(drone.forward, Vector3.up).normalized : Vector3.zero;
+            droneRight = drone != null ? Vector3.ProjectOnPlane(drone.right, Vector3.up).normalized : Vector3.zero;
+            referenceToyPosition = referenceToy != null
+                ? TrySeenBounds(referenceToy, out Bounds referenceBounds) ? referenceBounds.center : referenceToy.position
+                : Vector3.zero;
+            userPosition = camera.transform.position;
+            userForward = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up).normalized;
+            userRight = Vector3.ProjectOnPlane(camera.transform.right, Vector3.up).normalized;
+            worldToClip = camera.projectionMatrix * camera.worldToCameraMatrix;
             forward = camera.cameraToWorldMatrix.MultiplyVector(Vector3.back).normalized;
             bottomLeft = camera.ViewportPointToRay(new Vector3(0f, 0f, 0f), Camera.MonoOrStereoscopicEye.Mono);
             bottomRight = camera.ViewportPointToRay(new Vector3(1f, 0f, 0f), Camera.MonoOrStereoscopicEye.Mono);
@@ -271,6 +289,37 @@ public partial class SceneVision : MonoBehaviour
             if (!HasValidDepth(bottomLeft) || !HasValidDepth(bottomRight) ||
                 !HasValidDepth(topLeft) || !HasValidDepth(topRight))
                 throw new System.InvalidOperationException("Invalid camera capture rays. Check the camera projection.");
+        }
+
+        public bool TryProjectPoint(Vector3 world, out Vector2 imagePoint)
+        {
+            imagePoint = default;
+            Vector4 clip = worldToClip * new Vector4(world.x, world.y, world.z, 1f);
+            if (!(clip.w > 0f) || float.IsInfinity(clip.w))
+                return false;
+            float x = (clip.x / clip.w + 1f) * .5f;
+            float y = (clip.y / clip.w + 1f) * .5f;
+            if (!(x >= 0f && x <= 1f && y >= 0f && y <= 1f))
+                return false;
+            imagePoint = new Vector2(x * CoordinateScale, (1f - y) * CoordinateScale);
+            return true;
+        }
+
+        // Spatial ranking uses the pose captured with the image, not the pose after a model response.
+        public bool TryMatchDirection(string reference, string direction, Vector3 candidate, out bool matches)
+        {
+            matches = false;
+            if (reference != "user" && (!hasDroneReference || (reference == "toy" && !hasToyReference)))
+                return false;
+            Vector3 origin = reference == "user" ? userPosition : reference == "toy" ? referenceToyPosition : dronePosition;
+            Vector3 ahead = reference == "user" ? userForward : droneForward;
+            Vector3 right = reference == "user" ? userRight : droneRight;
+            Vector3 axis = direction == "left" ? -right : direction == "right" ? right :
+                direction == "back" ? -ahead : ahead;
+            if (axis.sqrMagnitude < .5f)
+                return false;
+            matches = Vector3.Dot(Vector3.ProjectOnPlane(candidate - origin, Vector3.up), axis) > .03f;
+            return true;
         }
 
         public Ray ViewportPointToRay(float x, float y)
@@ -592,6 +641,7 @@ public partial class SceneVision : MonoBehaviour
             return;
         }
         userCommand = userCommand.Trim();
+        string latestUserWords = userCommand;
         // The correction study: words while the drone works on a task, or waits to hear whether it got it right, correct
         // that task (SceneVisionCorrections).
         if (TryCorrect(userCommand))
@@ -708,7 +758,8 @@ public partial class SceneVision : MonoBehaviour
 
         objectLabel = destinationLabel = NotSelected;
         PinPointed(pointed);
-        PinExplicitDestination(userCommand);
+        // Only the latest user's words can pin a box. A robot's question in the dialogue is not an instruction.
+        PinExplicitDestination(latestUserWords);
         StartVisionStep(userCommand, CaptureAndAsk(userCommand), "Command received. Checking the scene...");
         Say("Let me see...");
     }
@@ -839,8 +890,9 @@ public partial class SceneVision : MonoBehaviour
 
     void PinExplicitDestination(string command)
     {
-        if (!TryExplicitCorrectionDestination(command, out string destinationWords) ||
-            !TryNumberedBoxIn(destinationWords, null, out Transform box, out Vector3 floor))
+        bool explicitDestination = TryExplicitCorrectionDestination(command, out string destinationWords);
+        if ((!explicitDestination && BoxNumberIsSourceLocation(command)) ||
+            !TryNumberedBoxIn(explicitDestination ? destinationWords : command, null, out Transform box, out Vector3 floor))
             return;
         pinnedDestination = box;
         pinnedDestinationPoint = floor;
@@ -919,19 +971,67 @@ public partial class SceneVision : MonoBehaviour
               " in this image (0-1000 from its top-left corner)"
             : "is not in this image (it is " + (at.z <= 0f ? "behind the user" : Vector3.Dot(centre - camera.transform.position,
                 camRight) < 0f ? "to the left of the image" : "to the right of the image") + ")";
+        Vector3 towardUser = Vector3.ProjectOnPlane(camera.transform.position - drone.position, Vector3.up);
+        // Pointing can capture a frame before the listening turn finishes. Only describe a
+        // face-to-face frame when that captured pose supports it; this never blocks a task.
+        bool faceToFace = Corrections == CorrectionMode.StopToListen && robotMove.IsAwaitingCorrection &&
+            towardUser.sqrMagnitude > .01f && facing.sqrMagnitude > .01f && Vector3.Angle(facing, towardUser) <= 15f;
+        string directions = faceToFace
+            ? "The application has determined that the drone is facing the user in this captured image. Use this supplied " +
+              "face-to-face reference directly; you do not need to infer the drone's heading from its appearance. " +
+              "ROBOT FRONT is the floor side extending from the ground reference TOWARD THE USER. ROBOT BACK is the " +
+              "opposite floor side, AWAY FROM THE USER. ROBOT LEFT is the user's right-hand side WHEN THE USER FACES " +
+              "THE DRONE; ROBOT RIGHT is that user's left-hand side. These left/right relations use the face-to-face " +
+              "reference, independently of any head turn or tilt in the image. "
+            : "The application supplies these approximate horizontal directions from that reference in this image: FRONT extends " +
+              DescribeGroundHeading(facing, camForward, camRight) + "; BACK extends " +
+              DescribeGroundHeading(-facing, camForward, camRight) + "; the drone's LEFT extends " +
+              DescribeGroundHeading(left, camForward, camRight) + "; its RIGHT extends " +
+              DescribeGroundHeading(-left, camForward, camRight) + ". ";
         return "[Spatial reference for THIS captured image: the flying drone the user talks to " + where + ", " +
             distance.ToString("0.0") + " m from the user. \"You\" and \"your\" refer to the DRONE; \"me\" and \"my\" " +
             "refer to the USER viewing the scene through this camera. For toys on the floor, use the ground point " +
             "directly below the drone as the reference origin. \"In front of you\" means the ground side along the drone's " +
             "horizontal facing direction; \"behind you\" means the opposite ground side. \"Under you\" means that ground " +
-            "reference itself. Approximate horizontal directions from that reference in this image: FRONT extends " +
-            DescribeGroundHeading(facing, camForward, camRight) + "; BACK extends " +
-            DescribeGroundHeading(-facing, camForward, camRight) + "; the drone's LEFT extends " +
-            DescribeGroundHeading(left, camForward, camRight) + "; its RIGHT extends " +
-            DescribeGroundHeading(-left, camForward, camRight) + ". Use these directions to resolve the requested side " +
+            "reference itself. " + directions + "Use these directions to resolve the requested side " +
             "before locating the toy. Image top/bottom and generic foreground/background do not define the drone's " +
-            "front/back. This reference describes the drone at the moment THIS image was captured; use it for this " +
-            "request even if the drone turns later.]";
+            "front/back. Return numerical target locations in the ORIGINAL IMAGE coordinates: x increases to the image's " +
+            "right and y increases downward; follow the requested JSON field or array order. The robot-relative words " +
+            "describe which object to select, while its point remains an image location. " +
+            "This reference describes the drone at the moment THIS image was captured; use it for this " +
+            "request even if the drone turns later.]" + DescribeHeldToyReference(camera);
+    }
+
+    // Captured with the image. A returning wrong toy can still be held after taskSource changes.
+    string DescribeHeldToyReference(Camera camera)
+    {
+        if (robotMove == null || !robotMove.HoldsObject)
+            return string.Empty;
+        Transform held = returnedToy != null && IsHeld(returnedToy) ? returnedToy :
+            taskSource != null && IsHeld(taskSource) ? taskSource : null;
+        if (held == null)
+            return string.Empty;
+        Vector3 centre = TrySeenBounds(held, out Bounds bounds) ? bounds.center : held.position;
+        string location = "projected centre " + DescribeImagePoint(camera, centre);
+        if (gestures != null)
+        {
+            Vector3 ground = new Vector3(centre.x, gestures.selectionFloorHeight, centre.z);
+            location += "; ground reference directly beneath it " + DescribeImagePoint(camera, ground);
+        }
+        return " [Held toy in THIS image: the drone holds the " + FriendlyName(held) + ", " + location + ". " +
+            "If 'it' or 'this toy' has no other named or pointed referent, use this held toy. Use its CURRENT horizontal " +
+            "position, not its former pickup position. It remains a spatial reference; 'another' selects a different toy. " +
+            "For unqualified front/back/left/right of this toy, apply the supplied drone directions at the toy's ground " +
+            "reference. If the user explicitly means the toy's own facing, use its visible face/orientation instead; " +
+            "the toy's model axes are not supplied as evidence of its facing. Positions use 0-1000 image coordinates.]";
+    }
+
+    static string DescribeImagePoint(Camera camera, Vector3 world)
+    {
+        Vector3 at = camera.WorldToViewportPoint(world, Camera.MonoOrStereoscopicEye.Mono);
+        if (at.z <= 0f || at.x < 0f || at.x > 1f || at.y < 0f || at.y > 1f)
+            return "outside the image";
+        return "x=" + Mathf.RoundToInt(at.x * CoordinateScale) + ", y=" + Mathf.RoundToInt((1f - at.y) * CoordinateScale);
     }
 
     // Wording only: include both components for an oblique heading, without filtering any candidate.
@@ -1613,7 +1713,7 @@ public partial class SceneVision : MonoBehaviour
         {
             commandFailureReported = true;
             Debug.LogWarning("[SceneVision] Correction not made: \"" + command + "\". " + reason);
-            CorrectionFailed(reason);
+            CorrectionFailed(reason, true);
             return;
         }
         if (pendingCommand)

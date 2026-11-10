@@ -1,0 +1,790 @@
+{
+  "created_utc": "2026-11-10T18:05:41.773028+00:00",
+  "prepared": true,
+  "project_root": "C:\\Users\\65679\\rotate avatar",
+  "data_root": "C:\\Users\\65679\\rotate avatar\\ExperimentData",
+  "classification": "Commands use previously validated event mode evidence. Events enter Experiment at experiment_introduction, retain completion/exit cleanup, switch to Debug at a subsequent nonformal condition_start.",
+  "files": [
+    {
+      "source": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_141246_290_events.csv",
+      "kind": "events",
+      "source_bytes": 127205106,
+      "source_mtime_ns": 1794320147541729200,
+      "source_sha256": "4f365fdd421e71014c50e652fc3195cbe1fe547c8e28265f4fe68c219119caf3",
+      "header_base64": "77u/cGFydGljaXBhbnQsc2Vzc2lvbl9pZCxjb25kaXRpb24scnVuLHRyaWFsLGV2ZW50X2lkLHRpbWVfdXRjLHRyaWFsX2VsYXBzZWRfcyxldmVudCxkZXRhaWwsdXR0ZXJhbmNlLHVzZXJfcG9zaXRpb25feCx1c2VyX3Bvc2l0aW9uX3ksdXNlcl9wb3NpdGlvbl96LHVzZXJfcm90YXRpb25feCx1c2VyX3JvdGF0aW9uX3ksdXNlcl9yb3RhdGlvbl96LHVzZXJfcm90YXRpb25fdyxkcm9uZV9wb3NpdGlvbl94LGRyb25lX3Bvc2l0aW9uX3ksZHJvbmVfcG9zaXRpb25feixkcm9uZV9yb3RhdGlvbl94LGRyb25lX3JvdGF0aW9uX3ksZHJvbmVfcm90YXRpb25feixkcm9uZV9yb3RhdGlvbl93LGRyb25lX2J1c3ksZHJvbmVfYXdhaXRpbmdfY29ycmVjdGlvbixzb3VyY2VfbmFtZSxzb3VyY2VfcG9zaXRpb25feCxzb3VyY2VfcG9zaXRpb25feSxzb3VyY2VfcG9zaXRpb25feixzb3VyY2Vfcm90YXRpb25feCxzb3VyY2Vfcm90YXRpb25feSxzb3VyY2Vfcm90YXRpb25feixzb3VyY2Vfcm90YXRpb25fdyxkZXN0aW5hdGlvbl9uYW1lLGRlc3RpbmF0aW9uX3Bvc2l0aW9uX3gsZGVzdGluYXRpb25fcG9zaXRpb25feSxkZXN0aW5hdGlvbl9wb3NpdGlvbl96LGRlc3RpbmF0aW9uX3JvdGF0aW9uX3gsZGVzdGluYXRpb25fcm90YXRpb25feSxkZXN0aW5hdGlvbl9yb3RhdGlvbl96LGRlc3RpbmF0aW9uX3JvdGF0aW9uX3cscmF5X29yaWdpbl94LHJheV9vcmlnaW5feSxyYXlfb3JpZ2luX3oscmF5X2RpcmVjdGlvbl94LHJheV9kaXJlY3Rpb25feSxyYXlfZGlyZWN0aW9uX3oscmF5X2hpdF9uYW1lLHJheV9oaXRfeCxyYXlfaGl0X3kscmF5X2hpdF96LHNlbGVjdGlvbl9yZWdpb25fYWN0aXZlLHNlbGVjdGlvbl9yZWdpb25fY2VudGVyX3gsc2VsZWN0aW9uX3JlZ2lvbl9jZW50ZXJfeSxzZWxlY3Rpb25fcmVnaW9uX2NlbnRlcl96LHNlbGVjdGlvbl9yZWdpb25faGFsZl9hbmdsZV9kZWcsc2VsZWN0aW9uX3JlZ2lvbl9yYWRpdXNfbSxtb2RlbF9uYW1lLG1vZGVsX2xhdGVuY3lfbXMsbW9kZWxfb2JqZWN0X2xhYmVsLG1vZGVsX29iamVjdF94LG1vZGVsX29iamVjdF95LG1vZGVsX2Rlc3RpbmF0aW9uX2xhYmVsLG1vZGVsX2Rlc3RpbmF0aW9uX3gsbW9kZWxfZGVzdGluYXRpb25feSx0b3lfc3RhdGVfanNvbg0K",
+      "header_bytes": 1134,
+      "source_rows": 1664,
+      "mode_blocks": [
+        {
+          "mode": "debug",
+          "rows": 1664,
+          "bytes": 127203972
+        }
+      ],
+      "operation": "move",
+      "outputs": [
+        {
+          "mode": "debug",
+          "destination": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_141246_290_events.csv",
+          "staging": "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Debug\\P01_20261110_141246_290_events.csv",
+          "rows": 1664,
+          "bytes": 127205106,
+          "event_counts": {
+            "condition_start": 2,
+            "toys_reset": 2,
+            "mixed_input_status": 6,
+            "command_start": 3,
+            "state_sample": 1511,
+            "push_to_talk": 5,
+            "mixed_input_state": 10,
+            "selection_region": 9,
+            "talk_released": 5,
+            "command": 5,
+            "destination_pinned": 2,
+            "view": 2,
+            "pointing_in_view": 4,
+            "source_selection_policy": 2,
+            "region_execution_fallback": 3,
+            "source_estimate_execution": 1,
+            "robot_state": 45,
+            "initial_selection": 2,
+            "task_started": 3,
+            "talk_ignored": 1,
+            "task_completed": 3,
+            "review": 2,
+            "correction_context": 3,
+            "correction_unclear": 1,
+            "correction_localization_attempt": 4,
+            "correction_primary_point": 4,
+            "correction_point_hit": 12,
+            "correction_estimate_execution": 2,
+            "corrected": 2,
+            "returning_toy": 2,
+            "toy_returned": 1,
+            "confirmed": 1,
+            "command_done": 1,
+            "exit_to_menu": 1,
+            "correction_too_late": 1,
+            "task_failed": 1
+          },
+          "sha256": "4f365fdd421e71014c50e652fc3195cbe1fe547c8e28265f4fe68c219119caf3"
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_141246_290_commands.csv",
+      "kind": "commands",
+      "source_bytes": 851,
+      "source_mtime_ns": 1794320151912806200,
+      "source_sha256": "320e2c2a3c9a8f32144aa0d3048900a92c077c213563d0d44074c67c347c12e8",
+      "header_base64": "77u/cGFydGljaXBhbnQsc2Vzc2lvbl9pZCxjb25kaXRpb24scnVuLGNvbW1hbmQsc3RhcnRlZF91dGMsc2Vjb25kcyxyZXN1bHQsaW5wdXRzLHBvaW50aW5ncyxwb2ludGluZ19lcnJvcnMsbWVhbl9wb2ludGluZ19vZmZzZXRfZGVnLGNoYW5nZXMsY2xhcmlmaWNhdGlvbnMsZmFpbHVyZXMsY2FuY2VscyxzdG9wcyxpbnN0cnVjdGlvbixtZWFudCxtb3ZlZCx0b3lfY29ycmVjdCxib3hfY29ycmVjdCxwbGFubmVkX2Vycm9yLGNvcnJlY3Rpb25zLGxhdGVfY29ycmVjdGlvbnMsdW5jbGVhcl9jb3JyZWN0aW9ucyxmaXJzdF9jb3JyZWN0aW9uX3MsaW5pdGlhbF9zb3VyY2VfbmFtZSxpbml0aWFsX2Rlc3RpbmF0aW9uX25hbWUsaW5pdGlhbF90b3lfY29ycmVjdCxpbml0aWFsX2JveF9jb3JyZWN0LGluaXRpYWxfc2VsZWN0aW9uX2Vycm9yDQo=",
+      "header_bytes": 419,
+      "source_rows": 3,
+      "mode_blocks": [
+        {
+          "mode": "debug",
+          "rows": 3,
+          "bytes": 432
+        }
+      ],
+      "operation": "move",
+      "outputs": [
+        {
+          "mode": "debug",
+          "destination": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_141246_290_commands.csv",
+          "staging": "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Debug\\P01_20261110_141246_290_commands.csv",
+          "rows": 3,
+          "bytes": 851,
+          "event_counts": {},
+          "sha256": "320e2c2a3c9a8f32144aa0d3048900a92c077c213563d0d44074c67c347c12e8"
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_145658_777_events.csv",
+      "kind": "events",
+      "source_bytes": 112012867,
+      "source_mtime_ns": 1794322792932579800,
+      "source_sha256": "3c3db6a4e2bb05726a41ac8eb02b8f720e1eee874797db8c4b55bdd01a864db5",
+      "header_base64": "77u/cGFydGljaXBhbnQsc2Vzc2lvbl9pZCxjb25kaXRpb24scnVuLHRyaWFsLGV2ZW50X2lkLHRpbWVfdXRjLHRyaWFsX2VsYXBzZWRfcyxldmVudCxkZXRhaWwsdXR0ZXJhbmNlLHVzZXJfcG9zaXRpb25feCx1c2VyX3Bvc2l0aW9uX3ksdXNlcl9wb3NpdGlvbl96LHVzZXJfcm90YXRpb25feCx1c2VyX3JvdGF0aW9uX3ksdXNlcl9yb3RhdGlvbl96LHVzZXJfcm90YXRpb25fdyxkcm9uZV9wb3NpdGlvbl94LGRyb25lX3Bvc2l0aW9uX3ksZHJvbmVfcG9zaXRpb25feixkcm9uZV9yb3RhdGlvbl94LGRyb25lX3JvdGF0aW9uX3ksZHJvbmVfcm90YXRpb25feixkcm9uZV9yb3RhdGlvbl93LGRyb25lX2J1c3ksZHJvbmVfYXdhaXRpbmdfY29ycmVjdGlvbixzb3VyY2VfbmFtZSxzb3VyY2VfcG9zaXRpb25feCxzb3VyY2VfcG9zaXRpb25feSxzb3VyY2VfcG9zaXRpb25feixzb3VyY2Vfcm90YXRpb25feCxzb3VyY2Vfcm90YXRpb25feSxzb3VyY2Vfcm90YXRpb25feixzb3VyY2Vfcm90YXRpb25fdyxkZXN0aW5hdGlvbl9uYW1lLGRlc3RpbmF0aW9uX3Bvc2l0aW9uX3gsZGVzdGluYXRpb25fcG9zaXRpb25feSxkZXN0aW5hdGlvbl9wb3NpdGlvbl96LGRlc3RpbmF0aW9uX3JvdGF0aW9uX3gsZGVzdGluYXRpb25fcm90YXRpb25feSxkZXN0aW5hdGlvbl9yb3RhdGlvbl96LGRlc3RpbmF0aW9uX3JvdGF0aW9uX3cscmF5X29yaWdpbl94LHJheV9vcmlnaW5feSxyYXlfb3JpZ2luX3oscmF5X2RpcmVjdGlvbl94LHJheV9kaXJlY3Rpb25feSxyYXlfZGlyZWN0aW9uX3oscmF5X2hpdF9uYW1lLHJheV9oaXRfeCxyYXlfaGl0X3kscmF5X2hpdF96LHNlbGVjdGlvbl9yZWdpb25fYWN0aXZlLHNlbGVjdGlvbl9yZWdpb25fY2VudGVyX3gsc2VsZWN0aW9uX3JlZ2lvbl9jZW50ZXJfeSxzZWxlY3Rpb25fcmVnaW9uX2NlbnRlcl96LHNlbGVjdGlvbl9yZWdpb25faGFsZl9hbmdsZV9kZWcsc2VsZWN0aW9uX3JlZ2lvbl9yYWRpdXNfbSxtb2RlbF9uYW1lLG1vZGVsX2xhdGVuY3lfbXMsbW9kZWxfb2JqZWN0X2xhYmVsLG1vZGVsX29iamVjdF94LG1vZGVsX29iamVjdF95LG1vZGVsX2Rlc3RpbmF0aW9uX2xhYmVsLG1vZGVsX2Rlc3RpbmF0aW9uX3gsbW9kZWxfZGVzdGluYXRpb25feSx0b3lfc3RhdGVfanNvbg0K",
+      "header_bytes": 1134,
+      "source_rows": 1506,
+      "mode_blocks": [
+        {
+          "mode": "debug",
+          "rows": 836,
+          "bytes": 62984282
+        },
+        {
+          "mode": "experiment",
+          "rows": 36,
+          "bytes": 2344689
+        },
+        {
+          "mode": "debug",
+          "rows": 634,
+          "bytes": 46682762
+        }
+      ],
+      "operation": "split",
+      "outputs": [
+        {
+          "mode": "debug",
+          "destination": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_145658_777_events.csv",
+          "staging": "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Debug\\P01_20261110_145658_777_events.csv",
+          "rows": 1470,
+          "bytes": 109668178,
+          "event_counts": {
+            "condition_start": 2,
+            "toys_reset": 2,
+            "mixed_input_status": 6,
+            "command_start": 2,
+            "state_sample": 1302,
+            "push_to_talk": 6,
+            "mixed_input_state": 12,
+            "selection_region": 13,
+            "talk_released": 6,
+            "microphone_silent": 1,
+            "microphone_reopened": 2,
+            "microphone_ok": 1,
+            "command": 5,
+            "destination_pinned": 2,
+            "view": 2,
+            "pointing_in_view": 4,
+            "source_selection_policy": 2,
+            "region_execution_fallback": 3,
+            "source_estimate_execution": 2,
+            "robot_state": 44,
+            "initial_selection": 2,
+            "task_started": 4,
+            "correction_context": 3,
+            "correction_source_rejected": 1,
+            "correction_localization_attempt": 4,
+            "correction_primary_point": 4,
+            "correction_point_hit": 12,
+            "task_completed": 1,
+            "finish_waits": 1,
+            "correction_estimate_execution": 1,
+            "correction_too_late": 1,
+            "corrected": 3,
+            "returning_toy": 1,
+            "toy_returned": 2,
+            "exit_to_menu": 2,
+            "selection_region_failed": 1,
+            "stopped": 2,
+            "correction_point_consensus": 2,
+            "correction_target_resolved": 2,
+            "resumed": 2
+          },
+          "sha256": "3cdfd48b0c9eb3bb7245c5bf8c247e24258979d1d34c3e1cdb4a4986b9053e58"
+        },
+        {
+          "mode": "experiment",
+          "destination": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Experiment\\P01_20261110_145658_777_events.csv",
+          "staging": "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Experiment\\P01_20261110_145658_777_events.csv",
+          "rows": 36,
+          "bytes": 2345823,
+          "event_counts": {
+            "experiment_introduction": 1,
+            "experiment_start": 1,
+            "condition_start": 1,
+            "toys_reset": 1,
+            "command_start": 1,
+            "state_sample": 28,
+            "mixed_input_status": 2,
+            "experiment_exit": 1
+          },
+          "sha256": "7283ebe620b3d1d6c29d93261c3c204ab22a4c954d1c439d8352a96d76f8e955"
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_145658_777_commands.csv",
+      "kind": "commands",
+      "source_bytes": 847,
+      "source_mtime_ns": 1794322785938002700,
+      "source_sha256": "b162a76b7edc00eaae92ddd8eb6eb6811765b325c56ed33515c19bb8e7e26f9b",
+      "header_base64": "77u/cGFydGljaXBhbnQsc2Vzc2lvbl9pZCxjb25kaXRpb24scnVuLGNvbW1hbmQsc3RhcnRlZF91dGMsc2Vjb25kcyxyZXN1bHQsaW5wdXRzLHBvaW50aW5ncyxwb2ludGluZ19lcnJvcnMsbWVhbl9wb2ludGluZ19vZmZzZXRfZGVnLGNoYW5nZXMsY2xhcmlmaWNhdGlvbnMsZmFpbHVyZXMsY2FuY2VscyxzdG9wcyxpbnN0cnVjdGlvbixtZWFudCxtb3ZlZCx0b3lfY29ycmVjdCxib3hfY29ycmVjdCxwbGFubmVkX2Vycm9yLGNvcnJlY3Rpb25zLGxhdGVfY29ycmVjdGlvbnMsdW5jbGVhcl9jb3JyZWN0aW9ucyxmaXJzdF9jb3JyZWN0aW9uX3MsaW5pdGlhbF9zb3VyY2VfbmFtZSxpbml0aWFsX2Rlc3RpbmF0aW9uX25hbWUsaW5pdGlhbF90b3lfY29ycmVjdCxpbml0aWFsX2JveF9jb3JyZWN0LGluaXRpYWxfc2VsZWN0aW9uX2Vycm9yDQo=",
+      "header_bytes": 419,
+      "source_rows": 3,
+      "mode_blocks": [
+        {
+          "mode": "debug",
+          "rows": 1,
+          "bytes": 157
+        },
+        {
+          "mode": "experiment",
+          "rows": 1,
+          "bytes": 117
+        },
+        {
+          "mode": "debug",
+          "rows": 1,
+          "bytes": 154
+        }
+      ],
+      "operation": "split",
+      "outputs": [
+        {
+          "mode": "debug",
+          "destination": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_145658_777_commands.csv",
+          "staging": "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Debug\\P01_20261110_145658_777_commands.csv",
+          "rows": 2,
+          "bytes": 730,
+          "event_counts": {},
+          "sha256": "9443271d09426cd4e6a594ce2a2ab0e41932838e892c96b0c41e3def4e60f67b"
+        },
+        {
+          "mode": "experiment",
+          "destination": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Experiment\\P01_20261110_145658_777_commands.csv",
+          "staging": "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Experiment\\P01_20261110_145658_777_commands.csv",
+          "rows": 1,
+          "bytes": 536,
+          "event_counts": {},
+          "sha256": "28837d2fc3b4e369d22e7bfe1659311901770c854494fc84c52c8e7fe8316f0c"
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_151947_048_events.csv",
+      "kind": "events",
+      "source_bytes": 37886861,
+      "source_mtime_ns": 1794324046267333100,
+      "source_sha256": "2ee63164c6910d79011676be9b21d4bf826933b5e0a64ff1b0c49ba0b540011b",
+      "header_base64": "77u/cGFydGljaXBhbnQsc2Vzc2lvbl9pZCxjb25kaXRpb24scnVuLHRyaWFsLGV2ZW50X2lkLHRpbWVfdXRjLHRyaWFsX2VsYXBzZWRfcyxldmVudCxkZXRhaWwsdXR0ZXJhbmNlLHVzZXJfcG9zaXRpb25feCx1c2VyX3Bvc2l0aW9uX3ksdXNlcl9wb3NpdGlvbl96LHVzZXJfcm90YXRpb25feCx1c2VyX3JvdGF0aW9uX3ksdXNlcl9yb3RhdGlvbl96LHVzZXJfcm90YXRpb25fdyxkcm9uZV9wb3NpdGlvbl94LGRyb25lX3Bvc2l0aW9uX3ksZHJvbmVfcG9zaXRpb25feixkcm9uZV9yb3RhdGlvbl94LGRyb25lX3JvdGF0aW9uX3ksZHJvbmVfcm90YXRpb25feixkcm9uZV9yb3RhdGlvbl93LGRyb25lX2J1c3ksZHJvbmVfYXdhaXRpbmdfY29ycmVjdGlvbixzb3VyY2VfbmFtZSxzb3VyY2VfcG9zaXRpb25feCxzb3VyY2VfcG9zaXRpb25feSxzb3VyY2VfcG9zaXRpb25feixzb3VyY2Vfcm90YXRpb25feCxzb3VyY2Vfcm90YXRpb25feSxzb3VyY2Vfcm90YXRpb25feixzb3VyY2Vfcm90YXRpb25fdyxkZXN0aW5hdGlvbl9uYW1lLGRlc3RpbmF0aW9uX3Bvc2l0aW9uX3gsZGVzdGluYXRpb25fcG9zaXRpb25feSxkZXN0aW5hdGlvbl9wb3NpdGlvbl96LGRlc3RpbmF0aW9uX3JvdGF0aW9uX3gsZGVzdGluYXRpb25fcm90YXRpb25feSxkZXN0aW5hdGlvbl9yb3RhdGlvbl96LGRlc3RpbmF0aW9uX3JvdGF0aW9uX3cscmF5X29yaWdpbl94LHJheV9vcmlnaW5feSxyYXlfb3JpZ2luX3oscmF5X2RpcmVjdGlvbl94LHJheV9kaXJlY3Rpb25feSxyYXlfZGlyZWN0aW9uX3oscmF5X2hpdF9uYW1lLHJheV9oaXRfeCxyYXlfaGl0X3kscmF5X2hpdF96LHNlbGVjdGlvbl9yZWdpb25fYWN0aXZlLHNlbGVjdGlvbl9yZWdpb25fY2VudGVyX3gsc2VsZWN0aW9uX3JlZ2lvbl9jZW50ZXJfeSxzZWxlY3Rpb25fcmVnaW9uX2NlbnRlcl96LHNlbGVjdGlvbl9yZWdpb25faGFsZl9hbmdsZV9kZWcsc2VsZWN0aW9uX3JlZ2lvbl9yYWRpdXNfbSxtb2RlbF9uYW1lLG1vZGVsX2xhdGVuY3lfbXMsbW9kZWxfb2JqZWN0X2xhYmVsLG1vZGVsX29iamVjdF94LG1vZGVsX29iamVjdF95LG1vZGVsX2Rlc3RpbmF0aW9uX2xhYmVsLG1vZGVsX2Rlc3RpbmF0aW9uX3gsbW9kZWxfZGVzdGluYXRpb25feSx0b3lfc3RhdGVfanNvbg0K",
+      "header_bytes": 1134,
+      "source_rows": 491,
+      "mode_blocks": [
+        {
+          "mode": "debug",
+          "rows": 491,
+          "bytes": 37885727
+        }
+      ],
+      "operation": "move",
+      "outputs": [
+        {
+          "mode": "debug",
+          "destination": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_151947_048_events.csv",
+          "staging": "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Debug\\P01_20261110_151947_048_events.csv",
+          "rows": 491,
+          "bytes": 37886861,
+          "event_counts": {
+            "condition_start": 1,
+            "toys_reset": 1,
+            "mixed_input_status": 1,
+            "command_start": 1,
+            "state_sample": 450,
+            "push_to_talk": 2,
+            "mixed_input_state": 4,
+            "selection_region": 2,
+            "talk_released": 2,
+            "command": 2,
+            "destination_pinned": 1,
+            "view": 1,
+            "pointing_in_view": 1,
+            "source_selection_policy": 1,
+            "robot_state": 4,
+            "initial_selection": 1,
+            "task_started": 1,
+            "stopped": 1,
+            "correction_context": 1,
+            "correction_localization_attempt": 2,
+            "correction_primary_point": 2,
+            "correction_point_hit": 6,
+            "correction_precision_failed": 1,
+            "correction_failed": 1,
+            "task_failed": 1
+          },
+          "sha256": "2ee63164c6910d79011676be9b21d4bf826933b5e0a64ff1b0c49ba0b540011b"
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_151947_048_commands.csv",
+      "kind": "commands",
+      "source_bytes": 556,
+      "source_mtime_ns": 1794324046272484900,
+      "source_sha256": "ba6cb2c89e9e9c6e0b36cc6382d4c283ab73916aeb46749bb54504ccb27b7808",
+      "header_base64": "77u/cGFydGljaXBhbnQsc2Vzc2lvbl9pZCxjb25kaXRpb24scnVuLGNvbW1hbmQsc3RhcnRlZF91dGMsc2Vjb25kcyxyZXN1bHQsaW5wdXRzLHBvaW50aW5ncyxwb2ludGluZ19lcnJvcnMsbWVhbl9wb2ludGluZ19vZmZzZXRfZGVnLGNoYW5nZXMsY2xhcmlmaWNhdGlvbnMsZmFpbHVyZXMsY2FuY2VscyxzdG9wcyxpbnN0cnVjdGlvbixtZWFudCxtb3ZlZCx0b3lfY29ycmVjdCxib3hfY29ycmVjdCxwbGFubmVkX2Vycm9yLGNvcnJlY3Rpb25zLGxhdGVfY29ycmVjdGlvbnMsdW5jbGVhcl9jb3JyZWN0aW9ucyxmaXJzdF9jb3JyZWN0aW9uX3MsaW5pdGlhbF9zb3VyY2VfbmFtZSxpbml0aWFsX2Rlc3RpbmF0aW9uX25hbWUsaW5pdGlhbF90b3lfY29ycmVjdCxpbml0aWFsX2JveF9jb3JyZWN0LGluaXRpYWxfc2VsZWN0aW9uX2Vycm9yDQo=",
+      "header_bytes": 419,
+      "source_rows": 1,
+      "mode_blocks": [
+        {
+          "mode": "debug",
+          "rows": 1,
+          "bytes": 137
+        }
+      ],
+      "operation": "move",
+      "outputs": [
+        {
+          "mode": "debug",
+          "destination": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_151947_048_commands.csv",
+          "staging": "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Debug\\P01_20261110_151947_048_commands.csv",
+          "rows": 1,
+          "bytes": 556,
+          "event_counts": {},
+          "sha256": "ba6cb2c89e9e9c6e0b36cc6382d4c283ab73916aeb46749bb54504ccb27b7808"
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_160100_975_events.csv",
+      "kind": "events",
+      "source_bytes": 135726325,
+      "source_mtime_ns": 1794326654624482900,
+      "source_sha256": "deef85da2a3c696f04f9e72b3570784fa851fc36d00b019462497364b32606e5",
+      "header_base64": "77u/cGFydGljaXBhbnQsc2Vzc2lvbl9pZCxjb25kaXRpb24scnVuLHRyaWFsLGV2ZW50X2lkLHRpbWVfdXRjLHRyaWFsX2VsYXBzZWRfcyxldmVudCxkZXRhaWwsdXR0ZXJhbmNlLHVzZXJfcG9zaXRpb25feCx1c2VyX3Bvc2l0aW9uX3ksdXNlcl9wb3NpdGlvbl96LHVzZXJfcm90YXRpb25feCx1c2VyX3JvdGF0aW9uX3ksdXNlcl9yb3RhdGlvbl96LHVzZXJfcm90YXRpb25fdyxkcm9uZV9wb3NpdGlvbl94LGRyb25lX3Bvc2l0aW9uX3ksZHJvbmVfcG9zaXRpb25feixkcm9uZV9yb3RhdGlvbl94LGRyb25lX3JvdGF0aW9uX3ksZHJvbmVfcm90YXRpb25feixkcm9uZV9yb3RhdGlvbl93LGRyb25lX2J1c3ksZHJvbmVfYXdhaXRpbmdfY29ycmVjdGlvbixzb3VyY2VfbmFtZSxzb3VyY2VfcG9zaXRpb25feCxzb3VyY2VfcG9zaXRpb25feSxzb3VyY2VfcG9zaXRpb25feixzb3VyY2Vfcm90YXRpb25feCxzb3VyY2Vfcm90YXRpb25feSxzb3VyY2Vfcm90YXRpb25feixzb3VyY2Vfcm90YXRpb25fdyxkZXN0aW5hdGlvbl9uYW1lLGRlc3RpbmF0aW9uX3Bvc2l0aW9uX3gsZGVzdGluYXRpb25fcG9zaXRpb25feSxkZXN0aW5hdGlvbl9wb3NpdGlvbl96LGRlc3RpbmF0aW9uX3JvdGF0aW9uX3gsZGVzdGluYXRpb25fcm90YXRpb25feSxkZXN0aW5hdGlvbl9yb3RhdGlvbl96LGRlc3RpbmF0aW9uX3JvdGF0aW9uX3cscmF5X29yaWdpbl94LHJheV9vcmlnaW5feSxyYXlfb3JpZ2luX3oscmF5X2RpcmVjdGlvbl94LHJheV9kaXJlY3Rpb25feSxyYXlfZGlyZWN0aW9uX3oscmF5X2hpdF9uYW1lLHJheV9oaXRfeCxyYXlfaGl0X3kscmF5X2hpdF96LHNlbGVjdGlvbl9yZWdpb25fYWN0aXZlLHNlbGVjdGlvbl9yZWdpb25fY2VudGVyX3gsc2VsZWN0aW9uX3JlZ2lvbl9jZW50ZXJfeSxzZWxlY3Rpb25fcmVnaW9uX2NlbnRlcl96LHNlbGVjdGlvbl9yZWdpb25faGFsZl9hbmdsZV9kZWcsc2VsZWN0aW9uX3JlZ2lvbl9yYWRpdXNfbSxtb2RlbF9uYW1lLG1vZGVsX2xhdGVuY3lfbXMsbW9kZWxfb2JqZWN0X2xhYmVsLG1vZGVsX29iamVjdF94LG1vZGVsX29iamVjdF95LG1vZGVsX2Rlc3RpbmF0aW9uX2xhYmVsLG1vZGVsX2Rlc3RpbmF0aW9uX3gsbW9kZWxfZGVzdGluYXRpb25feSx0b3lfc3RhdGVfanNvbg0K",
+      "header_bytes": 1134,
+      "source_rows": 1741,
+      "mode_blocks": [
+        {
+          "mode": "debug",
+          "rows": 1741,
+          "bytes": 135725191
+        }
+      ],
+      "operation": "move",
+      "outputs": [
+        {
+          "mode": "debug",
+          "destination": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_160100_975_events.csv",
+          "staging": "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Debug\\P01_20261110_160100_975_events.csv",
+          "rows": 1741,
+          "bytes": 135726325,
+          "event_counts": {
+            "condition_start": 1,
+            "toys_reset": 1,
+            "mixed_input_status": 4,
+            "command_start": 1,
+            "state_sample": 1612,
+            "push_to_talk": 10,
+            "mixed_input_state": 20,
+            "selection_region": 22,
+            "talk_released": 10,
+            "microphone_silent": 1,
+            "microphone_reopened": 2,
+            "microphone_ok": 1,
+            "command": 8,
+            "destination_pinned": 1,
+            "view": 1,
+            "pointing_in_view": 5,
+            "source_selection_policy": 1,
+            "robot_state": 9,
+            "initial_selection": 1,
+            "task_started": 1,
+            "stopped": 3,
+            "correction_context": 5,
+            "correction_localization_attempt": 7,
+            "correction_precision_failed": 4,
+            "correction_failed": 4,
+            "no_change": 2,
+            "resumed": 2,
+            "correction_target_resolved": 1,
+            "correction_unclear": 1
+          },
+          "sha256": "deef85da2a3c696f04f9e72b3570784fa851fc36d00b019462497364b32606e5"
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_160100_975_commands.csv",
+      "kind": "commands",
+      "source_bytes": 569,
+      "source_mtime_ns": 1794326657946519800,
+      "source_sha256": "87a03e76759568800fa753d4bfd225108e3f17a6ab63f959ff2dfa1ec5362d9a",
+      "header_base64": "77u/cGFydGljaXBhbnQsc2Vzc2lvbl9pZCxjb25kaXRpb24scnVuLGNvbW1hbmQsc3RhcnRlZF91dGMsc2Vjb25kcyxyZXN1bHQsaW5wdXRzLHBvaW50aW5ncyxwb2ludGluZ19lcnJvcnMsbWVhbl9wb2ludGluZ19vZmZzZXRfZGVnLGNoYW5nZXMsY2xhcmlmaWNhdGlvbnMsZmFpbHVyZXMsY2FuY2VscyxzdG9wcyxpbnN0cnVjdGlvbixtZWFudCxtb3ZlZCx0b3lfY29ycmVjdCxib3hfY29ycmVjdCxwbGFubmVkX2Vycm9yLGNvcnJlY3Rpb25zLGxhdGVfY29ycmVjdGlvbnMsdW5jbGVhcl9jb3JyZWN0aW9ucyxmaXJzdF9jb3JyZWN0aW9uX3MsaW5pdGlhbF9zb3VyY2VfbmFtZSxpbml0aWFsX2Rlc3RpbmF0aW9uX25hbWUsaW5pdGlhbF90b3lfY29ycmVjdCxpbml0aWFsX2JveF9jb3JyZWN0LGluaXRpYWxfc2VsZWN0aW9uX2Vycm9yDQo=",
+      "header_bytes": 419,
+      "source_rows": 1,
+      "mode_blocks": [
+        {
+          "mode": "debug",
+          "rows": 1,
+          "bytes": 150
+        }
+      ],
+      "operation": "move",
+      "outputs": [
+        {
+          "mode": "debug",
+          "destination": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_160100_975_commands.csv",
+          "staging": "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Debug\\P01_20261110_160100_975_commands.csv",
+          "rows": 1,
+          "bytes": 569,
+          "event_counts": {},
+          "sha256": "87a03e76759568800fa753d4bfd225108e3f17a6ab63f959ff2dfa1ec5362d9a"
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_162157_612_events.csv",
+      "kind": "events",
+      "source_bytes": 123064723,
+      "source_mtime_ns": 1794327888794538300,
+      "source_sha256": "b4a202eb7980ee71a6af8a5055002c39e6261663f8fe9d3a2777b07346747fab",
+      "header_base64": "77u/cGFydGljaXBhbnQsc2Vzc2lvbl9pZCxjb25kaXRpb24scnVuLHRyaWFsLGV2ZW50X2lkLHRpbWVfdXRjLHRyaWFsX2VsYXBzZWRfcyxldmVudCxkZXRhaWwsdXR0ZXJhbmNlLHVzZXJfcG9zaXRpb25feCx1c2VyX3Bvc2l0aW9uX3ksdXNlcl9wb3NpdGlvbl96LHVzZXJfcm90YXRpb25feCx1c2VyX3JvdGF0aW9uX3ksdXNlcl9yb3RhdGlvbl96LHVzZXJfcm90YXRpb25fdyxkcm9uZV9wb3NpdGlvbl94LGRyb25lX3Bvc2l0aW9uX3ksZHJvbmVfcG9zaXRpb25feixkcm9uZV9yb3RhdGlvbl94LGRyb25lX3JvdGF0aW9uX3ksZHJvbmVfcm90YXRpb25feixkcm9uZV9yb3RhdGlvbl93LGRyb25lX2J1c3ksZHJvbmVfYXdhaXRpbmdfY29ycmVjdGlvbixzb3VyY2VfbmFtZSxzb3VyY2VfcG9zaXRpb25feCxzb3VyY2VfcG9zaXRpb25feSxzb3VyY2VfcG9zaXRpb25feixzb3VyY2Vfcm90YXRpb25feCxzb3VyY2Vfcm90YXRpb25feSxzb3VyY2Vfcm90YXRpb25feixzb3VyY2Vfcm90YXRpb25fdyxkZXN0aW5hdGlvbl9uYW1lLGRlc3RpbmF0aW9uX3Bvc2l0aW9uX3gsZGVzdGluYXRpb25fcG9zaXRpb25feSxkZXN0aW5hdGlvbl9wb3NpdGlvbl96LGRlc3RpbmF0aW9uX3JvdGF0aW9uX3gsZGVzdGluYXRpb25fcm90YXRpb25feSxkZXN0aW5hdGlvbl9yb3RhdGlvbl96LGRlc3RpbmF0aW9uX3JvdGF0aW9uX3cscmF5X29yaWdpbl94LHJheV9vcmlnaW5feSxyYXlfb3JpZ2luX3oscmF5X2RpcmVjdGlvbl94LHJheV9kaXJlY3Rpb25feSxyYXlfZGlyZWN0aW9uX3oscmF5X2hpdF9uYW1lLHJheV9oaXRfeCxyYXlfaGl0X3kscmF5X2hpdF96LHNlbGVjdGlvbl9yZWdpb25fYWN0aXZlLHNlbGVjdGlvbl9yZWdpb25fY2VudGVyX3gsc2VsZWN0aW9uX3JlZ2lvbl9jZW50ZXJfeSxzZWxlY3Rpb25fcmVnaW9uX2NlbnRlcl96LHNlbGVjdGlvbl9yZWdpb25faGFsZl9hbmdsZV9kZWcsc2VsZWN0aW9uX3JlZ2lvbl9yYWRpdXNfbSxtb2RlbF9uYW1lLG1vZGVsX2xhdGVuY3lfbXMsbW9kZWxfb2JqZWN0X2xhYmVsLG1vZGVsX29iamVjdF94LG1vZGVsX29iamVjdF95LG1vZGVsX2Rlc3RpbmF0aW9uX2xhYmVsLG1vZGVsX2Rlc3RpbmF0aW9uX3gsbW9kZWxfZGVzdGluYXRpb25feSx0b3lfc3RhdGVfanNvbg0K",
+      "header_bytes": 1134,
+      "source_rows": 1668,
+      "mode_blocks": [
+        {
+          "mode": "debug",
+          "rows": 1668,
+          "bytes": 123063589
+        }
+      ],
+      "operation": "move",
+      "outputs": [
+        {
+          "mode": "debug",
+          "destination": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_162157_612_events.csv",
+          "staging": "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Debug\\P01_20261110_162157_612_events.csv",
+          "rows": 1668,
+          "bytes": 123064723,
+          "event_counts": {
+            "condition_start": 1,
+            "toys_reset": 1,
+            "mixed_input_status": 2,
+            "command_start": 1,
+            "state_sample": 1461,
+            "push_to_talk": 9,
+            "mixed_input_state": 18,
+            "selection_region": 20,
+            "talk_released": 9,
+            "microphone_silent": 1,
+            "microphone_reopened": 2,
+            "microphone_ok": 1,
+            "command": 6,
+            "view": 2,
+            "pointing_in_view": 6,
+            "source_selection_policy": 2,
+            "candidate": 1,
+            "destination_pinned": 1,
+            "selection_region_failed": 1,
+            "region_execution_fallback": 1,
+            "source_estimate_execution": 1,
+            "robot_state": 47,
+            "initial_selection": 1,
+            "task_started": 4,
+            "stopped": 4,
+            "correction_context": 4,
+            "correction_intent": 4,
+            "correction_source_rejected": 4,
+            "correction_localization_attempt": 7,
+            "correction_primary_point": 7,
+            "correction_point_hit": 21,
+            "correction_estimate_execution": 3,
+            "corrected": 4,
+            "resumed": 4,
+            "toy_returned": 3,
+            "correction_point_consensus": 1,
+            "correction_target_resolved": 1,
+            "task_completed": 1,
+            "command_done": 1
+          },
+          "sha256": "b4a202eb7980ee71a6af8a5055002c39e6261663f8fe9d3a2777b07346747fab"
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_162157_612_commands.csv",
+      "kind": "commands",
+      "source_bytes": 599,
+      "source_mtime_ns": 1794327888794538300,
+      "source_sha256": "6bf38707f083285364fa0d0b8414c3055d0d14e2a2b5dcbfb094e574b0b6595c",
+      "header_base64": "77u/cGFydGljaXBhbnQsc2Vzc2lvbl9pZCxjb25kaXRpb24scnVuLGNvbW1hbmQsc3RhcnRlZF91dGMsc2Vjb25kcyxyZXN1bHQsaW5wdXRzLHBvaW50aW5ncyxwb2ludGluZ19lcnJvcnMsbWVhbl9wb2ludGluZ19vZmZzZXRfZGVnLGNoYW5nZXMsY2xhcmlmaWNhdGlvbnMsZmFpbHVyZXMsY2FuY2VscyxzdG9wcyxpbnN0cnVjdGlvbixtZWFudCxtb3ZlZCx0b3lfY29ycmVjdCxib3hfY29ycmVjdCxwbGFubmVkX2Vycm9yLGNvcnJlY3Rpb25zLGxhdGVfY29ycmVjdGlvbnMsdW5jbGVhcl9jb3JyZWN0aW9ucyxmaXJzdF9jb3JyZWN0aW9uX3MsaW5pdGlhbF9zb3VyY2VfbmFtZSxpbml0aWFsX2Rlc3RpbmF0aW9uX25hbWUsaW5pdGlhbF90b3lfY29ycmVjdCxpbml0aWFsX2JveF9jb3JyZWN0LGluaXRpYWxfc2VsZWN0aW9uX2Vycm9yDQo=",
+      "header_bytes": 419,
+      "source_rows": 1,
+      "mode_blocks": [
+        {
+          "mode": "debug",
+          "rows": 1,
+          "bytes": 180
+        }
+      ],
+      "operation": "move",
+      "outputs": [
+        {
+          "mode": "debug",
+          "destination": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_162157_612_commands.csv",
+          "staging": "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Debug\\P01_20261110_162157_612_commands.csv",
+          "rows": 1,
+          "bytes": 599,
+          "event_counts": {},
+          "sha256": "6bf38707f083285364fa0d0b8414c3055d0d14e2a2b5dcbfb094e574b0b6595c"
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_164626_859_events.csv",
+      "kind": "events",
+      "source_bytes": 828060389,
+      "source_mtime_ns": 1794330377638293400,
+      "source_sha256": "571058387d087de6dfcdcc3c18be780d701e4e1d7f8a364be3b82703b6e50621",
+      "header_base64": "77u/cGFydGljaXBhbnQsc2Vzc2lvbl9pZCxjb25kaXRpb24scnVuLHRyaWFsLGV2ZW50X2lkLHRpbWVfdXRjLHRyaWFsX2VsYXBzZWRfcyxldmVudCxkZXRhaWwsdXR0ZXJhbmNlLHVzZXJfcG9zaXRpb25feCx1c2VyX3Bvc2l0aW9uX3ksdXNlcl9wb3NpdGlvbl96LHVzZXJfcm90YXRpb25feCx1c2VyX3JvdGF0aW9uX3ksdXNlcl9yb3RhdGlvbl96LHVzZXJfcm90YXRpb25fdyxkcm9uZV9wb3NpdGlvbl94LGRyb25lX3Bvc2l0aW9uX3ksZHJvbmVfcG9zaXRpb25feixkcm9uZV9yb3RhdGlvbl94LGRyb25lX3JvdGF0aW9uX3ksZHJvbmVfcm90YXRpb25feixkcm9uZV9yb3RhdGlvbl93LGRyb25lX2J1c3ksZHJvbmVfYXdhaXRpbmdfY29ycmVjdGlvbixzb3VyY2VfbmFtZSxzb3VyY2VfcG9zaXRpb25feCxzb3VyY2VfcG9zaXRpb25feSxzb3VyY2VfcG9zaXRpb25feixzb3VyY2Vfcm90YXRpb25feCxzb3VyY2Vfcm90YXRpb25feSxzb3VyY2Vfcm90YXRpb25feixzb3VyY2Vfcm90YXRpb25fdyxkZXN0aW5hdGlvbl9uYW1lLGRlc3RpbmF0aW9uX3Bvc2l0aW9uX3gsZGVzdGluYXRpb25fcG9zaXRpb25feSxkZXN0aW5hdGlvbl9wb3NpdGlvbl96LGRlc3RpbmF0aW9uX3JvdGF0aW9uX3gsZGVzdGluYXRpb25fcm90YXRpb25feSxkZXN0aW5hdGlvbl9yb3RhdGlvbl96LGRlc3RpbmF0aW9uX3JvdGF0aW9uX3cscmF5X29yaWdpbl94LHJheV9vcmlnaW5feSxyYXlfb3JpZ2luX3oscmF5X2RpcmVjdGlvbl94LHJheV9kaXJlY3Rpb25feSxyYXlfZGlyZWN0aW9uX3oscmF5X2hpdF9uYW1lLHJheV9oaXRfeCxyYXlfaGl0X3kscmF5X2hpdF96LHNlbGVjdGlvbl9yZWdpb25fYWN0aXZlLHNlbGVjdGlvbl9yZWdpb25fY2VudGVyX3gsc2VsZWN0aW9uX3JlZ2lvbl9jZW50ZXJfeSxzZWxlY3Rpb25fcmVnaW9uX2NlbnRlcl96LHNlbGVjdGlvbl9yZWdpb25faGFsZl9hbmdsZV9kZWcsc2VsZWN0aW9uX3JlZ2lvbl9yYWRpdXNfbSxtb2RlbF9uYW1lLG1vZGVsX2xhdGVuY3lfbXMsbW9kZWxfb2JqZWN0X2xhYmVsLG1vZGVsX29iamVjdF94LG1vZGVsX29iamVjdF95LG1vZGVsX2Rlc3RpbmF0aW9uX2xhYmVsLG1vZGVsX2Rlc3RpbmF0aW9uX3gsbW9kZWxfZGVzdGluYXRpb25feSx0b3lfc3RhdGVfanNvbg0K",
+      "header_bytes": 1134,
+      "source_rows": 10991,
+      "mode_blocks": [
+        {
+          "mode": "debug",
+          "rows": 1556,
+          "bytes": 119274795
+        },
+        {
+          "mode": "experiment",
+          "rows": 9435,
+          "bytes": 708784460
+        }
+      ],
+      "operation": "split",
+      "outputs": [
+        {
+          "mode": "debug",
+          "destination": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_164626_859_events.csv",
+          "staging": "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Debug\\P01_20261110_164626_859_events.csv",
+          "rows": 1556,
+          "bytes": 119275929,
+          "event_counts": {
+            "condition_start": 1,
+            "toys_reset": 1,
+            "mixed_input_status": 4,
+            "command_start": 3,
+            "state_sample": 1417,
+            "push_to_talk": 8,
+            "mixed_input_state": 16,
+            "selection_region": 17,
+            "talk_released": 8,
+            "microphone_silent": 1,
+            "microphone_reopened": 3,
+            "microphone_ok": 1,
+            "command": 7,
+            "view": 5,
+            "pointing_in_view": 6,
+            "source_selection_policy": 5,
+            "candidate": 3,
+            "clarification": 1,
+            "candidate_confirmed": 1,
+            "robot_state": 23,
+            "initial_selection": 2,
+            "task_started": 2,
+            "task_completed": 2,
+            "command_done": 2,
+            "destination_pinned": 1,
+            "region_execution_fallback": 1,
+            "source_estimate_execution": 1,
+            "stopped": 1,
+            "correction_context": 1,
+            "correction_intent": 1,
+            "correction_source_rejected": 1,
+            "correction_localization_attempt": 1,
+            "correction_primary_point": 1,
+            "correction_point_hit": 3,
+            "correction_point_consensus": 1,
+            "correction_target_resolved": 1,
+            "corrected": 1,
+            "resumed": 1,
+            "exit_to_menu": 1
+          },
+          "sha256": "cf0fc5ac6ec6d2740e71121089f08a77b6942fd29baef949fc2d4ca6587ffccd"
+        },
+        {
+          "mode": "experiment",
+          "destination": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Experiment\\P01_20261110_164626_859_events.csv",
+          "staging": "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Experiment\\P01_20261110_164626_859_events.csv",
+          "rows": 9435,
+          "bytes": 708785594,
+          "event_counts": {
+            "experiment_introduction": 2,
+            "experiment_start": 1,
+            "condition_start": 3,
+            "toys_reset": 3,
+            "command_start": 15,
+            "state_sample": 8412,
+            "mixed_input_status": 2,
+            "push_to_talk": 37,
+            "mixed_input_state": 74,
+            "selection_region": 105,
+            "talk_released": 37,
+            "command": 37,
+            "destination_pinned": 17,
+            "view": 18,
+            "pointing_in_view": 32,
+            "source_selection_policy": 19,
+            "robot_state": 272,
+            "initial_selection": 15,
+            "task_started": 25,
+            "task_completed": 16,
+            "review": 6,
+            "confirmed": 5,
+            "command_done": 15,
+            "selection_region_failed": 5,
+            "region_execution_fallback": 9,
+            "source_estimate_execution": 9,
+            "talk_ignored": 1,
+            "correction_context": 14,
+            "correction_intent": 14,
+            "correction_source_rejected": 9,
+            "correction_localization_attempt": 28,
+            "correction_primary_point": 28,
+            "correction_point_hit": 84,
+            "correction_estimate_execution": 13,
+            "corrected": 13,
+            "returning_toy": 1,
+            "toy_returned": 8,
+            "condition_done": 3,
+            "condition_transition": 2,
+            "task_failed": 2,
+            "correction_failed": 1,
+            "clarification": 1,
+            "stopped": 8,
+            "correction_point_consensus": 2,
+            "correction_target_resolved": 1,
+            "resumed": 8,
+            "correction_description_reranked": 1,
+            "experiment_complete": 1,
+            "experiment_exit": 1
+          },
+          "sha256": "545957a7d0cc092cf9ca02ce63878497eae31dcbd24a44fd64fe6f61b0267766"
+        }
+      ]
+    },
+    {
+      "source": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\P01_20261110_164626_859_commands.csv",
+      "kind": "commands",
+      "source_bytes": 3491,
+      "source_mtime_ns": 1794330371680403300,
+      "source_sha256": "7b5a42491d97d6e3150868a2db4120d9747eeea5f167859ce8d498d384636881",
+      "header_base64": "77u/cGFydGljaXBhbnQsc2Vzc2lvbl9pZCxjb25kaXRpb24scnVuLGNvbW1hbmQsc3RhcnRlZF91dGMsc2Vjb25kcyxyZXN1bHQsaW5wdXRzLHBvaW50aW5ncyxwb2ludGluZ19lcnJvcnMsbWVhbl9wb2ludGluZ19vZmZzZXRfZGVnLGNoYW5nZXMsY2xhcmlmaWNhdGlvbnMsZmFpbHVyZXMsY2FuY2VscyxzdG9wcyxpbnN0cnVjdGlvbixtZWFudCxtb3ZlZCx0b3lfY29ycmVjdCxib3hfY29ycmVjdCxwbGFubmVkX2Vycm9yLGNvcnJlY3Rpb25zLGxhdGVfY29ycmVjdGlvbnMsdW5jbGVhcl9jb3JyZWN0aW9ucyxmaXJzdF9jb3JyZWN0aW9uX3MsaW5pdGlhbF9zb3VyY2VfbmFtZSxpbml0aWFsX2Rlc3RpbmF0aW9uX25hbWUsaW5pdGlhbF90b3lfY29ycmVjdCxpbml0aWFsX2JveF9jb3JyZWN0LGluaXRpYWxfc2VsZWN0aW9uX2Vycm9yDQo=",
+      "header_bytes": 419,
+      "source_rows": 18,
+      "mode_blocks": [
+        {
+          "mode": "debug",
+          "rows": 3,
+          "bytes": 475
+        },
+        {
+          "mode": "experiment",
+          "rows": 15,
+          "bytes": 2597
+        }
+      ],
+      "operation": "split",
+      "outputs": [
+        {
+          "mode": "debug",
+          "destination": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Debug\\P01_20261110_164626_859_commands.csv",
+          "staging": "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Debug\\P01_20261110_164626_859_commands.csv",
+          "rows": 3,
+          "bytes": 894,
+          "event_counts": {},
+          "sha256": "352273e762897d00d7345f1d0a7d10f689fc2d62e2511c08256b99cf68a78c7f"
+        },
+        {
+          "mode": "experiment",
+          "destination": "C:\\Users\\65679\\rotate avatar\\ExperimentData\\Experiment\\P01_20261110_164626_859_commands.csv",
+          "staging": "C:\\Users\\65679\\rotate avatar\\tmp\\split-live-dashboard-20261110\\staging\\Experiment\\P01_20261110_164626_859_commands.csv",
+          "rows": 15,
+          "bytes": 3016,
+          "event_counts": {},
+          "sha256": "07472e7f4bb7f3dd85899628a0a78af279624f30f81e91942e0cea534fe383d5"
+        }
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "session_id": "P01_20261110_141246_290",
+      "transitions": [],
+      "commands": {
+        "debug": 3
+      },
+      "events": {
+        "debug": 1664
+      }
+    },
+    {
+      "session_id": "P01_20261110_145658_777",
+      "transitions": [
+        {
+          "event_id": "837",
+          "time_utc": "2026-11-10T14:58:32.705Z",
+          "event": "experiment_introduction",
+          "from": "debug",
+          "to": "experiment"
+        },
+        {
+          "event_id": "873",
+          "time_utc": "2026-11-10T14:58:40.761Z",
+          "event": "condition_start",
+          "from": "experiment",
+          "to": "debug"
+        }
+      ],
+      "commands": {
+        "debug": 2,
+        "experiment": 1
+      },
+      "events": {
+        "debug": 1470,
+        "experiment": 36
+      }
+    },
+    {
+      "session_id": "P01_20261110_151947_048",
+      "transitions": [],
+      "commands": {
+        "debug": 1
+      },
+      "events": {
+        "debug": 491
+      }
+    },
+    {
+      "session_id": "P01_20261110_160100_975",
+      "transitions": [],
+      "commands": {
+        "debug": 1
+      },
+      "events": {
+        "debug": 1741
+      }
+    },
+    {
+      "session_id": "P01_20261110_162157_612",
+      "transitions": [],
+      "commands": {
+        "debug": 1
+      },
+      "events": {
+        "debug": 1668
+      }
+    },
+    {
+      "session_id": "P01_20261110_164626_859",
+      "transitions": [
+        {
+          "event_id": "1557",
+          "time_utc": "2026-11-10T16:49:18.442Z",
+          "event": "experiment_introduction",
+          "from": "debug",
+          "to": "experiment"
+        }
+      ],
+      "commands": {
+        "debug": 3,
+        "experiment": 15
+      },
+      "events": {
+        "debug": 1556,
+        "experiment": 9435
+      }
+    }
+  ],
+  "total_source_rows": 18088,
+  "total_source_bytes": 1363963184,
+  "destination_files": 16,
+  "pure_mode_files": 8,
+  "mixed_mode_files": 4
+}

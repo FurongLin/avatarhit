@@ -1,0 +1,11 @@
+{
+    "dependencies":  {
+                         "com.unity.modules.uielements":  "1.0.0",
+                         "com.unity.inputsystem":  "file:C:/Users/65679/rotate avatar/Library/PackageCache/com.unity.inputsystem@57d0e36f6123",
+                         "com.unity.modules.imgui":  "1.0.0",
+                         "com.unity.ugui":  "file:C:/Users/65679/rotate avatar/Library/PackageCache/com.unity.ugui@bb329a87fcdc",
+                         "com.unity.modules.ui":  "1.0.0",
+                         "com.unity.modules.xr":  "1.0.0",
+                         "com.unity.modules.vr":  "1.0.0"
+                     }
+}

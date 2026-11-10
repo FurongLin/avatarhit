@@ -17,7 +17,8 @@ using UnityEngine.InputSystem;
 // gestures) are still here, only off the menu unless put back into the order. Each condition has commandsPerCondition
 // trials; Debug offers the full introductions and pointing tutorial. After each trial a ready panel gives the
 // next instruction without trial counts, and after a condition's last trial a break panel leads on to the next condition in the
-// order. Experiment switches directly to the next condition's operating instructions; its End Experiment button
+// order. Experiment collects twelve ratings after each correction condition before the next condition's instructions,
+// then four comparative choices and a browser comment after all three. Its End Experiment button
 // requires confirmation. Debug's Menu button leads back at any time. A condition that starts afresh puts every toy
 // back where it was when Play mode started. A trial can
 // name the toy and box meant (wrong choices by pointing are then counted) and plan a mistake the drone makes on its
@@ -27,7 +28,7 @@ using UnityEngine.InputSystem;
 // voice and gestures) the finger showing nothing but its ray, what it rests on going with the words and the vision
 // model's answer instead of being chosen by resting it, and the participant's hand and pointing ray shown to the vision
 // model in its picture.
-// Events and 10 Hz room-state samples go to CSV logs in the project root (or the build's persistent data folder).
+// Events and 10 Hz room-state samples go to ExperimentData under the project (or the build's persistent data folder).
 // VoiceManager (Command Input: Ask At Start) starts it; it finds this
 // component anywhere in the scene. Experimenter keys: 1 / 2 / 3 in the menu, F6 / F7 for a panel's buttons (F6 also for
 // Right while a result is checked), F9 twice for the menu. What the panels say, and how long new buttons wait before
@@ -156,14 +157,17 @@ public class UserStudy : MonoBehaviour
         "little below the eyes, within reach of the left hand. Its panel is 32 cm wide; the main one 42 cm.")]
     public Vector3 menuButtonPlacement = new Vector3(-.4f, -.15f, .38f);
 
-    [Tooltip("Folder for CSV logs. '.' writes to the project root in the Editor and the persistent data folder in a build.")]
-    public string logFolder = ".";
+    private const string DefaultLogFolder = "ExperimentData";
+    [Tooltip("Root folder for logs, relative to the project in the Editor or persistent data in a build. " +
+        "Debug and Experiment use separate subfolders. Empty or legacy '.' settings use ExperimentData.")]
+    public string logFolder = DefaultLogFolder;
 
     [Tooltip("The object with the panels' texts and button delay (Study UI Settings). Empty: the first in the scene, " +
         "or the defaults.")]
     public StudyUISettings uiSettings;
 
-    enum Stage { ModeSelect, Menu, ExperimentIntro, Intro, Tutorial, Command, CommandDone, Transition, Break, Completed }
+    enum Stage { ModeSelect, Menu, ExperimentIntro, Intro, Tutorial, Command, CommandDone, Transition, Break,
+        QuestionnairePending, Questionnaire, Completed }
     enum InterfaceMode { Debug, Experiment }
     // The conditions' names in the logs, by Condition.
     static readonly string[] Names = { "Voice", "Gesture", "Voice + Gesture", "Post-hoc", "During (no feedback)", "During (feedback)" };
@@ -206,6 +210,11 @@ public class UserStudy : MonoBehaviour
     SceneVision vision;
     HandGestureInput hands;
     StudyPanel main, hud;
+    StudyQuestionnairePanel questionnaire;
+    StudyQuestionnaireWeb questionnaireWeb;
+    StudyQuestionnaireResponse questionnaireResponse;
+    readonly HashSet<Condition> questionnaireConditions = new HashSet<Condition>();
+    string questionnaireDirectory, sessionParticipantId;
     Stage stage = Stage.ModeSelect;
     InterfaceMode interfaceMode = InterfaceMode.Experiment;
     Condition condition, nextCondition;
@@ -246,11 +255,13 @@ public class UserStudy : MonoBehaviour
     float nextStateSampleAt;
     const float StateSampleSeconds = .1f;
     readonly List<ToyPose> startPoses = new List<ToyPose>();
-    StreamWriter events, trials, eventsChinese, trialsChinese;
+    StreamWriter events, trials;
+    StudyDashboardReport dashboardReport;
 
     // Spoken and typed commands count only while the participant is on a command, not on a panel.
     public bool AcceptsCommands => stage == Stage.Command;
     public bool IsDebugMode => interfaceMode == InterfaceMode.Debug;
+    public bool QuestionnaireActive => stage == Stage.QuestionnairePending || stage == Stage.Questionnaire;
 
     Transform Eye => vision != null && vision.captureCamera != null ? vision.captureCamera.transform
         : Camera.main != null ? Camera.main.transform : null;
@@ -271,6 +282,14 @@ public class UserStudy : MonoBehaviour
         hud = CreatePanel("Study Menu Button", menuButtonPlacement, 320f, Vector2.zero, new Vector2(20f, 20f), 1.1f);
         main.Pressed += OnMainPressed;
         hud.Pressed += OnHudPressed;
+        questionnaire = GetComponent<StudyQuestionnairePanel>();
+        if (questionnaire == null)
+            questionnaire = gameObject.AddComponent<StudyQuestionnairePanel>();
+        questionnaire.SubmitRequested += OnQuestionnaireSubmitted;
+        questionnaireWeb = GetComponent<StudyQuestionnaireWeb>();
+        if (questionnaireWeb == null)
+            questionnaireWeb = gameObject.AddComponent<StudyQuestionnaireWeb>();
+        questionnaireWeb.ResponseReceived += OnWebQuestionAnswered;
     }
 
     StudyPanel CreatePanel(string panelName, Vector3 placement, float width, Vector2 anchor, Vector2 offset, float scale)
@@ -347,6 +366,8 @@ public class UserStudy : MonoBehaviour
 
     void ShowModeSelector()
     {
+        questionnaire.Hide();
+        questionnaireWeb.Close();
         stage = Stage.ModeSelect;
         SetInterfaceMode(InterfaceMode.Experiment);
         PauseGestures(true, false);
@@ -376,6 +397,12 @@ public class UserStudy : MonoBehaviour
     // One operations page covers the conditions before the first trial, without activating them or moving toys.
     void StartExperimentIntroduction()
     {
+        // Starting Experiment again is a new session, including its questionnaires.
+        CloseLogs();
+        questionnaire.Hide();
+        questionnaireWeb.Close();
+        questionnaireResponse = null;
+        questionnaireConditions.Clear();
         experimentOrder = StudyConditions();
         foreach (Condition entry in experimentOrder)
             done[(int)entry] = 0;
@@ -406,6 +433,9 @@ public class UserStudy : MonoBehaviour
 
     void SetInterfaceMode(InterfaceMode mode)
     {
+        // Finish the old writers before a new mode can open its own session.
+        if (interfaceMode != mode)
+            CloseLogs();
         interfaceMode = mode;
         bool debug = mode == InterfaceMode.Debug;
         // This only toggles the experimenter's voice/VLM diagnostics. DroneDialogUI belongs to the drone
@@ -782,42 +812,167 @@ public class UserStudy : MonoBehaviour
         else
         {
             Log("condition_done", Names[Index]);
-            if (TryNextCondition(out nextCondition))
+            if (!IsDebugMode && IsCorrection(condition))
             {
-                if (!IsDebugMode)
-                {
-                    // Completion callbacks may still speak or clean up using the old correction mode after returning.
-                    // Keep that condition active until its call stack has unwound, then switch on the next frame.
-                    stage = Stage.Transition;
-                    transitionFrame = Time.frameCount;
-                    Log("condition_transition", "next: " + Names[(int)nextCondition]);
-                    main.Hide();
-                    hud.Hide();
-                    return;
-                }
-                stage = Stage.Break;
-                Log("break", "next: " + Names[(int)nextCondition]);
-                main.Show(Eye, hands, Fill(Texts.breakTitle), Fill(Texts.breakText),
-                    Button(Texts.continueButton, Texts.continueButtonDetail, Key.F6));
+                // Let the old task's completion callbacks finish before showing the form.
+                stage = Stage.QuestionnairePending;
+                transitionFrame = Time.frameCount;
+                main.Hide();
+                hud.Hide();
+                return;
             }
-            else
-            {
-                if (!IsDebugMode)
-                {
-                    stage = Stage.Completed;
-                    Log("experiment_complete", "all conditions completed");
-                    hud.Hide();
-                    main.Show(Eye, hands, Fill(Texts.experimentCompleteTitle), Fill(Texts.experimentCompleteText),
-                        Button(Texts.experimentFinishButton, Texts.experimentFinishButtonDetail, Key.F6));
-                    return;
-                }
-                bool several = MenuConditions().Length > 1;
-                main.Show(Eye, hands, Fill(several ? Texts.allConditionsDoneTitle : Texts.conditionDoneTitle),
-                    Fill(several ? Texts.allConditionsDoneText : Texts.conditionDoneText),
-                    Button(Texts.backToMenuButton, Texts.backToMenuButtonDetail, Key.F6));
-            }
+            ContinueAfterCondition();
+            return;
         }
         UpdateHud();
+    }
+
+    // Questionnaire submission reaches the same transition as the original condition completion.
+    void ContinueAfterCondition()
+    {
+        if (TryNextCondition(out nextCondition))
+        {
+            if (!IsDebugMode)
+            {
+                // Keep the old correction mode until its completion callback's stack has unwound.
+                stage = Stage.Transition;
+                transitionFrame = Time.frameCount;
+                Log("condition_transition", "next: " + Names[(int)nextCondition]);
+                main.Hide();
+                hud.Hide();
+                return;
+            }
+            stage = Stage.Break;
+            Log("break", "next: " + Names[(int)nextCondition]);
+            main.Show(Eye, hands, Fill(Texts.breakTitle), Fill(Texts.breakText),
+                Button(Texts.continueButton, Texts.continueButtonDetail, Key.F6));
+        }
+        else
+        {
+            if (!IsDebugMode)
+            {
+                bool allCorrectionFormsSaved = true;
+                foreach (Condition entry in CorrectionConditions)
+                    allCorrectionFormsSaved &= questionnaireConditions.Contains(entry);
+                if (allCorrectionFormsSaved)
+                    ShowQuestionnaire(true);
+                else
+                    CompleteExperiment();
+                return;
+            }
+            bool several = MenuConditions().Length > 1;
+            main.Show(Eye, hands, Fill(several ? Texts.allConditionsDoneTitle : Texts.conditionDoneTitle),
+                Fill(several ? Texts.allConditionsDoneText : Texts.conditionDoneText),
+                Button(Texts.backToMenuButton, Texts.backToMenuButtonDetail, Key.F6));
+        }
+        UpdateHud();
+    }
+
+    void ShowQuestionnaire(bool comparative)
+    {
+        stage = Stage.Questionnaire;
+        reviewing = confirmingExit = false;
+        PauseGestures(true, false);
+        main.Hide();
+        hud.Hide();
+        Condition[] order = ActiveConditions();
+        var metadata = new StudyQuestionnaireMetadata
+        {
+            participantId = sessionParticipantId,
+            sessionId = logSessionId,
+            interfaceMode = IsDebugMode ? "Debug" : "Experiment",
+            condition = comparative ? "All conditions" : Names[Index],
+            conditionRun = comparative ? 0 : runs[Index],
+            conditionOrder = string.Join(" -> ", Array.ConvertAll(order, entry => Names[(int)entry])),
+            conditionPosition = comparative ? 0 : Array.IndexOf(order, condition) + 1
+        };
+        questionnaireResponse = new StudyQuestionnaireResponse(metadata, comparative);
+        questionnaire.pressDelaySeconds = Settings.buttonDelaySeconds;
+        questionnaire.Show(Eye, hands, questionnaireResponse,
+            comparative ? "Compare the three methods" : DisplayName(condition));
+        LogQuestionnaireEvent(comparative ? "comparative_questionnaire_start" : "condition_questionnaire_start",
+            questionnaireResponse.QuestionnaireId);
+    }
+
+    void OnQuestionnaireSubmitted()
+    {
+        if (stage != Stage.Questionnaire || questionnaireResponse == null)
+            return;
+        if (questionnaireResponse.Comparative && !questionnaireResponse.IsComplete)
+        {
+            OpenWebQuestion();
+            return;
+        }
+        if (!StudyQuestionnaireCsvStore.TrySave(questionnaireDirectory, questionnaireResponse,
+                out string path, out string error))
+        {
+            questionnaire.ShowSaveError("Your answers could not be saved. Please try Submit again or ask the researcher for help.");
+            if (questionnaireResponse.Comparative)
+                questionnaireWeb.Complete(false, "Your response could not be saved. Please submit again or ask the researcher for help.");
+            Debug.LogError("[UserStudy] Cannot save questionnaire: " + error);
+            return;
+        }
+        bool comparative = questionnaireResponse.Comparative;
+        LogQuestionnaireEvent(comparative ? "comparative_questionnaire_saved" : "condition_questionnaire_saved",
+            questionnaireResponse.QuestionnaireId + "; " + Path.GetFileName(path));
+        Debug.Log("[UserStudy] Questionnaire saved: " + path);
+        if (comparative)
+            questionnaireWeb.Complete(true, "Your responses have been saved. Thank you for taking part.");
+        questionnaire.Hide();
+        questionnaireResponse = null;
+        if (comparative)
+            CompleteExperiment();
+        else
+        {
+            questionnaireConditions.Add(condition);
+            ContinueAfterCondition();
+        }
+    }
+
+    void OpenWebQuestion()
+    {
+        if (!questionnaireWeb.TryOpen(questionnaireResponse, out string error))
+        {
+            questionnaire.ShowSaveError("The written question could not be opened. Please try again or ask the researcher for help.");
+            Debug.LogError("[UserStudy] Cannot open web questionnaire: " + error);
+            return;
+        }
+        questionnaire.Hide();
+        main.Show(Eye, hands, "Final written response",
+            "Please complete the final question in the web browser on this computer.\n" +
+            "You may remove the headset. The experiment will finish after your response is saved.\n\n" + questionnaireWeb.Url,
+            new StudyPanel.Button("Open browser"), new StudyPanel.Button("Back to choices"));
+        LogQuestionnaireEvent("comparative_questionnaire_web_open", questionnaireResponse.QuestionnaireId);
+    }
+
+    void OnWebQuestionAnswered(string text)
+    {
+        if (stage != Stage.Questionnaire || questionnaireResponse == null || !questionnaireResponse.Comparative)
+        {
+            questionnaireWeb.Complete(false, "This questionnaire is no longer active.");
+            return;
+        }
+        questionnaireResponse.FreeText = text;
+        OnQuestionnaireSubmitted();
+    }
+
+    void CompleteExperiment()
+    {
+        stage = Stage.Completed;
+        LogQuestionnaireEvent("experiment_complete", "all conditions and required questionnaires completed");
+        hud.Hide();
+        main.Show(Eye, hands, Fill(Texts.experimentCompleteTitle), Fill(Texts.experimentCompleteText),
+            Button(Texts.experimentFinishButton, Texts.experimentFinishButtonDetail, Key.F6));
+    }
+
+    // A separate event writer must not strand an already saved form or turn its web receipt into a failure.
+    void LogQuestionnaireEvent(string kind, string detail)
+    {
+        try { Log(kind, detail); }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("[UserStudy] Questionnaire CSV remains saved; cannot update event log: " + exception.Message);
+        }
     }
 
     // A toy or box chosen by pointing: how far off the finger was, and whether it was the one meant.
@@ -897,6 +1052,20 @@ public class UserStudy : MonoBehaviour
                 break;
             case Stage.Completed:
                 ExitToMenu();
+                break;
+            case Stage.Questionnaire:
+                if (questionnaireResponse != null && questionnaireResponse.Comparative)
+                {
+                    if (button == 0)
+                        OpenWebQuestion();
+                    else
+                    {
+                        questionnaireWeb.Close();
+                        main.Hide();
+                        questionnaireResponse.FreeText = string.Empty;
+                        questionnaire.Show(Eye, hands, questionnaireResponse, "Compare the three methods");
+                    }
+                }
                 break;
         }
     }
@@ -981,6 +1150,8 @@ public class UserStudy : MonoBehaviour
     // Leaves the condition; VoiceManager switches to Ask At Start, which shows the menu again.
     void ExitToMenu()
     {
+        questionnaire.Hide();
+        questionnaireWeb.Close();
         if (stage == Stage.Command)
             WriteTrial("abandoned");
         Log(IsDebugMode ? "exit_to_menu" : "experiment_exit", done[Index] + " / " + commandsPerCondition + " done in " + Names[Index]);
@@ -1014,6 +1185,13 @@ public class UserStudy : MonoBehaviour
             Choose(nextCondition, true);
             return;
         }
+        if (stage == Stage.QuestionnairePending && Time.frameCount > transitionFrame)
+        {
+            ShowQuestionnaire(false);
+            return;
+        }
+        if (QuestionnaireActive)
+            return;
         // The menu has room for four condition buttons; when all four slots are used, F7 still opens mode selection.
         if (stage == Stage.Menu && MenuConditions().Length >= MaxMenuConditions && Keyboard.current != null &&
             Keyboard.current.f7Key.wasPressedThisFrame)
@@ -1273,15 +1451,48 @@ public class UserStudy : MonoBehaviour
         ["planned_error"] = "预设错误", ["corrections"] = "纠正成功次数", ["late_corrections"] = "过晚到达的纠正次数", ["unclear_corrections"] = "未理解的纠正次数", ["first_correction_s"] = "首次纠正距任务开始秒数",
         ["initial_source_name"] = "首次执行选择的物体", ["initial_destination_name"] = "首次执行选择的目的地",
         ["initial_toy_correct"] = "首次选择物体是否正确（yes/no）", ["initial_box_correct"] = "首次选择目的地是否正确（yes/no）",
-        ["initial_selection_error"] = "首次选择是否有错误（yes/no）"
+        ["initial_selection_error"] = "首次选择是否有错误（yes/no）",
+        ["schema_version"] = "问卷CSV结构版本", ["questionnaire_version"] = "问卷题目版本",
+        ["mode"] = "运行模式（Debug/Experiment）", ["questionnaire_id"] = "问卷唯一编号",
+        ["questionnaire_type"] = "问卷类型（条件后/最终比较）", ["condition_order"] = "本会话条件顺序",
+        ["condition_position"] = "该条件在本会话中的顺序", ["question_id"] = "题目编号",
+        ["question_category"] = "题目类别", ["question_text"] = "题目原文", ["response_type"] = "回答类型",
+        ["rating"] = "评分（1至7）", ["selected_option"] = "所选评分标签或条件选项",
+        ["selected_condition"] = "比较题所选条件（与任务日志一致）", ["free_text"] = "网页开放题回答",
+        ["answered_utc"] = "本题最后回答时间（UTC）", ["submitted_utc"] = "整份问卷提交时间（UTC）"
     };
 
-    static string TranslateCsvHeader(string header)
+    // One shared schema reference; never copy participant rows into this file.
+    static void WriteCsvHeaderReference(string folder, string eventHeader, string trialHeader)
+    {
+        var reference = new StringBuilder();
+        reference.AppendLine("file_type,column_index,english_title,chinese_title");
+        AppendCsvHeaderReference(reference, "events", eventHeader);
+        AppendCsvHeaderReference(reference, "commands", trialHeader);
+        AppendCsvHeaderReference(reference, "questionnaires", StudyQuestionnaireCsvStore.Header);
+        string path = Path.Combine(folder, "header_translation.csv");
+        string contents = reference.ToString();
+        if (!File.Exists(path) || File.ReadAllText(path, Encoding.UTF8) != contents)
+            File.WriteAllText(path, contents, new UTF8Encoding(true));
+    }
+
+    static void AppendCsvHeaderReference(StringBuilder reference, string fileType, string header)
     {
         string[] fields = header.Split(',');
         for (int i = 0; i < fields.Length; i++)
-            fields[i] = (CsvHeaderNames.TryGetValue(fields[i], out string chinese) ? chinese : "其他字段") + "（" + fields[i] + "）";
-        return string.Join(",", fields);
+        {
+            string chinese = CsvHeaderNames.TryGetValue(fields[i], out string name) ? name : "其他字段";
+            reference.AppendLine(fileType + "," + (i + 1).ToString(CultureInfo.InvariantCulture) + "," +
+                Csv(fields[i]) + "," + Csv(chinese));
+        }
+    }
+
+    static string ResolveLogDirectory(string root, string configuredFolder)
+    {
+        string folder = (configuredFolder ?? string.Empty).Trim();
+        if (folder.Length == 0 || folder.TrimEnd('/', '\\') == ".")
+            folder = DefaultLogFolder;
+        return Path.GetFullPath(Path.Combine(root, folder));
     }
 
     void OpenLogs()
@@ -1291,7 +1502,10 @@ public class UserStudy : MonoBehaviour
         try
         {
             string root = Application.isEditor ? Directory.GetParent(Application.dataPath).FullName : Application.persistentDataPath;
-            string folder = Path.Combine(root, logFolder);
+            string logRoot = ResolveLogDirectory(root, logFolder);
+            string folder = Path.Combine(logRoot, IsDebugMode ? "Debug" : "Experiment");
+            questionnaireDirectory = Path.Combine(folder, "Questionnaires");
+            sessionParticipantId = participantId ?? string.Empty;
             Directory.CreateDirectory(folder);
             string id = Regex.Replace(participantId ?? string.Empty, @"[^\w-]", "_");
             string stamp = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff", CultureInfo.InvariantCulture);
@@ -1316,10 +1530,8 @@ public class UserStudy : MonoBehaviour
             trials = new StreamWriter(Path.Combine(folder, id + "_" + stamp + "_commands.csv"), false, new UTF8Encoding(true)) { AutoFlush = true };
             events.WriteLine(eventHeader);
             trials.WriteLine(trialHeader);
-            eventsChinese = new StreamWriter(Path.Combine(folder, id + "_" + stamp + "_events_中文注释.csv"), false, new UTF8Encoding(true)) { AutoFlush = true };
-            trialsChinese = new StreamWriter(Path.Combine(folder, id + "_" + stamp + "_commands_中文注释.csv"), false, new UTF8Encoding(true)) { AutoFlush = true };
-            eventsChinese.WriteLine(TranslateCsvHeader(eventHeader));
-            trialsChinese.WriteLine(TranslateCsvHeader(trialHeader));
+            WriteCsvHeaderReference(logRoot, eventHeader, trialHeader);
+            InitializeDashboard(logRoot);
             Debug.Log("[UserStudy] Logging to " + folder);
         }
         catch (Exception exception)
@@ -1335,7 +1547,8 @@ public class UserStudy : MonoBehaviour
         if (events == null)
             return;
         bool inCondition = stage == Stage.Intro || stage == Stage.Tutorial || stage == Stage.Command ||
-            stage == Stage.CommandDone || stage == Stage.Transition || stage == Stage.Break;
+            stage == Stage.CommandDone || stage == Stage.Transition || stage == Stage.Break ||
+            (QuestionnaireActive && questionnaireResponse != null && !questionnaireResponse.Comparative);
         bool completedEvent = kind == "command_done";
         bool inCommand = stage == Stage.Command || completedEvent;
         int trial = completedEvent ? done[Index] : done[Index] + 1;
@@ -1386,8 +1599,20 @@ public class UserStudy : MonoBehaviour
         columns.Add(vision != null ? NumberOrEmpty(vision.LastModelDestinationY) : string.Empty);
         columns.Add(kind == "state_sample" ? Csv(ToyStateJson()) : string.Empty);
         string row = string.Join(",", columns.ToArray());
-        events.WriteLine(row);
-        eventsChinese?.WriteLine(row);
+        try { events.WriteLine(row); }
+        catch (Exception exception)
+        {
+            // A failed event append must not strand an independently saved questionnaire or stop its transition.
+            Debug.LogWarning("[UserStudy] Cannot append event log: " + exception.Message);
+            return;
+        }
+        if (dashboardReport != null)
+        {
+            try { dashboardReport.RecordEvent(kind, row); }
+            catch (Exception exception) { Debug.LogWarning("[UserStudy] Cannot update dashboard events: " + exception.Message); }
+        }
+        if (kind == "command_done" || kind == "experiment_complete" || kind == "experiment_exit" || kind == "exit_to_menu")
+            PublishDashboard();
     }
 
     static bool IsUtteranceEvent(string kind)
@@ -1492,7 +1717,9 @@ public class UserStudy : MonoBehaviour
             initialToyCorrect, initialBoxCorrect, initialError
         });
         trials.WriteLine(row);
-        trialsChinese?.WriteLine(row);
+        // Completed trials publish after command_done, so that event is included too.
+        if (!completed)
+            PublishDashboard();
     }
 
     // "yes" / "no" when the experimenter named what was meant and the command finished; empty otherwise.
@@ -1507,13 +1734,38 @@ public class UserStudy : MonoBehaviour
         return value.IndexOfAny(new[] { ',', '"' }) >= 0 ? "\"" + value.Replace("\"", "\"\"") + "\"" : value;
     }
 
+    void InitializeDashboard(string logRoot)
+    {
+        try
+        {
+            TextAsset template = Resources.Load<TextAsset>("StudyDashboardTemplate");
+            if (template == null)
+                throw new FileNotFoundException("StudyDashboardTemplate resource is missing.");
+            dashboardReport = new StudyDashboardReport(logRoot, IsDebugMode ? "debug" : "experiment", logSessionId, template.text);
+            PublishDashboard();
+        }
+        catch (Exception exception)
+        {
+            // Report errors must never interrupt the primary CSV recording.
+            Debug.LogWarning("[UserStudy] Cannot initialize the dashboard: " + exception.Message);
+        }
+    }
+
+    void PublishDashboard()
+    {
+        if (dashboardReport == null)
+            return;
+        try { dashboardReport.Publish(); }
+        catch (Exception exception) { Debug.LogWarning("[UserStudy] Cannot refresh the dashboard; CSV logging continues: " + exception.Message); }
+    }
+
     void CloseLogs()
     {
         events?.Dispose();
         trials?.Dispose();
-        eventsChinese?.Dispose();
-        trialsChinese?.Dispose();
-        events = trials = eventsChinese = trialsChinese = null;
+        events = trials = null;
+        PublishDashboard();
+        dashboardReport = null;
     }
 
     void Disconnect()

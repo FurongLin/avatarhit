@@ -1,0 +1,12 @@
+﻿{
+    "productionFile":  "Assets/script/DroneMove.cs",
+    "productionSha256":  "5ADF430705C40D51E35E9690AC524A3D7BF33F3624D3DE9F77FB39B8B531C612",
+    "fixtureSha256":  "5ADF430705C40D51E35E9690AC524A3D7BF33F3624D3DE9F77FB39B8B531C612",
+    "cases":  4,
+    "checks":  52,
+    "passed":  true,
+    "attempts":  2,
+    "firstAttempt":  "Test harness compilation name conflict; no production error",
+    "scope":  "Synthetic Unity physics; direct production placement-state entry, not end-to-end flight or VLM",
+    "processEnded":  true
+}

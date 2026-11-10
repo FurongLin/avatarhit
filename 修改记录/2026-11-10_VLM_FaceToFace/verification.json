@@ -1,0 +1,27 @@
+{
+  "build": "passed; 0 warnings; 0 errors",
+  "review": "passed",
+  "liveVlmTest": false,
+  "unchangedFiles": [
+    {
+      "path": "C:\\Users\\65679\\rotate avatar\\Assets\\Scenes\\1.unity",
+      "unchanged": true
+    },
+    {
+      "path": "C:\\Users\\65679\\rotate avatar\\Assets\\script\\SceneVisionCapture.cs",
+      "unchanged": true
+    },
+    {
+      "path": "C:\\Users\\65679\\rotate avatar\\Assets\\script\\SceneVisionCorrections.cs",
+      "unchanged": true
+    },
+    {
+      "path": "C:\\Users\\65679\\rotate avatar\\Assets\\script\\SceneVisionModel.cs",
+      "unchanged": true
+    },
+    {
+      "path": "C:\\Users\\65679\\rotate avatar\\Assets\\script\\DroneMove.cs",
+      "unchanged": true
+    }
+  ]
+}

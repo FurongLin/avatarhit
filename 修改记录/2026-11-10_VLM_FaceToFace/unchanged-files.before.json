@@ -1,0 +1,22 @@
+﻿[
+    {
+        "Path":  "C:\\Users\\65679\\rotate avatar\\Assets\\Scenes\\1.unity",
+        "Hash":  "CC49ED6B2E845D5246C7DBA8E1841CB116D09E82FD472B29C3BD1337A91D2484"
+    },
+    {
+        "Path":  "C:\\Users\\65679\\rotate avatar\\Assets\\script\\SceneVisionCapture.cs",
+        "Hash":  "F70B936163E47F2615BCF4C79A00DC2B700631B229CEBA450770F1AEC9E887F4"
+    },
+    {
+        "Path":  "C:\\Users\\65679\\rotate avatar\\Assets\\script\\SceneVisionCorrections.cs",
+        "Hash":  "1C0F38BEF5A99F37251E594F8BF4B1F3C821D66FCD0CCC4435AB496BC999E14A"
+    },
+    {
+        "Path":  "C:\\Users\\65679\\rotate avatar\\Assets\\script\\SceneVisionModel.cs",
+        "Hash":  "17494738391ECBA6D27CC155C4490FCB6E5FEAC9FF0C52F1660A1535CBFA89EF"
+    },
+    {
+        "Path":  "C:\\Users\\65679\\rotate avatar\\Assets\\script\\DroneMove.cs",
+        "Hash":  "76FF8D48D195D61C908F2A52ACB8F0D2954EC7D10E7FCA25B8AB80E3B242EE1C"
+    }
+]

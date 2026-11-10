@@ -1,0 +1,15 @@
+C:\Users\65679\rotate avatar\tmp\correction-execution-spatial-20261110\RegressionHarness\bin\Debug\net8.0\RegressionHarness.exe
+C:\Users\65679\rotate avatar\tmp\correction-execution-spatial-20261110\RegressionHarness\bin\Debug\net8.0\RegressionHarness.deps.json
+C:\Users\65679\rotate avatar\tmp\correction-execution-spatial-20261110\RegressionHarness\bin\Debug\net8.0\RegressionHarness.runtimeconfig.json
+C:\Users\65679\rotate avatar\tmp\correction-execution-spatial-20261110\RegressionHarness\bin\Debug\net8.0\RegressionHarness.dll
+C:\Users\65679\rotate avatar\tmp\correction-execution-spatial-20261110\RegressionHarness\bin\Debug\net8.0\RegressionHarness.pdb
+C:\Users\65679\rotate avatar\tmp\correction-execution-spatial-20261110\RegressionHarness\obj\Debug\net8.0\RegressionHarness.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\65679\rotate avatar\tmp\correction-execution-spatial-20261110\RegressionHarness\obj\Debug\net8.0\RegressionHarness.AssemblyInfoInputs.cache
+C:\Users\65679\rotate avatar\tmp\correction-execution-spatial-20261110\RegressionHarness\obj\Debug\net8.0\RegressionHarness.AssemblyInfo.cs
+C:\Users\65679\rotate avatar\tmp\correction-execution-spatial-20261110\RegressionHarness\obj\Debug\net8.0\RegressionHarness.csproj.CoreCompileInputs.cache
+C:\Users\65679\rotate avatar\tmp\correction-execution-spatial-20261110\RegressionHarness\obj\Debug\net8.0\RegressionHarness.sourcelink.json
+C:\Users\65679\rotate avatar\tmp\correction-execution-spatial-20261110\RegressionHarness\obj\Debug\net8.0\RegressionHarness.dll
+C:\Users\65679\rotate avatar\tmp\correction-execution-spatial-20261110\RegressionHarness\obj\Debug\net8.0\refint\RegressionHarness.dll
+C:\Users\65679\rotate avatar\tmp\correction-execution-spatial-20261110\RegressionHarness\obj\Debug\net8.0\RegressionHarness.pdb
+C:\Users\65679\rotate avatar\tmp\correction-execution-spatial-20261110\RegressionHarness\obj\Debug\net8.0\RegressionHarness.genruntimeconfig.cache
+C:\Users\65679\rotate avatar\tmp\correction-execution-spatial-20261110\RegressionHarness\obj\Debug\net8.0\ref\RegressionHarness.dll

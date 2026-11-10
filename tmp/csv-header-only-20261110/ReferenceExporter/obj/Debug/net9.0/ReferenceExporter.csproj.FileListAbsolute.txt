@@ -1,0 +1,15 @@
+C:\Users\65679\rotate avatar\tmp\csv-header-only-20261110\ReferenceExporter\bin\Debug\net9.0\ReferenceExporter.exe
+C:\Users\65679\rotate avatar\tmp\csv-header-only-20261110\ReferenceExporter\bin\Debug\net9.0\ReferenceExporter.deps.json
+C:\Users\65679\rotate avatar\tmp\csv-header-only-20261110\ReferenceExporter\bin\Debug\net9.0\ReferenceExporter.runtimeconfig.json
+C:\Users\65679\rotate avatar\tmp\csv-header-only-20261110\ReferenceExporter\bin\Debug\net9.0\ReferenceExporter.dll
+C:\Users\65679\rotate avatar\tmp\csv-header-only-20261110\ReferenceExporter\bin\Debug\net9.0\ReferenceExporter.pdb
+C:\Users\65679\rotate avatar\tmp\csv-header-only-20261110\ReferenceExporter\obj\Debug\net9.0\ReferenceExporter.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\65679\rotate avatar\tmp\csv-header-only-20261110\ReferenceExporter\obj\Debug\net9.0\ReferenceExporter.AssemblyInfoInputs.cache
+C:\Users\65679\rotate avatar\tmp\csv-header-only-20261110\ReferenceExporter\obj\Debug\net9.0\ReferenceExporter.AssemblyInfo.cs
+C:\Users\65679\rotate avatar\tmp\csv-header-only-20261110\ReferenceExporter\obj\Debug\net9.0\ReferenceExporter.csproj.CoreCompileInputs.cache
+C:\Users\65679\rotate avatar\tmp\csv-header-only-20261110\ReferenceExporter\obj\Debug\net9.0\ReferenceExporter.sourcelink.json
+C:\Users\65679\rotate avatar\tmp\csv-header-only-20261110\ReferenceExporter\obj\Debug\net9.0\ReferenceExporter.dll
+C:\Users\65679\rotate avatar\tmp\csv-header-only-20261110\ReferenceExporter\obj\Debug\net9.0\refint\ReferenceExporter.dll
+C:\Users\65679\rotate avatar\tmp\csv-header-only-20261110\ReferenceExporter\obj\Debug\net9.0\ReferenceExporter.pdb
+C:\Users\65679\rotate avatar\tmp\csv-header-only-20261110\ReferenceExporter\obj\Debug\net9.0\ReferenceExporter.genruntimeconfig.cache
+C:\Users\65679\rotate avatar\tmp\csv-header-only-20261110\ReferenceExporter\obj\Debug\net9.0\ref\ReferenceExporter.dll

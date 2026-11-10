@@ -1,0 +1,425 @@
+{
+  "executedAtUtc": "2026-11-10T16:35:52.0838546Z",
+  "mode": "Reflection against compiled production DLL; only managed struct fields set; no native Unity objects",
+  "assemblyPath": "C:\\Users\\65679\\rotate avatar\\Temp/bin/Debug/Assembly-CSharp.dll",
+  "assemblySha256": "9ff3b04a90524bf1bc175b454fb8f788b9ad8d4d187eaa8201257036fc716b4a",
+  "passed": 69,
+  "failed": 0,
+  "tests": [
+    {
+      "name": "Parse another one in front of you",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Parse another one behind you",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Parse the one to the left of you",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Parse the one on the right of you",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Parse another one in front of it",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Parse another one behind it",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Parse the one left of it",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Parse the one right of it",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Parse the one in front of me",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Parse the one behind me",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Parse the one on my left",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Parse the one on my right",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Parse the one on your left",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Parse the one on your right",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Parse not in front of you, behind you",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Parse in front of you, no, behind you",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Parse except behind you, in front of you",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Parse on the left",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Unresolved direction remains with VLM: in front of that bear",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "New unresolved direction blocks old relation: in front of that bear",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Unresolved direction remains with VLM: in front of this bear",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "New unresolved direction blocks old relation: in front of this bear",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Unresolved direction remains with VLM: left of box four",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "New unresolved direction blocks old relation: left of box four",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Unresolved direction remains with VLM: on the left of box four",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "New unresolved direction blocks old relation: on the left of box four",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Unresolved direction remains with VLM: not in front of you",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "New unresolved direction blocks old relation: not in front of you",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Unresolved direction remains with VLM: except behind you",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "New unresolved direction blocks old relation: except behind you",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Unresolved direction remains with VLM: not on the left",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "New unresolved direction blocks old relation: not on the left",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Null direction is unresolved",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Null has no spatial rewrite",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Color-only refinement does not reset spatial relation",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Between is a new spatial relation",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Next to is a new spatial relation",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Negated brown is not a positive color",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Latest positive color follows negated old color",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Category outranks color and side penalties",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Correct color outweighs historical rejection",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Correct color outweighs direction plus history",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Correct side outweighs historical rejection",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Historical rejection is below unknown color penalty",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Known mismatch is worse than unknown color",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Color score separates candidates before pixel tie-break",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Pixel votes break equal description before distance",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Distance cannot beat more pixel votes",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Distance breaks equal description and votes",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Robot front uses captured -Z",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Robot behind rejected as front",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Robot back uses captured \u002BZ",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Robot left is world \u002BX while facing user",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Robot right is world -X while facing user",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Height is ignored for horizontal direction",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Near reference plane is not a definite side",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Toy front uses toy\u0027s distinct position",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Toy back can simultaneously be robot front",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Robot-front candidate need not be toy front",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Toy left translates drone axis to held position",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Toy right translates drone axis to held position",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "User front uses camera/user \u002BZ",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "User back uses camera/user -Z",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "User left uses camera/user -X",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "User right uses camera/user \u002BX",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Missing toy reference does not impose direction",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "Missing drone reference does not impose robot direction",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "name": "User reference remains available without drone",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "name": "Unresolved captured heading does not impose front",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    }
+  ],
+  "limitation": "No Unity scene physics, VLM inference, material-renderer/native-object or headset visual validation."
+}

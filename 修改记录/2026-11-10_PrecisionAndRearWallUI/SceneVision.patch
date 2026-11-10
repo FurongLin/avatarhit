@@ -1,0 +1,92 @@
+--- before/SceneVision.cs
++++ after/SceneVision.cs
+@@ -245,6 +245,9 @@
+         private Ray topLeft;
+         private Ray topRight;
+         private Matrix4x4 worldToClip;
++        private bool hasDroneReference, hasToyReference;
++        private Vector3 dronePosition, droneForward, droneRight, referenceToyPosition;
++        private Vector3 userPosition, userForward, userRight;
+         private Vector3 forward;
+         private bool hasSelectionRegion;
+         private Ray selectionRegionAxis;
+@@ -254,9 +257,22 @@
+ 
+         public bool HasSelectionRegion => hasSelectionRegion;
+         public Vector3 SelectionRegionCenter => selectionFloorCenter;
+-
+-        public CapturedView(Camera camera, bool regionActive, Vector3 regionCenter, float regionAngle)
+-        {
++        public Vector3 SearchAnchor => hasSelectionRegion ? selectionFloorCenter : hasToyReference ? referenceToyPosition : dronePosition;
++
++        public CapturedView(Camera camera, bool regionActive, Vector3 regionCenter, float regionAngle,
++            Transform drone = null, Transform referenceToy = null)
++        {
++            hasDroneReference = drone != null;
++            hasToyReference = referenceToy != null;
++            dronePosition = drone != null ? drone.position : Vector3.zero;
++            droneForward = drone != null ? Vector3.ProjectOnPlane(drone.forward, Vector3.up).normalized : Vector3.zero;
++            droneRight = drone != null ? Vector3.ProjectOnPlane(drone.right, Vector3.up).normalized : Vector3.zero;
++            referenceToyPosition = referenceToy != null
++                ? TrySeenBounds(referenceToy, out Bounds referenceBounds) ? referenceBounds.center : referenceToy.position
++                : Vector3.zero;
++            userPosition = camera.transform.position;
++            userForward = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up).normalized;
++            userRight = Vector3.ProjectOnPlane(camera.transform.right, Vector3.up).normalized;
+             worldToClip = camera.projectionMatrix * camera.worldToCameraMatrix;
+             forward = camera.cameraToWorldMatrix.MultiplyVector(Vector3.back).normalized;
+             bottomLeft = camera.ViewportPointToRay(new Vector3(0f, 0f, 0f), Camera.MonoOrStereoscopicEye.Mono);
+@@ -289,6 +305,23 @@
+             return true;
+         }
+ 
++        // Spatial ranking uses the pose captured with the image, not the pose after a model response.
++        public bool TryMatchDirection(string reference, string direction, Vector3 candidate, out bool matches)
++        {
++            matches = false;
++            if (reference != "user" && (!hasDroneReference || (reference == "toy" && !hasToyReference)))
++                return false;
++            Vector3 origin = reference == "user" ? userPosition : reference == "toy" ? referenceToyPosition : dronePosition;
++            Vector3 ahead = reference == "user" ? userForward : droneForward;
++            Vector3 right = reference == "user" ? userRight : droneRight;
++            Vector3 axis = direction == "left" ? -right : direction == "right" ? right :
++                direction == "back" ? -ahead : ahead;
++            if (axis.sqrMagnitude < .5f)
++                return false;
++            matches = Vector3.Dot(Vector3.ProjectOnPlane(candidate - origin, Vector3.up), axis) > .03f;
++            return true;
++        }
++
+         public Ray ViewportPointToRay(float x, float y)
+         {
+             Vector3 bottomOrigin = Vector3.Lerp(bottomLeft.origin, bottomRight.origin, x);
+@@ -608,6 +641,7 @@
+             return;
+         }
+         userCommand = userCommand.Trim();
++        string latestUserWords = userCommand;
+         // The correction study: words while the drone works on a task, or waits to hear whether it got it right, correct
+         // that task (SceneVisionCorrections).
+         if (TryCorrect(userCommand))
+@@ -724,7 +758,8 @@
+ 
+         objectLabel = destinationLabel = NotSelected;
+         PinPointed(pointed);
+-        PinExplicitDestination(userCommand);
++        // Only the latest user's words can pin a box. A robot's question in the dialogue is not an instruction.
++        PinExplicitDestination(latestUserWords);
+         StartVisionStep(userCommand, CaptureAndAsk(userCommand), "Command received. Checking the scene...");
+         Say("Let me see...");
+     }
+@@ -855,8 +890,9 @@
+ 
+     void PinExplicitDestination(string command)
+     {
+-        if (!TryExplicitCorrectionDestination(command, out string destinationWords) ||
+-            !TryNumberedBoxIn(destinationWords, null, out Transform box, out Vector3 floor))
++        bool explicitDestination = TryExplicitCorrectionDestination(command, out string destinationWords);
++        if ((!explicitDestination && BoxNumberIsSourceLocation(command)) ||
++            !TryNumberedBoxIn(explicitDestination ? destinationWords : command, null, out Transform box, out Vector3 floor))
+             return;
+         pinnedDestination = box;
+         pinnedDestinationPoint = floor;

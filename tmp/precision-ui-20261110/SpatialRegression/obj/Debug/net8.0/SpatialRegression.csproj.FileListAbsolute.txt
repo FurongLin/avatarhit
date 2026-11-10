@@ -1,0 +1,15 @@
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\SpatialRegression\bin\Debug\net8.0\SpatialRegression.exe
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\SpatialRegression\bin\Debug\net8.0\SpatialRegression.deps.json
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\SpatialRegression\bin\Debug\net8.0\SpatialRegression.runtimeconfig.json
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\SpatialRegression\bin\Debug\net8.0\SpatialRegression.dll
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\SpatialRegression\bin\Debug\net8.0\SpatialRegression.pdb
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\SpatialRegression\obj\Debug\net8.0\SpatialRegression.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\SpatialRegression\obj\Debug\net8.0\SpatialRegression.AssemblyInfoInputs.cache
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\SpatialRegression\obj\Debug\net8.0\SpatialRegression.AssemblyInfo.cs
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\SpatialRegression\obj\Debug\net8.0\SpatialRegression.csproj.CoreCompileInputs.cache
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\SpatialRegression\obj\Debug\net8.0\SpatialRegression.sourcelink.json
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\SpatialRegression\obj\Debug\net8.0\SpatialRegression.dll
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\SpatialRegression\obj\Debug\net8.0\refint\SpatialRegression.dll
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\SpatialRegression\obj\Debug\net8.0\SpatialRegression.pdb
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\SpatialRegression\obj\Debug\net8.0\SpatialRegression.genruntimeconfig.cache
+C:\Users\65679\rotate avatar\tmp\precision-ui-20261110\SpatialRegression\obj\Debug\net8.0\ref\SpatialRegression.dll

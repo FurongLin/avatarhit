@@ -1,0 +1,2 @@
+﻿participant,session_id,condition,run,command,started_utc,seconds,result,inputs,pointings,pointing_errors,mean_pointing_offset_deg,changes,clarifications,failures,cancels,stops,instruction,meant,moved,toy_correct,box_correct,planned_error,corrections,late_corrections,unclear_corrections,first_correction_s,initial_source_name,initial_destination_name,initial_toy_correct,initial_box_correct,initial_selection_error
+P01,P01_20261110_180000_001,During (feedback),1,1,2026-11-10T18:00:01.000Z,3.50,completed,0,0,0,,0,0,0,0,0,,,,,,,0,0,0,,Bear,Box 1,,,
