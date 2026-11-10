@@ -1,0 +1,383 @@
+[Toy clusters] Read-only region check.
+15-degree half-angle; candidate counts include the toy at the circle centre. Heights: rig root, and rig root + 1.65 m.
+Repeated-color/type toys: 377; at least 2 candidates: 111; at least 3: 43; footprint overlaps: 3.
+Airplane (1) [Airplane/#6CC24A] at (-3.473, -0.032, -3.431): 1 / 1 candidates, radius 1.042 / 1.278 m; Airplane (1)
+Airplane (10) [Airplane/#6CC24A] at (-3.771, -0.032, 0.674): 1 / 2 candidates, radius 1.719 / 1.871 m; Airplane (10)
+Airplane (11) [Airplane/#4A90E2] at (0.032, -0.032, 0.129): 1 / 1 candidates, radius 1.249 / 1.451 m; Airplane (11)
+Airplane (12) [Airplane/#6CC24A] at (-2.418, -0.032, -0.526): 1 / 1 candidates, radius 1.264 / 1.464 m; Airplane (12)
+Airplane (2) [Airplane/#4A90E2] at (1.378, -0.032, 2.313): 1 / 1 candidates, radius 1.846 / 1.989 m; Airplane (2)
+Airplane (3) [Airplane/#6CC24A] at (-2.818, -0.032, 3.276): 2 / 2 candidates, radius 2.200 / 2.321 m; Airplane (3), Airplane
+Airplane (4) [Airplane/#6CC24A] at (0.414, -0.032, -3.238): 1 / 1 candidates, radius 0.502 / 0.894 m; Airplane (4)
+Airplane (5) [Airplane/#4A90E2] at (-0.897, -0.032, -1.588): 1 / 1 candidates, radius 0.857 / 1.132 m; Airplane (5)
+Airplane (6) [Airplane/#6CC24A] at (2.802, -0.032, 0.664): 1 / 2 candidates, radius 1.571 / 1.737 m; Airplane (6)
+Airplane (7) [Airplane/#6CC24A] at (-2.627, -0.032, -2.014): 1 / 1 candidates, radius 1.007 / 1.250 m; Airplane (7)
+Airplane (8) [Airplane/#4A90E2] at (-1.302, -0.032, -3.330): 1 / 1 candidates, radius 0.584 / 0.943 m; Airplane (8)
+Airplane (9) [Airplane/#6CC24A] at (2.582, -0.032, -3.430): 1 / 1 candidates, radius 0.826 / 1.109 m; Airplane (9)
+Airplane [Airplane/#6CC24A] at (3.465, -0.032, -0.839): 1 / 1 candidates, radius 1.372 / 1.559 m; Airplane
+Airplane [Airplane/#4A90E2] at (1.701, -0.032, -1.714): 1 / 1 candidates, radius 0.919 / 1.180 m; Airplane
+Airplane [Airplane/#6CC24A] at (-1.199, -0.032, 1.864): 1 / 1 candidates, radius 1.722 / 1.874 m; Airplane
+Apple (1) [Apple/#E94B4B] at (2.465, 0.023, 0.425): 1 / 1 candidates, radius 1.479 / 1.654 m; Apple (1)
+Apple (10) [Apple/#FF86B0] at (-1.185, 0.023, 1.325): 2 / 2 candidates, radius 1.587 / 1.751 m; Apple (10), Apple
+Apple (11) [Apple/#E94B4B] at (-4.185, 0.023, -2.925): 1 / 1 candidates, radius 1.244 / 1.448 m; Apple (11)
+Apple (12) [Apple/#6CC24A] at (-4.185, 0.023, 1.925): 2 / 2 candidates, radius 2.045 / 2.175 m; Apple (12), Apple (13)
+Apple (13) [Apple/#6CC24A] at (-4.235, 0.023, 3.125): 2 / 2 candidates, radius 2.321 / 2.436 m; Apple (12), Apple (13)
+Apple (14) [Apple/#6CC24A] at (4.215, 0.023, 0.825): 1 / 2 candidates, radius 1.819 / 1.963 m; Apple (14)
+Apple (15) [Apple/#FF86B0] at (1.865, 0.023, 2.275): 1 / 1 candidates, radius 1.870 / 2.011 m; Apple (15)
+Apple (16) [Apple/#E94B4B] at (0.065, 0.023, 2.775): 2 / 2 candidates, radius 1.933 / 2.070 m; Apple (16), Apple (6)
+Apple (17) [Apple/#6CC24A] at (2.665, 0.023, -1.975): 1 / 1 candidates, radius 1.025 / 1.264 m; Apple (17)
+Apple (18) [Apple/#6CC24A] at (-4.185, 0.023, -1.075): 1 / 1 candidates, radius 1.468 / 1.644 m; Apple (18)
+Apple (19) [Apple/#6CC24A] at (0.115, 0.023, -1.525): 1 / 1 candidates, radius 0.840 / 1.119 m; Apple (19)
+Apple (2) [Apple/#6CC24A] at (-3.085, 0.023, -3.675): 1 / 1 candidates, radius 0.932 / 1.190 m; Apple (2)
+Apple (20) [Apple/#FF86B0] at (2.465, 0.023, -0.925): 1 / 1 candidates, radius 1.185 / 1.397 m; Apple (20)
+Apple (3) [Apple/#6CC24A] at (1.765, 0.023, -0.725): 1 / 1 candidates, radius 1.136 / 1.356 m; Apple (3)
+Apple (4) [Apple/#6CC24A] at (1.165, 0.023, -3.725): 1 / 1 candidates, radius 0.527 / 0.909 m; Apple (4)
+Apple (5) [Apple/#FF86B0] at (4.215, 0.023, -2.225): 1 / 1 candidates, radius 1.318 / 1.512 m; Apple (5)
+Apple (6) [Apple/#E94B4B] at (-0.185, 0.023, 1.725): 2 / 2 candidates, radius 1.659 / 1.817 m; Apple (16), Apple (6)
+Apple (7) [Apple/#6CC24A] at (4.165, 0.023, 2.775): 2 / 2 candidates, radius 2.232 / 2.351 m; Apple (14), Apple (7)
+Apple (9) [Apple/#6CC24A] at (-1.235, 0.023, 3.675): 1 / 1 candidates, radius 2.195 / 2.316 m; Apple (9)
+Apple [Apple/#E94B4B] at (-0.885, 0.023, -3.725): 1 / 1 candidates, radius 0.487 / 0.886 m; Apple
+Apple [Apple/#6CC24A] at (4.165, 0.023, -3.075): 1 / 1 candidates, radius 1.228 / 1.434 m; Apple
+Apple [Apple/#6CC24A] at (-0.585, 0.023, 0.575): 1 / 1 candidates, radius 1.370 / 1.557 m; Apple
+Apple [Apple/#FF86B0] at (-1.685, 0.023, 0.025): 1 / 2 candidates, radius 1.302 / 1.498 m; Apple
+Block (1) [Block/#E94B4B] at (0.515, 0.087, -2.025): 1 / 1 candidates, radius 0.737 / 1.045 m; Block (1)
+Block (10) [Block/#6CC24A] at (0.265, 0.090, -0.225): 4 / 5 candidates, radius 1.160 / 1.376 m; Block (10), Block (19), Block (31), Block (7)
+Block (11) [Block/#F8D81C] at (1.065, 0.084, 0.975): 2 / 2 candidates, radius 1.492 / 1.665 m; Block (11), Block
+Block (12) [Block/#F8D81C] at (0.615, 0.077, -2.525): 2 / 3 candidates, radius 0.638 / 0.977 m; Block (12), Block (48)
+Block (13) [Block/#E94B4B] at (-1.585, 0.087, 2.525): 2 / 2 candidates, radius 1.915 / 2.053 m; Block (13), Block
+Block (15) [Block/#6CC24A] at (0.265, 0.079, 0.975): 2 / 3 candidates, radius 1.466 / 1.642 m; Block (10), Block (15)
+Block (16) [Block/#F5A623] at (3.065, 0.076, 0.975): 4 / 4 candidates, radius 1.679 / 1.835 m; Block (16), Block (44), Block, Block
+Block (17) [Block/#3CC8B4] at (-3.385, 0.096, 2.325): 1 / 1 candidates, radius 2.029 / 2.160 m; Block (17)
+Block (18) [Block/#4A90E2] at (-3.085, 0.086, -3.375): 1 / 1 candidates, radius 0.949 / 1.203 m; Block (18)
+Block (19) [Block/#6CC24A] at (0.915, 0.083, -0.625): 3 / 4 candidates, radius 1.086 / 1.314 m; Block (10), Block (19), Block (7)
+Block (2) [Block/#F5A623] at (-0.635, 0.091, 3.825): 2 / 3 candidates, radius 2.215 / 2.336 m; Block (2), Block (38)
+Block (20) [Block/#F5A623] at (0.765, 0.091, -0.125): 1 / 1 candidates, radius 1.201 / 1.411 m; Block (20)
+Block (21) [Block/#E94B4B] at (2.565, 0.087, -1.775): 1 / 1 candidates, radius 1.041 / 1.277 m; Block (21)
+Block (22) [Block/#6CC24A] at (-2.335, 0.090, 1.725): 4 / 4 candidates, radius 1.773 / 1.921 m; Block (22), Block (27), Block (46), Block
+Block (23) [Block/#F8D81C] at (-0.785, 0.084, 0.775): 2 / 2 candidates, radius 1.428 / 1.609 m; Block (23), Block (36)
+Block (24) [Block/#F8D81C] at (0.065, 0.077, -3.175): 1 / 3 candidates, radius 0.497 / 0.891 m; Block (24)
+Block (25) [Block/#E94B4B] at (2.815, 0.087, 1.675): 1 / 1 candidates, radius 1.810 / 1.956 m; Block (25)
+Block (26) [Block/#F5A623] at (-1.885, 0.091, -3.175): 1 / 1 candidates, radius 0.708 / 1.024 m; Block (26)
+Block (27) [Block/#6CC24A] at (-1.985, 0.079, 2.375): 4 / 4 candidates, radius 1.904 / 2.043 m; Block (22), Block (27), Block (46), Block
+Block (28) [Block/#F5A623] at (-2.885, 0.076, 0.675): 1 / 1 candidates, radius 1.588 / 1.752 m; Block (28)
+Block (29) [Block/#3CC8B4] at (-2.385, 0.096, -2.375): 1 / 1 candidates, radius 0.910 / 1.173 m; Block (29)
+Block (3) [Block/#6CC24A] at (2.065, 0.079, 1.675): 2 / 2 candidates, radius 1.736 / 1.887 m; Block (3), Block
+Block (30) [Block/#4A90E2] at (-0.185, 0.086, -1.475): 2 / 2 candidates, radius 0.853 / 1.129 m; Block (30), Block
+Block (31) [Block/#6CC24A] at (-0.335, 0.083, -0.575): 2 / 4 candidates, radius 1.074 / 1.304 m; Block (10), Block (31)
+Block (32) [Block/#F5A623] at (3.865, 0.091, -3.025): 2 / 2 candidates, radius 1.160 / 1.375 m; Block (32), Block
+Block (33) [Block/#E94B4B] at (3.165, 0.087, 3.825): 2 / 2 candidates, radius 2.366 / 2.479 m; Block (25), Block (33)
+Block (34) [Block/#6CC24A] at (0.165, 0.090, 2.575): 3 / 4 candidates, radius 1.881 / 2.021 m; Block (15), Block (34), Block
+Block (35) [Block/#F8D81C] at (3.815, 0.084, -1.025): 1 / 1 candidates, radius 1.402 / 1.585 m; Block (35)
+Block (36) [Block/#F8D81C] at (-0.985, 0.077, 1.525): 2 / 2 candidates, radius 1.628 / 1.788 m; Block (23), Block (36)
+Block (37) [Block/#E94B4B] at (0.615, 0.087, 1.375): 3 / 3 candidates, radius 1.576 / 1.741 m; Block (37), Block (45), Block
+Block (38) [Block/#F5A623] at (0.615, 0.091, 2.325): 3 / 4 candidates, radius 1.822 / 1.967 m; Block (38), Block (40), Block (8)
+Block (39) [Block/#6CC24A] at (2.165, 0.079, -1.625): 1 / 1 candidates, radius 1.001 / 1.245 m; Block (39)
+Block (4) [Block/#F5A623] at (2.265, 0.076, -3.325): 1 / 2 candidates, radius 0.770 / 1.068 m; Block (4)
+Block (40) [Block/#F5A623] at (1.565, 0.076, 3.375): 4 / 5 candidates, radius 2.132 / 2.257 m; Block (38), Block (40), Block (44), Block (8)
+Block (41) [Block/#3CC8B4] at (-1.285, 0.096, 0.425): 1 / 1 candidates, radius 1.367 / 1.554 m; Block (41)
+Block (42) [Block/#4A90E2] at (-0.385, 0.086, -3.125): 1 / 1 candidates, radius 0.515 / 0.902 m; Block (42)
+Block (43) [Block/#6CC24A] at (1.715, 0.083, -2.825): 1 / 1 candidates, radius 0.723 / 1.034 m; Block (43)
+Block (44) [Block/#F5A623] at (2.915, 0.091, 2.275): 6 / 6 candidates, radius 1.964 / 2.099 m; Block (16), Block (40), Block (44), Block (8), Block, Block
+Block (45) [Block/#E94B4B] at (0.015, 0.087, 0.625): 3 / 3 candidates, radius 1.374 / 1.561 m; Block (37), Block (45), Block
+Block (46) [Block/#6CC24A] at (-1.735, 0.090, 2.325): 4 / 5 candidates, radius 1.874 / 2.014 m; Block (22), Block (27), Block (46), Block
+Block (47) [Block/#F8D81C] at (-0.435, 0.084, -1.525): 1 / 1 candidates, radius 0.848 / 1.125 m; Block (47)
+Block (48) [Block/#F8D81C] at (0.465, 0.077, -2.725): 2 / 3 candidates, radius 0.590 / 0.946 m; Block (12), Block (48)
+Block (5) [Block/#3CC8B4] at (-2.835, 0.096, -0.525): 1 / 1 candidates, radius 1.323 / 1.516 m; Block (5)
+Block (6) [Block/#4A90E2] at (-1.585, 0.086, -1.125): 1 / 2 candidates, radius 1.027 / 1.266 m; Block (6)
+Block (7) [Block/#6CC24A] at (0.865, 0.083, -1.075): 2 / 3 candidates, radius 0.975 / 1.224 m; Block (19), Block (7)
+Block (8) [Block/#F5A623] at (1.415, 0.091, 1.925): 5 / 5 candidates, radius 1.752 / 1.902 m; Block (38), Block (40), Block (44), Block (8), Block
+Block (9) [Block/#E94B4B] at (-0.985, 0.087, -2.975): 1 / 1 candidates, radius 0.592 / 0.948 m; Block (9)
+Block [Block/#E94B4B] at (-2.585, 0.087, -2.425): 1 / 1 candidates, radius 0.941 / 1.197 m; Block
+Block [Block/#F5A623] at (2.165, 0.091, 0.925): 4 / 4 candidates, radius 1.563 / 1.729 m; Block (16), Block (44), Block (8), Block
+Block [Block/#6CC24A] at (-1.185, 0.079, -2.425): 1 / 1 candidates, radius 0.712 / 1.027 m; Block
+Block [Block/#F5A623] at (3.915, 0.076, 2.375): 3 / 3 candidates, radius 2.108 / 2.234 m; Block (16), Block (44), Block
+Block [Block/#3CC8B4] at (2.515, 0.096, 2.325): 1 / 1 candidates, radius 1.936 / 2.073 m; Block
+Block [Block/#4A90E2] at (-0.685, 0.086, -1.975): 2 / 2 candidates, radius 0.758 / 1.059 m; Block (30), Block
+Block [Block/#6CC24A] at (2.265, 0.083, 0.225): 1 / 2 candidates, radius 1.409 / 1.592 m; Block
+Block [Block/#F5A623] at (2.815, 0.091, -2.675): 2 / 3 candidates, radius 0.956 / 1.208 m; Block (4), Block
+Block [Block/#E94B4B] at (-0.385, 0.087, 1.525): 4 / 4 candidates, radius 1.610 / 1.772 m; Block (13), Block (37), Block (45), Block
+Block [Block/#6CC24A] at (-1.285, 0.090, 2.575): 5 / 5 candidates, radius 1.912 / 2.050 m; Block (22), Block (27), Block (34), Block (46), Block
+Block [Block/#F8D81C] at (1.865, 0.084, 1.425): 2 / 2 candidates, radius 1.658 / 1.815 m; Block (11), Block
+Block [Block/#F8D81C] at (-2.835, 0.077, -1.025): 1 / 1 candidates, radius 1.224 / 1.430 m; Block
+Bottle (10) [Bottle/#6CC24A] at (-3.435, 0.033, -2.575): 2 / 2 candidates, radius 1.102 / 1.328 m; Bottle (10), Bottle (14)
+Bottle (11) [Bottle/#3CC8B4] at (-2.585, 0.033, 3.675): 1 / 1 candidates, radius 2.277 / 2.394 m; Bottle (11)
+Bottle (12) [Bottle/#3CC8B4] at (2.915, 0.033, -2.975): 1 / 1 candidates, radius 0.944 / 1.199 m; Bottle (12)
+Bottle (13) [Bottle/#4A90E2] at (0.265, 0.033, -2.875): 1 / 1 candidates, radius 0.553 / 0.924 m; Bottle (13)
+Bottle (14) [Bottle/#6CC24A] at (-2.835, 0.033, -2.375): 2 / 2 candidates, radius 0.999 / 1.243 m; Bottle (10), Bottle (14)
+Bottle (15) [Bottle/#3CC8B4] at (-1.185, 0.033, 0.825): 1 / 1 candidates, radius 1.461 / 1.637 m; Bottle (15)
+Bottle (3) [Bottle/#3CC8B4] at (4.265, 0.033, -2.575): 1 / 2 candidates, radius 1.294 / 1.490 m; Bottle (3)
+Bottle (4) [Bottle/#3CC8B4] at (0.115, 0.033, 1.875): 2 / 2 candidates, radius 1.698 / 1.852 m; Bottle (15), Bottle (4)
+Bottle (6) [Bottle/#6CC24A] at (3.315, 0.033, 0.475): 1 / 1 candidates, radius 1.604 / 1.767 m; Bottle (6)
+Bottle (7) [Bottle/#3CC8B4] at (-2.785, 0.033, -3.775): 1 / 1 candidates, radius 0.857 / 1.132 m; Bottle (7)
+Bottle (8) [Bottle/#3CC8B4] at (-2.235, 0.033, -1.975): 1 / 1 candidates, radius 0.949 / 1.203 m; Bottle (8)
+Bottle (9) [Bottle/#4A90E2] at (-2.485, 0.033, 2.325): 1 / 2 candidates, radius 1.933 / 2.070 m; Bottle (9)
+Bottle [Bottle/#4A90E2] at (-0.485, 0.033, 2.275): 1 / 1 candidates, radius 1.807 / 1.952 m; Bottle
+Bottle [Bottle/#6CC24A] at (-1.535, 0.033, -0.325): 1 / 1 candidates, radius 1.205 / 1.414 m; Bottle
+Bottle [Bottle/#3CC8B4] at (4.215, 0.033, -0.575): 1 / 1 candidates, radius 1.556 / 1.723 m; Bottle
+Bottle [Bottle/#3CC8B4] at (-4.135, 0.033, 0.975): 1 / 1 candidates, radius 1.836 / 1.980 m; Bottle
+Brick (1) [Brick/#F8D81C] at (-1.135, 0.033, 2.275): 4 / 4 candidates, radius 1.827 / 1.972 m; Brick (1), Brick (11), Brick (34), Brick
+Brick (10) [Brick/#4A90E2] at (-0.935, 0.033, -2.525): 1 / 1 candidates, radius 0.666 / 0.995 m; Brick (10)
+Brick (11) [Brick/#F8D81C] at (-0.185, 0.033, 2.725): 4 / 4 candidates, radius 1.920 / 2.058 m; Brick (1), Brick (11), Brick (15), Brick
+Brick (12) [Brick/#A66BE8] at (-2.185, 0.033, -1.175): 1 / 2 candidates, radius 1.093 / 1.320 m; Brick (12)
+Brick (13) [Brick/#F5A623] at (-2.935, 0.033, 2.075): 2 / 2 candidates, radius 1.918 / 2.056 m; Brick (13), Brick (3)
+Brick (14) [Brick/#F8D81C] at (-2.335, 0.033, -1.775): 2 / 2 candidates, radius 1.001 / 1.245 m; Brick (14), Brick
+Brick (15) [Brick/#F8D81C] at (1.315, 0.033, 2.775): 3 / 3 candidates, radius 1.965 / 2.099 m; Brick (11), Brick (15), Brick
+Brick (16) [Brick/#E94B4B] at (3.715, 0.033, -2.925): 1 / 1 candidates, radius 1.132 / 1.352 m; Brick (16)
+Brick (17) [Brick/#FF86B0] at (2.815, 0.033, -1.375): 2 / 2 candidates, radius 1.155 / 1.372 m; Brick (17), Brick (9)
+Brick (18) [Brick/#4A90E2] at (1.715, 0.033, 1.325): 1 / 1 candidates, radius 1.621 / 1.782 m; Brick (18)
+Brick (19) [Brick/#FF86B0] at (-1.385, 0.033, 1.525): 2 / 2 candidates, radius 1.649 / 1.807 m; Brick (19), Brick (29)
+Brick (2) [Brick/#A66BE8] at (-0.985, 0.033, -0.575): 1 / 2 candidates, radius 1.103 / 1.328 m; Brick (2)
+Brick (20) [Brick/#4A90E2] at (-3.335, 0.033, 2.025): 2 / 2 candidates, radius 1.953 / 2.089 m; Brick (20), Brick (28)
+Brick (21) [Brick/#F8D81C] at (1.415, 0.033, -1.975): 1 / 1 candidates, radius 0.828 / 1.110 m; Brick (21)
+Brick (22) [Brick/#A66BE8] at (-1.385, 0.033, -2.775): 1 / 1 candidates, radius 0.678 / 1.003 m; Brick (22)
+Brick (23) [Brick/#F5A623] at (-2.085, 0.033, -0.675): 1 / 2 candidates, radius 1.186 / 1.397 m; Brick (23)
+Brick (24) [Brick/#F8D81C] at (-2.335, 0.033, -0.175): 1 / 2 candidates, radius 1.327 / 1.520 m; Brick (24)
+Brick (25) [Brick/#F8D81C] at (1.315, 0.033, -0.125): 1 / 2 candidates, radius 1.235 / 1.439 m; Brick (25)
+Brick (26) [Brick/#E94B4B] at (-0.785, 0.033, -1.225): 1 / 1 candidates, radius 0.935 / 1.192 m; Brick (26)
+Brick (27) [Brick/#FF86B0] at (0.856, 0.033, 0.893): 3 / 3 candidates, radius 1.439 / 1.618 m; Brick (27), Brick (29), Brick
+Brick (28) [Brick/#4A90E2] at (-3.435, 0.033, 0.675): 3 / 3 candidates, radius 1.665 / 1.822 m; Brick (20), Brick (28), Brick
+Brick (29) [Brick/#FF86B0] at (0.065, 0.033, 0.875): 3 / 4 candidates, radius 1.439 / 1.618 m; Brick (27), Brick (29), Brick
+Brick (3) [Brick/#F5A623] at (-2.285, 0.033, 0.525): 2 / 2 candidates, radius 1.481 / 1.656 m; Brick (23), Brick (3)
+Brick (30) [Brick/#4A90E2] at (1.065, 0.033, -1.225): 1 / 1 candidates, radius 0.955 / 1.208 m; Brick (30)
+Brick (31) [Brick/#F8D81C] at (0.115, 0.033, -1.225): 3 / 3 candidates, radius 0.912 / 1.174 m; Brick (31), Brick (4), Brick (5)
+Brick (32) [Brick/#A66BE8] at (3.415, 0.033, 2.275): 1 / 1 candidates, radius 2.021 / 2.152 m; Brick (32)
+Brick (33) [Brick/#F5A623] at (2.215, 0.033, -2.925): 1 / 1 candidates, radius 0.802 / 1.091 m; Brick (33)
+Brick (34) [Brick/#F8D81C] at (-2.235, 0.033, 2.325): 3 / 3 candidates, radius 1.911 / 2.049 m; Brick (1), Brick (34), Brick
+Brick (35) [Brick/#F8D81C] at (-2.685, 0.033, -3.025): 1 / 1 candidates, radius 0.889 / 1.156 m; Brick (35)
+Brick (36) [Brick/#E94B4B] at (2.765, 0.033, 1.075): 1 / 1 candidates, radius 1.664 / 1.821 m; Brick (36)
+Brick (37) [Brick/#FF86B0] at (-0.485, 0.033, -2.925): 2 / 2 candidates, radius 0.555 / 0.925 m; Brick (37), Brick
+Brick (38) [Brick/#4A90E2] at (3.865, 0.033, 0.925): 1 / 1 candidates, radius 1.783 / 1.930 m; Brick (38)
+Brick (39) [Brick/#FF86B0] at (-3.435, 0.033, -1.025): 1 / 1 candidates, radius 1.330 / 1.522 m; Brick (39)
+Brick (4) [Brick/#F8D81C] at (0.065, 0.033, -2.075): 1 / 3 candidates, radius 0.713 / 1.028 m; Brick (4)
+Brick (40) [Brick/#4A90E2] at (-0.785, 0.033, 1.375): 2 / 3 candidates, radius 1.582 / 1.746 m; Brick (40), Brick
+Brick (5) [Brick/#F8D81C] at (0.365, 0.033, -1.375): 3 / 3 candidates, radius 0.881 / 1.150 m; Brick (31), Brick (4), Brick (5)
+Brick (6) [Brick/#E94B4B] at (-1.635, 0.033, 2.125): 1 / 1 candidates, radius 1.816 / 1.961 m; Brick (6)
+Brick (7) [Brick/#FF86B0] at (-2.835, 0.033, -2.625): 1 / 1 candidates, radius 0.966 / 1.217 m; Brick (7)
+Brick (8) [Brick/#4A90E2] at (2.415, 0.033, -2.225): 1 / 1 candidates, radius 0.939 / 1.195 m; Brick (8)
+Brick (9) [Brick/#FF86B0] at (3.115, 0.033, -0.675): 2 / 2 candidates, radius 1.338 / 1.529 m; Brick (17), Brick (9)
+Brick [Brick/#F8D81C] at (2.665, 0.033, -0.325): 1 / 2 candidates, radius 1.339 / 1.530 m; Brick
+Brick [Brick/#A66BE8] at (-1.235, 0.033, -1.725): 1 / 3 candidates, radius 0.859 / 1.134 m; Brick
+Brick [Brick/#F5A623] at (2.115, 0.033, 1.925): 1 / 1 candidates, radius 1.802 / 1.948 m; Brick
+Brick [Brick/#F8D81C] at (-2.835, 0.033, -1.425): 2 / 3 candidates, radius 1.150 / 1.367 m; Brick (14), Brick
+Brick [Brick/#F8D81C] at (-0.385, 0.033, 2.025): 3 / 5 candidates, radius 1.740 / 1.891 m; Brick (1), Brick (11), Brick
+Brick [Brick/#E94B4B] at (0.465, 0.033, -2.325): 1 / 1 candidates, radius 0.670 / 0.998 m; Brick
+Brick [Brick/#FF86B0] at (1.215, 0.033, 1.175): 3 / 3 candidates, radius 1.550 / 1.718 m; Brick (27), Brick (29), Brick
+Brick [Brick/#4A90E2] at (-1.885, 0.033, 0.175): 1 / 2 candidates, radius 1.357 / 1.545 m; Brick
+Brick [Brick/#FF86B0] at (-0.835, 0.033, -2.825): 2 / 2 candidates, radius 0.601 / 0.953 m; Brick (37), Brick
+Brick [Brick/#4A90E2] at (-0.385, 0.033, 0.325): 2 / 2 candidates, radius 1.302 / 1.497 m; Brick (40), Brick
+Car (1) [Car/#F8D81C] at (-2.135, 0.033, 0.275): 3 / 3 candidates, radius 1.406 / 1.589 m; Car (1), Car (11), Car (16)
+Car (10) [Car/#F8D81C] at (0.515, 0.033, -1.725): 1 / 1 candidates, radius 0.805 / 1.093 m; Car (10)
+Car (11) [Car/#F8D81C] at (-1.235, 0.033, -0.475): 2 / 3 candidates, radius 1.144 / 1.363 m; Car (11), Car (20)
+Car (12) [Car/#6CC24A] at (-1.985, 0.033, -0.975): 2 / 2 candidates, radius 1.108 / 1.332 m; Car (12), Car (7)
+Car (13) [Car/#F5A623] at (0.715, 0.033, -2.825): 1 / 1 candidates, radius 0.590 / 0.946 m; Car (13)
+Car (14) [Car/#E94B4B] at (0.865, 0.033, 2.175): 2 / 2 candidates, radius 1.791 / 1.938 m; Car (14), Car (4)
+Car (15) [Car/#F8D81C] at (-0.735, 0.033, -2.275): 1 / 1 candidates, radius 0.698 / 1.017 m; Car (15)
+Car (16) [Car/#F8D81C] at (-1.385, 0.033, 1.025): 4 / 4 candidates, radius 1.523 / 1.693 m; Car (1), Car (11), Car (16), Car (6)
+Car (17) [Car/#6CC24A] at (4.115, 0.033, -0.975): 1 / 1 candidates, radius 1.470 / 1.645 m; Car (17)
+Car (18) [Car/#F5A623] at (-0.485, 0.033, 1.225): 1 / 3 candidates, radius 1.534 / 1.703 m; Car (18)
+Car (19) [Car/#E94B4B] at (1.215, 0.033, 0.225): 3 / 3 candidates, radius 1.313 / 1.507 m; Car (19), Car (4), Car (9)
+Car (2) [Car/#6CC24A] at (0.515, 0.033, -0.125): 1 / 1 candidates, radius 1.191 / 1.402 m; Car (2)
+Car (20) [Car/#F8D81C] at (-1.335, 0.033, -1.275): 2 / 3 candidates, radius 0.968 / 1.218 m; Car (11), Car (20)
+Car (3) [Car/#F5A623] at (-2.035, 0.033, 0.775): 1 / 2 candidates, radius 1.514 / 1.685 m; Car (3)
+Car (4) [Car/#E94B4B] at (0.265, 0.033, 0.675): 2 / 2 candidates, radius 1.389 / 1.574 m; Car (19), Car (4)
+Car (5) [Car/#F8D81C] at (3.915, 0.033, -3.425): 1 / 1 candidates, radius 1.145 / 1.363 m; Car (5)
+Car (6) [Car/#F8D81C] at (-1.435, 0.033, 2.325): 2 / 2 candidates, radius 1.855 / 1.997 m; Car (16), Car (6)
+Car (7) [Car/#6CC24A] at (-2.585, 0.033, -1.575): 2 / 2 candidates, radius 1.079 / 1.309 m; Car (12), Car (7)
+Car (8) [Car/#F5A623] at (1.115, 0.033, 1.775): 2 / 2 candidates, radius 1.698 / 1.852 m; Car (18), Car (8)
+Car (9) [Car/#E94B4B] at (1.515, 0.033, -0.425): 2 / 2 candidates, radius 1.180 / 1.393 m; Car (19), Car (9)
+Car [Car/#6CC24A] at (2.265, 0.033, 2.175): 1 / 1 candidates, radius 1.877 / 2.017 m; Car
+Car [Car/#F5A623] at (1.715, 0.033, -1.075): 1 / 1 candidates, radius 1.053 / 1.287 m; Car
+Car [Car/#E94B4B] at (1.865, 0.033, -2.275): 1 / 1 candidates, radius 0.835 / 1.116 m; Car
+Car [Car/#F8D81C] at (-3.935, 0.033, -3.325): 1 / 1 candidates, radius 1.156 / 1.372 m; Car
+Car [Car/#F8D81C] at (2.465, 0.033, 1.025): 1 / 1 candidates, radius 1.618 / 1.779 m; Car
+Crayons (1) [Crayons/#6CC24A] at (-1.678, 0.032, -3.664): 1 / 1 candidates, radius 0.617 / 0.963 m; Crayons (1)
+Crayons (10) [Crayons/#FF86B0] at (1.991, 0.032, -3.384): 1 / 1 candidates, radius 0.709 / 1.025 m; Crayons (10)
+Crayons (11) [Crayons/#F8D81C] at (3.968, 0.032, -2.262): 1 / 1 candidates, radius 1.251 / 1.453 m; Crayons (11)
+Crayons (2) [Crayons/#4A90E2] at (-0.172, 0.032, -2.321): 1 / 1 candidates, radius 0.663 / 0.993 m; Crayons (2)
+Crayons (3) [Crayons/#4A90E2] at (-0.196, 0.032, 0.995): 1 / 1 candidates, radius 1.469 / 1.645 m; Crayons (3)
+Crayons (4) [Crayons/#6CC24A] at (-1.732, 0.032, 0.954): 1 / 1 candidates, radius 1.527 / 1.697 m; Crayons (4)
+Crayons (5) [Crayons/#FF86B0] at (1.902, 0.032, -1.312): 1 / 1 candidates, radius 1.031 / 1.269 m; Crayons (5)
+Crayons (6) [Crayons/#6CC24A] at (-0.258, 0.032, -0.276): 1 / 1 candidates, radius 1.150 / 1.367 m; Crayons (6)
+Crayons (7) [Crayons/#4A90E2] at (-2.807, 0.032, 2.866): 1 / 1 candidates, radius 2.102 / 2.228 m; Crayons (7)
+Crayons (8) [Crayons/#E94B4B] at (-4.031, 0.032, 3.639): 1 / 1 candidates, radius 2.415 / 2.526 m; Crayons (8)
+Crayons (9) [Crayons/#F5A623] at (4.250, 0.032, 3.242): 1 / 1 candidates, radius 2.348 / 2.462 m; Crayons (9)
+Crayons [Crayons/#A66BE8] at (-4.269, 0.032, -2.096): 1 / 1 candidates, radius 1.344 / 1.534 m; Crayons
+Crayons [Crayons/#F5A623] at (0.248, 0.032, 3.761): 1 / 1 candidates, radius 2.194 / 2.315 m; Crayons
+Cup (1) [Cup/#E94B4B] at (-0.982, 0.033, 0.582): 1 / 1 candidates, radius 1.388 / 1.573 m; Cup (1)
+Cup (10) [Cup/#FF86B0] at (1.422, 0.033, -1.329): 1 / 1 candidates, radius 0.963 / 1.215 m; Cup (10)
+Cup (11) [Cup/#4A90E2] at (-1.428, 0.033, -1.921): 1 / 1 candidates, radius 0.838 / 1.118 m; Cup (11)
+Cup (12) [Cup/#F5A623] at (1.408, 0.033, 3.604): 1 / 1 candidates, radius 2.184 / 2.306 m; Cup (12)
+Cup (13) [Cup/#E94B4B] at (0.174, 0.033, -3.697): 1 / 1 candidates, radius 0.432 / 0.857 m; Cup (13)
+Cup (14) [Cup/#FF86B0] at (3.919, 0.033, -0.745): 1 / 1 candidates, radius 1.475 / 1.650 m; Cup (14)
+Cup (15) [Cup/#4A90E2] at (-2.301, 0.033, 1.106): 1 / 1 candidates, radius 1.618 / 1.779 m; Cup (15)
+Cup (16) [Cup/#F5A623] at (-2.058, 0.033, -0.074): 1 / 1 candidates, radius 1.313 / 1.507 m; Cup (16)
+Cup (2) [Cup/#FF86B0] at (-3.124, 0.033, 2.235): 1 / 1 candidates, radius 1.972 / 2.106 m; Cup (2)
+Cup (3) [Cup/#4A90E2] at (2.768, 0.033, -0.587): 1 / 1 candidates, radius 1.305 / 1.500 m; Cup (3)
+Cup (4) [Cup/#F5A623] at (-3.579, 0.033, -2.244): 1 / 1 candidates, radius 1.169 / 1.383 m; Cup (4)
+Cup (5) [Cup/#E94B4B] at (-4.227, 0.033, 0.612): 1 / 1 candidates, radius 1.784 / 1.931 m; Cup (5)
+Cup (6) [Cup/#FF86B0] at (0.244, 0.033, -1.924): 1 / 1 candidates, radius 0.750 / 1.054 m; Cup (6)
+Cup (7) [Cup/#4A90E2] at (0.642, 0.033, -3.745): 1 / 1 candidates, radius 0.459 / 0.871 m; Cup (7)
+Cup (8) [Cup/#F5A623] at (0.516, 0.033, 1.142): 1 / 1 candidates, radius 1.510 / 1.681 m; Cup (8)
+Cup (9) [Cup/#E94B4B] at (3.099, 0.033, -2.681): 1 / 1 candidates, radius 1.008 / 1.250 m; Cup (9)
+Cup [Cup/#E94B4B] at (-1.087, 0.033, -2.738): 1 / 1 candidates, radius 0.645 / 0.982 m; Cup
+Cup [Cup/#4A90E2] at (3.161, 0.033, 2.103): 1 / 1 candidates, radius 1.956 / 2.092 m; Cup
+Cup [Cup/#F5A623] at (-1.803, 0.033, -3.449): 1 / 1 candidates, radius 0.667 / 0.996 m; Cup
+Domino [Domino/#222222] at (2.365, 0.068, 1.225): 1 / 1 candidates, radius 1.655 / 1.813 m; Domino
+Domino [Domino/#FFFFFF] at (3.665, 0.068, 0.925): 1 / 1 candidates, radius 1.752 / 1.902 m; Domino
+Domino [Domino/#222222] at (-0.335, 0.068, -0.475): 1 / 1 candidates, radius 1.099 / 1.325 m; Domino
+Domino [Domino/#FFFFFF] at (0.465, 0.068, 0.525): 3 / 4 candidates, radius 1.354 / 1.543 m; Domino, Domino, Domino
+Domino [Domino/#222222] at (-1.335, 0.068, -1.525): 1 / 1 candidates, radius 0.913 / 1.175 m; Domino
+Domino [Domino/#FFFFFF] at (2.665, 0.068, 3.375): 1 / 1 candidates, radius 2.209 / 2.330 m; Domino
+Dominos (2) [Dominos/#222222] at (-0.035, 0.033, -1.775): 1 / 1 candidates, radius 0.781 / 1.076 m; Dominos (2)
+Dominos (3) [Dominos/#222222] at (-1.085, 0.033, 0.275): 1 / 2 candidates, radius 1.317 / 1.511 m; Dominos (3)
+Domino [Domino/#222222] at (-1.535, 0.068, 1.775): 2 / 3 candidates, radius 1.721 / 1.874 m; Domino, Domino
+Domino [Domino/#FFFFFF] at (1.715, 0.068, -2.525): 1 / 1 candidates, radius 0.769 / 1.067 m; Domino
+Domino [Domino/#222222] at (-1.985, 0.068, -3.075): 1 / 1 candidates, radius 0.739 / 1.046 m; Domino
+Domino [Domino/#FFFFFF] at (-1.735, 0.068, 0.225): 1 / 1 candidates, radius 1.354 / 1.543 m; Domino
+Domino [Domino/#222222] at (-2.885, 0.068, 0.125): 3 / 3 candidates, radius 1.467 / 1.643 m; Domino, Domino, Domino
+Domino [Domino/#FFFFFF] at (-1.635, 0.068, 3.075): 2 / 3 candidates, radius 2.059 / 2.188 m; Domino, Domino
+Domino [Domino/#222222] at (1.215, 0.068, 3.325): 2 / 2 candidates, radius 2.103 / 2.229 m; Domino, Domino
+Domino [Domino/#FFFFFF] at (-3.035, 0.068, 2.925): 2 / 2 candidates, radius 2.133 / 2.258 m; Domino, Domino
+Domino [Domino/#222222] at (-2.885, 0.068, 1.275): 3 / 3 candidates, radius 1.725 / 1.877 m; Domino, Domino, Domino
+Domino [Domino/#FFFFFF] at (0.865, 0.068, 1.875): 4 / 4 candidates, radius 1.713 / 1.866 m; Domino, Domino, Domino, Domino
+Domino [Domino/#222222] at (-2.935, 0.068, -1.125): 1 / 2 candidates, radius 1.222 / 1.428 m; Domino
+Domino [Domino/#FFFFFF] at (1.565, 0.068, 0.775): 3 / 3 candidates, radius 1.474 / 1.649 m; Domino, Domino, Domino
+Dominos (6) [Dominos/#222222] at (-3.385, 0.033, -2.275): 1 / 1 candidates, radius 1.127 / 1.348 m; Dominos (6)
+Dominos (7) [Dominos/#222222] at (3.415, 0.033, 0.975): 2 / 2 candidates, radius 1.727 / 1.878 m; Dominos (7), Dominos
+Domino [Domino/#222222] at (-3.385, 0.068, -2.775): 1 / 1 candidates, radius 1.070 / 1.301 m; Domino
+Domino [Domino/#FFFFFF] at (-0.235, 0.068, 1.475): 3 / 3 candidates, radius 1.595 / 1.758 m; Domino, Domino, Domino
+Domino [Domino/#222222] at (0.515, 0.068, -2.625): 1 / 1 candidates, radius 0.612 / 0.960 m; Domino
+Domino [Domino/#FFFFFF] at (1.715, 0.068, -1.325): 1 / 2 candidates, radius 0.999 / 1.243 m; Domino
+Domino [Domino/#222222] at (-0.235, 0.068, 3.075): 3 / 3 candidates, radius 2.013 / 2.144 m; Domino, Domino, Domino
+Domino [Domino/#FFFFFF] at (3.215, 0.068, -2.475): 1 / 1 candidates, radius 1.066 / 1.297 m; Domino
+Dominos [Dominos/#222222] at (0.365, 0.033, 0.275): 1 / 2 candidates, radius 1.288 / 1.486 m; Dominos
+Dominos [Dominos/#222222] at (3.565, 0.033, 1.975): 2 / 2 candidates, radius 1.971 / 2.105 m; Dominos (7), Dominos
+Duck (1) [Duck/#FFD43B] at (0.974, 0.033, 1.366): 2 / 2 candidates, radius 1.587 / 1.751 m; Duck (1), Duck (9)
+Duck (10) [Duck/#FFD43B] at (-0.888, 0.033, 1.088): 1 / 2 candidates, radius 1.514 / 1.685 m; Duck (10)
+Duck (11) [Duck/#FFD43B] at (0.413, 0.033, -1.027): 1 / 1 candidates, radius 0.966 / 1.217 m; Duck (11)
+Duck (12) [Duck/#FFD43B] at (-2.583, 0.038, -2.727): 1 / 1 candidates, radius 0.900 / 1.165 m; Duck (12)
+Duck (2) [Duck/#FFD43B] at (3.664, 0.033, 2.228): 1 / 1 candidates, radius 2.039 / 2.169 m; Duck (2)
+Duck (3) [Duck/#FFD43B] at (-1.435, 0.033, 2.828): 3 / 3 candidates, radius 1.983 / 2.117 m; Duck (10), Duck (3), Duck
+Duck (4) [Duck/#FFD43B] at (1.446, 0.033, -2.611): 1 / 1 candidates, radius 0.715 / 1.029 m; Duck (4)
+Duck (5) [Duck/#FFD43B] at (1.414, 0.033, 3.078): 2 / 2 candidates, radius 2.045 / 2.175 m; Duck (1), Duck (5)
+Duck (6) [Duck/#FFD43B] at (2.568, 0.033, -2.926): 1 / 1 candidates, radius 0.872 / 1.144 m; Duck (6)
+Duck (7) [Duck/#FFD43B] at (2.862, 0.033, -0.992): 1 / 1 candidates, radius 1.233 / 1.438 m; Duck (7)
+Duck (8) [Duck/#FFD43B] at (-1.084, 0.033, -2.128): 1 / 1 candidates, radius 0.761 / 1.061 m; Duck (8)
+Duck (9) [Duck/#FFD43B] at (1.618, 0.033, -0.031): 1 / 1 candidates, radius 1.282 / 1.480 m; Duck (9)
+Duck [Duck/#FFD43B] at (-1.851, 0.033, -0.469): 1 / 1 candidates, radius 1.206 / 1.415 m; Duck
+Duck [Duck/#FFD43B] at (-0.133, 0.033, -3.423): 1 / 1 candidates, radius 0.461 / 0.872 m; Duck
+Duck [Duck/#FFD43B] at (-2.485, 0.033, 1.478): 3 / 3 candidates, radius 1.726 / 1.878 m; Duck (10), Duck (3), Duck
+Flashlight (1) [Flashlight/#6CC24A] at (-3.835, 0.028, -0.825): 1 / 1 candidates, radius 1.450 / 1.628 m; Flashlight (1)
+Flashlight (10) [Flashlight/#6CC24A] at (-0.635, 0.028, 1.725): 1 / 1 candidates, radius 1.675 / 1.831 m; Flashlight (10)
+Flashlight (11) [Flashlight/#A66BE8] at (3.615, 0.028, -3.775): 1 / 1 candidates, radius 1.047 / 1.282 m; Flashlight (11)
+Flashlight (12) [Flashlight/#4A90E2] at (1.565, 0.028, -3.025): 1 / 1 candidates, radius 0.665 / 0.995 m; Flashlight (12)
+Flashlight (2) [Flashlight/#A66BE8] at (-1.635, 0.028, 0.575): 1 / 1 candidates, radius 1.434 / 1.614 m; Flashlight (2)
+Flashlight (3) [Flashlight/#4A90E2] at (-4.285, 0.028, -3.625): 1 / 1 candidates, radius 1.233 / 1.438 m; Flashlight (3)
+Flashlight (4) [Flashlight/#6CC24A] at (-2.835, 0.028, 1.625): 1 / 1 candidates, radius 1.810 / 1.955 m; Flashlight (4)
+Flashlight (5) [Flashlight/#A66BE8] at (-0.335, 0.028, -1.225): 1 / 1 candidates, radius 0.919 / 1.180 m; Flashlight (5)
+Flashlight (6) [Flashlight/#4A90E2] at (-1.785, 0.028, -2.875): 1 / 1 candidates, radius 0.737 / 1.044 m; Flashlight (6)
+Flashlight (7) [Flashlight/#6CC24A] at (2.615, 0.028, 3.675): 1 / 1 candidates, radius 2.279 / 2.397 m; Flashlight (7)
+Flashlight (8) [Flashlight/#A66BE8] at (-0.485, 0.028, -2.525): 1 / 1 candidates, radius 0.628 / 0.971 m; Flashlight (8)
+Flashlight (9) [Flashlight/#4A90E2] at (0.014, 0.083, 3.226): 1 / 1 candidates, radius 2.040 / 2.170 m; Flashlight (9)
+Flashlight [Flashlight/#6CC24A] at (0.965, 0.028, -3.275): 1 / 1 candidates, radius 0.539 / 0.915 m; Flashlight
+Flashlight [Flashlight/#A66BE8] at (4.315, 0.028, -1.375): 1 / 1 candidates, radius 1.454 / 1.631 m; Flashlight
+Flashlight [Flashlight/#4A90E2] at (1.165, 0.028, 0.675): 1 / 1 candidates, radius 1.414 / 1.595 m; Flashlight
+Plate (1) [Plate/#3CC8B4] at (0.715, 0.033, 0.325): 1 / 1 candidates, radius 1.312 / 1.506 m; Plate (1)
+Plate (10) [Plate/#3CC8B4] at (2.215, 0.033, -1.975): 1 / 1 candidates, radius 0.945 / 1.200 m; Plate (10)
+Plate (11) [Plate/#F5A623] at (-1.585, 0.033, -2.375): 1 / 1 candidates, radius 0.775 / 1.071 m; Plate (11)
+Plate (12) [Plate/#F5A623] at (-1.435, 0.033, 3.325): 1 / 1 candidates, radius 2.113 / 2.238 m; Plate (12)
+Plate (2) [Plate/#F5A623] at (-2.785, 0.033, -3.375): 1 / 1 candidates, radius 0.880 / 1.150 m; Plate (2)
+Plate (3) [Plate/#F5A623] at (-2.535, 0.033, -1.125): 1 / 1 candidates, radius 1.156 / 1.372 m; Plate (3)
+Plate (4) [Plate/#3CC8B4] at (2.615, 0.033, 0.025): 1 / 1 candidates, radius 1.408 / 1.590 m; Plate (4)
+Plate (5) [Plate/#F5A623] at (-2.535, 0.033, 0.775): 1 / 1 candidates, radius 1.568 / 1.733 m; Plate (5)
+Plate (6) [Plate/#F5A623] at (3.515, 0.033, -2.325): 1 / 1 candidates, radius 1.149 / 1.367 m; Plate (6)
+Plate (7) [Plate/#3CC8B4] at (-0.135, 0.033, -2.875): 1 / 1 candidates, radius 0.550 / 0.922 m; Plate (7)
+Plate (8) [Plate/#F5A623] at (-0.735, 0.033, 0.175): 1 / 1 candidates, radius 1.275 / 1.474 m; Plate (8)
+Plate (9) [Plate/#F5A623] at (-3.735, 0.033, 2.175): 2 / 2 candidates, radius 2.038 / 2.169 m; Plate (5), Plate (9)
+Plate [Plate/#3CC8B4] at (2.865, 0.033, 3.175): 1 / 1 candidates, radius 2.178 / 2.300 m; Plate
+Plate [Plate/#F5A623] at (0.765, 0.033, -1.425): 1 / 1 candidates, radius 0.887 / 1.155 m; Plate
+Plate [Plate/#F5A623] at (0.565, 0.033, 1.775): 1 / 1 candidates, radius 1.678 / 1.834 m; Plate
+Robot (1) [Robot/#F8D81C] at (-4.035, 0.033, -3.675): 1 / 1 candidates, radius 1.164 / 1.379 m; Robot (1)
+Robot (10) [Robot/#F8D81C] at (-2.985, 0.033, 0.875): 1 / 1 candidates, radius 1.646 / 1.805 m; Robot (10)
+Robot (11) [Robot/#E94B4B] at (1.065, 0.033, -2.875): 1 / 1 candidates, radius 0.619 / 0.965 m; Robot (11)
+Robot (12) [Robot/#3CC8B4] at (-2.735, 0.033, 1.125): 2 / 2 candidates, radius 1.672 / 1.828 m; Robot (12), Robot
+Robot (2) [Robot/#E94B4B] at (4.115, 0.033, 3.675): 1 / 1 candidates, radius 2.434 / 2.544 m; Robot (2)
+Robot (3) [Robot/#3CC8B4] at (4.265, 0.033, -3.575): 1 / 1 candidates, radius 1.225 / 1.431 m; Robot (3)
+Robot (4) [Robot/#F8D81C] at (1.115, 0.033, -0.475): 1 / 1 candidates, radius 1.135 / 1.355 m; Robot (4)
+Robot (5) [Robot/#E94B4B] at (1.815, 0.033, -0.375): 1 / 1 candidates, radius 1.221 / 1.428 m; Robot (5)
+Robot (6) [Robot/#3CC8B4] at (0.765, 0.033, -0.825): 2 / 2 candidates, radius 1.029 / 1.268 m; Robot (6), Robot (9)
+Robot (7) [Robot/#F8D81C] at (-1.785, 0.033, -2.025): 1 / 1 candidates, radius 0.868 / 1.141 m; Robot (7)
+Robot (8) [Robot/#E94B4B] at (1.415, 0.033, 1.475): 1 / 1 candidates, radius 1.638 / 1.797 m; Robot (8)
+Robot (9) [Robot/#3CC8B4] at (0.015, 0.033, -0.975): 2 / 2 candidates, radius 0.972 / 1.221 m; Robot (6), Robot (9)
+Robot [Robot/#F8D81C] at (-0.385, 0.033, 0.025): 1 / 1 candidates, radius 1.226 / 1.432 m; Robot
+Robot [Robot/#E94B4B] at (-0.935, 0.033, -0.225): 1 / 1 candidates, radius 1.185 / 1.397 m; Robot
+Robot [Robot/#3CC8B4] at (-2.785, 0.033, -0.225): 2 / 2 candidates, radius 1.377 / 1.564 m; Robot (12), Robot
+Sphere (10) [Sphere/#E94B4B] at (-2.835, 0.169, 2.525): 1 / 1 candidates, radius 2.016 / 2.147 m; Sphere (10)
+Sphere (11) [Sphere/#FF86B0] at (-0.785, 0.144, 2.225): 2 / 2 candidates, radius 1.801 / 1.947 m; Sphere (11), Sphere (9)
+Sphere (12) [Sphere/#F5A623] at (-4.185, 0.131, 2.375): 2 / 2 candidates, radius 2.145 / 2.269 m; Sphere (12), Sphere
+Sphere (13) [Sphere/#3CC8B4] at (1.565, 0.103, 2.725): 1 / 1 candidates, radius 1.965 / 2.100 m; Sphere (13)
+Sphere (14) [Sphere/#4A90E2] at (-2.535, 0.166, 0.125): 1 / 1 candidates, radius 1.420 / 1.601 m; Sphere (14)
+Sphere (15) [Sphere/#E94B4B] at (3.315, 0.134, 0.775): 3 / 4 candidates, radius 1.669 / 1.825 m; Sphere (15), Sphere (3), Sphere
+Sphere (16) [Sphere/#FF86B0] at (1.515, 0.135, 1.075): 2 / 2 candidates, radius 1.544 / 1.712 m; Sphere (16), Sphere (4)
+Sphere (17) [Sphere/#E94B4B] at (2.265, 0.169, -0.525): 1 / 1 candidates, radius 1.241 / 1.445 m; Sphere (17)
+Sphere (18) [Sphere/#FF86B0] at (-1.185, 0.144, -0.925): 1 / 1 candidates, radius 1.034 / 1.271 m; Sphere (18)
+Sphere (19) [Sphere/#F5A623] at (-2.785, 0.131, 0.425): 1 / 1 candidates, radius 1.519 / 1.690 m; Sphere (19)
+Sphere (20) [Sphere/#3CC8B4] at (1.565, 0.103, -2.225): 1 / 1 candidates, radius 0.799 / 1.089 m; Sphere (20)
+Sphere (21) [Sphere/#4A90E2] at (-0.235, 0.166, 0.675): 1 / 1 candidates, radius 1.388 / 1.573 m; Sphere (21)
+Sphere (22) [Sphere/#E94B4B] at (-1.585, 0.134, -0.825): 1 / 1 candidates, radius 1.094 / 1.321 m; Sphere (22)
+Sphere (23) [Sphere/#FF86B0] at (2.065, 0.135, -3.675): 1 / 1 candidates, radius 0.701 / 1.019 m; Sphere (23)
+Sphere (24) [Sphere/#E94B4B] at (0.215, 0.169, -2.475): 1 / 1 candidates, radius 0.630 / 0.972 m; Sphere (24)
+Sphere (26) [Sphere/#F5A623] at (-0.335, 0.131, -0.825): 1 / 1 candidates, radius 1.013 / 1.254 m; Sphere (26)
+Sphere (27) [Sphere/#3CC8B4] at (-3.335, 0.103, 0.925): 2 / 2 candidates, radius 1.704 / 1.858 m; Sphere (27), Sphere
+Sphere (28) [Sphere/#4A90E2] at (-3.935, 0.166, -2.275): 1 / 1 candidates, radius 1.249 / 1.452 m; Sphere (28)
+Sphere (3) [Sphere/#E94B4B] at (2.715, 0.169, 2.025): 3 / 3 candidates, radius 1.883 / 2.023 m; Sphere (15), Sphere (3), Sphere
+Sphere (4) [Sphere/#FF86B0] at (1.015, 0.144, -0.175): 1 / 2 candidates, radius 1.202 / 1.411 m; Sphere (4)
+Sphere (6) [Sphere/#3CC8B4] at (-3.335, 0.103, -3.025): 1 / 1 candidates, radius 1.035 / 1.272 m; Sphere (6)
+Sphere (7) [Sphere/#4A90E2] at (2.115, 0.166, -0.125): 1 / 1 candidates, radius 1.312 / 1.506 m; Sphere (7)
+Sphere (8) [Sphere/#E94B4B] at (-2.435, 0.134, -3.675): 1 / 1 candidates, radius 0.781 / 1.076 m; Sphere (8)
+Sphere (9) [Sphere/#FF86B0] at (-0.235, 0.135, 3.675): 2 / 2 candidates, radius 2.170 / 2.293 m; Sphere (11), Sphere (9)
+Sphere [Sphere/#E94B4B] at (4.115, 0.134, 2.125): 3 / 3 candidates, radius 2.079 / 2.207 m; Sphere (15), Sphere (3), Sphere
+Sphere [Sphere/#FF86B0] at (-2.035, 0.135, -3.625): 1 / 1 candidates, radius 0.698 / 1.017 m; Sphere
+Sphere [Sphere/#E94B4B] at (2.065, 0.169, -3.125): 1 / 1 candidates, radius 0.749 / 1.053 m; Sphere
+Sphere [Sphere/#FF86B0] at (-2.085, 0.144, -2.325): 1 / 1 candidates, radius 0.864 / 1.137 m; Sphere
+Sphere [Sphere/#F5A623] at (-4.235, 0.131, 2.775): 2 / 2 candidates, radius 2.241 / 2.360 m; Sphere (12), Sphere
+Sphere [Sphere/#3CC8B4] at (-3.485, 0.103, -0.625): 1 / 2 candidates, radius 1.411 / 1.593 m; Sphere
+Sphere [Sphere/#4A90E2] at (3.915, 0.166, -2.675): 1 / 1 candidates, radius 1.202 / 1.411 m; Sphere
+Teddy (1) [Teddy/#B5733E] at (-1.887, 0.033, -1.521): 1 / 1 candidates, radius 0.969 / 1.219 m; Teddy (1)
+Teddy (10) [Teddy/#E8B4C8] at (-0.337, 0.033, -1.868): 1 / 1 candidates, radius 0.763 / 1.063 m; Teddy (10)
+Teddy (11) [Teddy/#F0D9A8] at (-3.137, 0.033, -0.829): 1 / 1 candidates, radius 1.313 / 1.507 m; Teddy (11)
+Teddy (12) [Teddy/#9C6B3C] at (0.091, 0.033, 1.304): 1 / 1 candidates, radius 1.553 / 1.721 m; Teddy (12)
+Teddy (13) [Teddy/#B5733E] at (-1.822, 0.033, 1.481): 1 / 1 candidates, radius 1.663 / 1.820 m; Teddy (13)
+Teddy (14) [Teddy/#E8B4C8] at (1.507, 0.033, -3.424): 1 / 1 candidates, radius 0.607 / 0.957 m; Teddy (14)
+Teddy (15) [Teddy/#F0D9A8] at (1.215, 0.033, -0.875): 1 / 1 candidates, radius 1.046 / 1.281 m; Teddy (15)
+Teddy (16) [Teddy/#9C6B3C] at (-2.222, 0.033, -3.219): 1 / 1 candidates, radius 0.774 / 1.071 m; Teddy (16)
+Teddy (2) [Teddy/#E8B4C8] at (-1.283, 0.033, 0.018): 1 / 1 candidates, radius 1.269 / 1.469 m; Teddy (2)
+Teddy (3) [Teddy/#F0D9A8] at (-0.715, 0.033, -3.217): 1 / 1 candidates, radius 0.526 / 0.908 m; Teddy (3)
+Teddy (4) [Teddy/#9C6B3C] at (0.108, 0.033, -0.538): 1 / 1 candidates, radius 1.086 / 1.314 m; Teddy (4)
+Teddy (5) [Teddy/#B5733E] at (0.958, 0.033, -2.233): 1 / 1 candidates, radius 0.733 / 1.042 m; Teddy (5)
+Teddy (6) [Teddy/#E8B4C8] at (2.814, 0.033, 2.668): 1 / 1 candidates, radius 2.050 / 2.179 m; Teddy (6)
+Teddy (7) [Teddy/#F0D9A8] at (1.718, 0.033, 1.773): 1 / 2 candidates, radius 1.736 / 1.887 m; Teddy (7)
+Teddy (8) [Teddy/#9C6B3C] at (2.401, 0.033, -1.407): 1 / 1 candidates, radius 1.088 / 1.316 m; Teddy (8)
+Teddy (9) [Teddy/#B5733E] at (3.373, 0.033, -3.213): 1 / 1 candidates, radius 1.019 / 1.259 m; Teddy (9)
+Teddy [Teddy/#B5733E] at (1.950, 0.033, 0.506): 1 / 1 candidates, radius 1.447 / 1.625 m; Teddy
+Teddy [Teddy/#E8B4C8] at (3.815, 0.033, 0.625): 1 / 1 candidates, radius 1.719 / 1.871 m; Teddy
+Teddy [Teddy/#F0D9A8] at (-0.086, 0.033, 2.275): 1 / 2 candidates, radius 1.798 / 1.944 m; Teddy
+Teddy [Teddy/#9C6B3C] at (-3.725, 0.033, -2.817): 1 / 1 candidates, radius 1.147 / 1.365 m; Teddy
+Top (1) [Top/#E94B4B] at (0.365, 0.033, 2.175): 1 / 1 candidates, radius 1.779 / 1.926 m; Top (1)
+Top (11) [Top/#A66BE8] at (-3.185, 0.033, 0.625): 1 / 1 candidates, radius 1.618 / 1.779 m; Top (11)
+Top (12) [Top/#4A90E2] at (3.065, 0.033, -2.275): 1 / 1 candidates, radius 1.060 / 1.292 m; Top (12)
+Top (14) [Top/#E94B4B] at (3.065, 0.033, -3.625): 1 / 1 candidates, radius 0.930 / 1.188 m; Top (14)
+Top (16) [Top/#4A90E2] at (1.215, 0.033, -1.625): 1 / 2 candidates, radius 0.879 / 1.149 m; Top (16)
+Top (3) [Top/#A66BE8] at (-0.535, 0.033, 0.875): 1 / 1 candidates, radius 1.446 / 1.624 m; Top (3)
+Top (4) [Top/#4A90E2] at (-0.435, 0.033, -3.675): 1 / 1 candidates, radius 0.446 / 0.864 m; Top (4)
+Top (6) [Top/#E94B4B] at (-2.235, 0.033, -2.675): 1 / 1 candidates, radius 0.838 / 1.118 m; Top (6)
+Top (8) [Top/#4A90E2] at (2.065, 0.033, -0.925): 2 / 2 candidates, radius 1.129 / 1.350 m; Top (16), Top (8)
+Top (9) [Top/#E94B4B] at (2.715, 0.033, 1.375): 1 / 1 candidates, radius 1.728 / 1.880 m; Top (9)
+Top [Top/#E94B4B] at (2.765, 0.033, -1.675): 1 / 1 candidates, radius 1.094 / 1.320 m; Top
+Top [Top/#E94B4B] at (0.665, 0.033, -0.475): 1 / 1 candidates, radius 1.110 / 1.334 m; Top
+Top [Top/#A66BE8] at (3.465, 0.033, -2.675): 1 / 1 candidates, radius 1.098 / 1.324 m; Top
+Top [Top/#4A90E2] at (-4.135, 0.033, -2.575): 1 / 1 candidates, radius 1.263 / 1.464 m; Top
+Train (1) [Train/#4A90E2] at (2.029, 0.033, 1.186): 1 / 1 candidates, radius 1.700 / 1.854 m; Train (1)
+Train (2) [Train/#4A90E2] at (-1.988, 0.033, 2.083): 1 / 1 candidates, radius 1.843 / 1.986 m; Train (2)
+Train (3) [Train/#4A90E2] at (-3.038, 0.033, -2.974): 1 / 1 candidates, radius 1.021 / 1.260 m; Train (3)
+Train (4) [Train/#4A90E2] at (2.596, 0.033, -2.463): 1 / 1 candidates, radius 0.857 / 1.132 m; Train (4)
+Train [Train/#4A90E2] at (-0.606, 0.033, -0.333): 1 / 1 candidates, radius 1.063 / 1.295 m; Train

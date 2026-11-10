@@ -1,0 +1,61 @@
+--- SceneVision.before.cs
++++ Assets/script/SceneVision.cs
+@@ -898,9 +898,8 @@
+         return messages.ToArray();
+     }
+ 
+-    // Where the drone is in the capture and which way it faces. Users speak to it as "you" ("the one next to you",
+-    // "behind you", "your left, not my left"), but the image is seen from their eyes: when the drone faces them, its
+-    // left is the image's right. Without this the model reads "your left" as the image's left.
++    // This note is stored with the capture, so its reference frame stays with that image.
++    // Describe ground directions explicitly: the airborne body's image position is not a floor depth reference.
+     string DescribeDrone(Camera camera)
+     {
+         if (robotMove == null)
+@@ -920,22 +919,30 @@
+               " in this image (0-1000 from its top-left corner)"
+             : "is not in this image (it is " + (at.z <= 0f ? "behind the user" : Vector3.Dot(centre - camera.transform.position,
+                 camRight) < 0f ? "to the left of the image" : "to the right of the image") + ")";
+-        string sides;
+-        float toward = Vector3.Dot(facing, camForward);
+-        if (toward < -.5f)
+-            sides = "It faces the camera, so its left is the image's RIGHT and its right is the image's LEFT; \"behind you\" " +
+-                "means farther from the camera than the drone, \"in front of you\" nearer to the camera.";
+-        else if (toward > .5f)
+-            sides = "It faces away from the camera, so its left is the image's left; \"behind you\" means nearer to the " +
+-                "camera than the drone, \"in front of you\" farther away.";
+-        else
+-            sides = "It faces toward the image's " + (Vector3.Dot(facing, camRight) > 0f ? "right" : "left") + ", so its " +
+-                "left is " + (Vector3.Dot(left, camForward) > 0f ? "farther from" : "nearer to") + " the camera and \"behind " +
+-                "you\" is toward the image's " + (Vector3.Dot(facing, camRight) > 0f ? "left" : "right") + ".";
+-        return "[Note: the flying drone the user talks to " + where + ", " + distance.ToString("0.0") + " m from the user. " +
+-            "When the user says \"you\", \"your\", \"next to you\", \"under you\" or \"behind you\", they mean the drone, " +
+-            "and \"me\" / \"my left\" means the user, who sees this image from the camera. " + sides + " \"Under you\" is " +
+-            "the floor just below the drone.]";
++        return "[Spatial reference for THIS captured image: the flying drone the user talks to " + where + ", " +
++            distance.ToString("0.0") + " m from the user. \"You\" and \"your\" refer to the DRONE; \"me\" and \"my\" " +
++            "refer to the USER viewing the scene through this camera. For toys on the floor, use the ground point " +
++            "directly below the drone as the reference origin. \"In front of you\" means the ground side along the drone's " +
++            "horizontal facing direction; \"behind you\" means the opposite ground side. \"Under you\" means that ground " +
++            "reference itself. Approximate horizontal directions from that reference in this image: FRONT extends " +
++            DescribeGroundHeading(facing, camForward, camRight) + "; BACK extends " +
++            DescribeGroundHeading(-facing, camForward, camRight) + "; the drone's LEFT extends " +
++            DescribeGroundHeading(left, camForward, camRight) + "; its RIGHT extends " +
++            DescribeGroundHeading(-left, camForward, camRight) + ". Use these directions to resolve the requested side " +
++            "before locating the toy. Image top/bottom and generic foreground/background do not define the drone's " +
++            "front/back. This reference describes the drone at the moment THIS image was captured; use it for this " +
++            "request even if the drone turns later.]";
++    }
++
++    // Wording only: include both components for an oblique heading, without filtering any candidate.
++    static string DescribeGroundHeading(Vector3 direction, Vector3 cameraForward, Vector3 cameraRight)
++    {
++        float depth = Vector3.Dot(direction, cameraForward), side = Vector3.Dot(direction, cameraRight);
++        string depthWords = depth < -.25f ? "toward the user/camera" : depth > .25f ? "away from the user/camera" : string.Empty;
++        string sideWords = side < -.25f ? "toward the image's LEFT" : side > .25f ? "toward the image's RIGHT" : string.Empty;
++        if (depthWords.Length == 0) return sideWords.Length > 0 ? sideWords :
++            "in that drone-relative direction (its image direction is not reliably resolved from this camera view)";
++        return depthWords + (sideWords.Length > 0 ? " and " + sideWords : string.Empty);
+     }
+ 
+     void BeginClarification(VisionCommandResult result)

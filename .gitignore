@@ -118,3 +118,7 @@ WhisperServer/server.log
 
 # User-study logs (participant data, written by UserStudy.cs)
 /StudyLogs/
+/*_events.csv
+/*_commands.csv
+/*_events_中文注释.csv
+/*_commands_中文注释.csv

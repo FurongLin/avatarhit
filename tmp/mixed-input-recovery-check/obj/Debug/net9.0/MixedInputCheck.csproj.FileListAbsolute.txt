@@ -1,0 +1,15 @@
+C:\Users\65679\rotate avatar\tmp\mixed-input-recovery-check\bin\Debug\net9.0\MixedInputCheck.exe
+C:\Users\65679\rotate avatar\tmp\mixed-input-recovery-check\bin\Debug\net9.0\MixedInputCheck.deps.json
+C:\Users\65679\rotate avatar\tmp\mixed-input-recovery-check\bin\Debug\net9.0\MixedInputCheck.runtimeconfig.json
+C:\Users\65679\rotate avatar\tmp\mixed-input-recovery-check\bin\Debug\net9.0\MixedInputCheck.dll
+C:\Users\65679\rotate avatar\tmp\mixed-input-recovery-check\bin\Debug\net9.0\MixedInputCheck.pdb
+C:\Users\65679\rotate avatar\tmp\mixed-input-recovery-check\obj\Debug\net9.0\MixedInputCheck.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\65679\rotate avatar\tmp\mixed-input-recovery-check\obj\Debug\net9.0\MixedInputCheck.AssemblyInfoInputs.cache
+C:\Users\65679\rotate avatar\tmp\mixed-input-recovery-check\obj\Debug\net9.0\MixedInputCheck.AssemblyInfo.cs
+C:\Users\65679\rotate avatar\tmp\mixed-input-recovery-check\obj\Debug\net9.0\MixedInputCheck.csproj.CoreCompileInputs.cache
+C:\Users\65679\rotate avatar\tmp\mixed-input-recovery-check\obj\Debug\net9.0\MixedInputCheck.sourcelink.json
+C:\Users\65679\rotate avatar\tmp\mixed-input-recovery-check\obj\Debug\net9.0\MixedInputCheck.dll
+C:\Users\65679\rotate avatar\tmp\mixed-input-recovery-check\obj\Debug\net9.0\refint\MixedInputCheck.dll
+C:\Users\65679\rotate avatar\tmp\mixed-input-recovery-check\obj\Debug\net9.0\MixedInputCheck.pdb
+C:\Users\65679\rotate avatar\tmp\mixed-input-recovery-check\obj\Debug\net9.0\MixedInputCheck.genruntimeconfig.cache
+C:\Users\65679\rotate avatar\tmp\mixed-input-recovery-check\obj\Debug\net9.0\ref\MixedInputCheck.dll

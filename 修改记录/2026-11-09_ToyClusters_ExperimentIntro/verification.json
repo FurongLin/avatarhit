@@ -1,0 +1,241 @@
+{
+  "half_angle_degrees": 15,
+  "counts_include_pointed_toy": true,
+  "circle_centres": "toy renderer bounds projected onto floor",
+  "validation_eye_position": {
+    "x": 0.0,
+    "y": 1.5149999856948853,
+    "z": -4.283999919891357
+  },
+  "all_toy_units": 380,
+  "repeated_type_and_color_units": 377,
+  "before_at_least_two": 111,
+  "after_at_least_two": 373,
+  "before_at_least_three": 43,
+  "after_at_least_three": 287,
+  "before_footprint_overlaps": 3,
+  "after_footprint_overlaps": 0,
+  "bears": [
+    {
+      "name": "Teddy (1)",
+      "color": "B5733E",
+      "same_color_candidates": 3,
+      "position": {
+        "x": -1.8409502506256104,
+        "y": 0.032999999821186066,
+        "z": 0.13677990436553955
+      }
+    },
+    {
+      "name": "Teddy (10)",
+      "color": "E8B4C8",
+      "same_color_candidates": 2,
+      "position": {
+        "x": -1.4708702564239502,
+        "y": 0.032999999821186066,
+        "z": -0.820675253868103
+      }
+    },
+    {
+      "name": "Teddy (11)",
+      "color": "F0D9A8",
+      "same_color_candidates": 5,
+      "position": {
+        "x": 1.010833740234375,
+        "y": 0.032999999821186066,
+        "z": -0.6336202025413513
+      }
+    },
+    {
+      "name": "Teddy (12)",
+      "color": "9C6B3C",
+      "same_color_candidates": 3,
+      "position": {
+        "x": 0.11855391412973404,
+        "y": 0.032999999821186066,
+        "z": 1.3720555305480957
+      }
+    },
+    {
+      "name": "Teddy (13)",
+      "color": "B5733E",
+      "same_color_candidates": 2,
+      "position": {
+        "x": 1.228898525238037,
+        "y": 0.032999999821186066,
+        "z": 1.1314769983291626
+      }
+    },
+    {
+      "name": "Teddy (14)",
+      "color": "E8B4C8",
+      "same_color_candidates": 3,
+      "position": {
+        "x": -0.9314899444580078,
+        "y": 0.032999999821186066,
+        "z": -0.6712665557861328
+      }
+    },
+    {
+      "name": "Teddy (15)",
+      "color": "F0D9A8",
+      "same_color_candidates": 3,
+      "position": {
+        "x": 1.5112907886505127,
+        "y": 0.032999999821186066,
+        "z": -0.872270405292511
+      }
+    },
+    {
+      "name": "Teddy (16)",
+      "color": "9C6B3C",
+      "same_color_candidates": 3,
+      "position": {
+        "x": -0.32564789056777954,
+        "y": 0.032999999821186066,
+        "z": 0.629337728023529
+      }
+    },
+    {
+      "name": "Teddy (2)",
+      "color": "E8B4C8",
+      "same_color_candidates": 2,
+      "position": {
+        "x": -0.3995199203491211,
+        "y": 0.032999999821186066,
+        "z": -0.5292603969573975
+      }
+    },
+    {
+      "name": "Teddy (3)",
+      "color": "F0D9A8",
+      "same_color_candidates": 3,
+      "position": {
+        "x": 0.5530862808227539,
+        "y": 0.032999999821186066,
+        "z": -0.029667377471923828
+      }
+    },
+    {
+      "name": "Teddy (4)",
+      "color": "9C6B3C",
+      "same_color_candidates": 2,
+      "position": {
+        "x": -1.9387800693511963,
+        "y": 0.032999999821186066,
+        "z": -1.5821948051452637
+      }
+    },
+    {
+      "name": "Teddy (5)",
+      "color": "B5733E",
+      "same_color_candidates": 3,
+      "position": {
+        "x": -1.790266990661621,
+        "y": 0.032999999821186066,
+        "z": 1.1693618297576904
+      }
+    },
+    {
+      "name": "Teddy (6)",
+      "color": "E8B4C8",
+      "same_color_candidates": 2,
+      "position": {
+        "x": 2.0439717769622803,
+        "y": 0.032999999821186066,
+        "z": 1.177811861038208
+      }
+    },
+    {
+      "name": "Teddy (7)",
+      "color": "F0D9A8",
+      "same_color_candidates": 3,
+      "position": {
+        "x": 1.968552589416504,
+        "y": 0.032999999821186066,
+        "z": -1.1278979778289795
+      }
+    },
+    {
+      "name": "Teddy (8)",
+      "color": "9C6B3C",
+      "same_color_candidates": 2,
+      "position": {
+        "x": -1.339512825012207,
+        "y": 0.032999999821186066,
+        "z": -1.6353709697723389
+      }
+    },
+    {
+      "name": "Teddy (9)",
+      "color": "B5733E",
+      "same_color_candidates": 3,
+      "position": {
+        "x": -1.1306171417236328,
+        "y": 0.032999999821186066,
+        "z": 0.6815561056137085
+      }
+    },
+    {
+      "name": "Teddy",
+      "color": "B5733E",
+      "same_color_candidates": 2,
+      "position": {
+        "x": 0.47466397285461426,
+        "y": 0.032999999821186066,
+        "z": 0.7196804285049438
+      }
+    },
+    {
+      "name": "Teddy",
+      "color": "E8B4C8",
+      "same_color_candidates": 2,
+      "position": {
+        "x": 2.0140960216522217,
+        "y": 0.032999999821186066,
+        "z": 0.6491336822509766
+      }
+    },
+    {
+      "name": "Teddy",
+      "color": "F0D9A8",
+      "same_color_candidates": 4,
+      "position": {
+        "x": 1.0527749061584473,
+        "y": 0.032999999821186066,
+        "z": 0.2796318531036377
+      }
+    },
+    {
+      "name": "Teddy",
+      "color": "9C6B3C",
+      "same_color_candidates": 3,
+      "position": {
+        "x": -0.4814337491989136,
+        "y": 0.032999999821186066,
+        "z": 1.2278306484222412
+      }
+    }
+  ],
+  "builds": {
+    "runtime": "passed, 0 warnings/errors",
+    "editor": "passed, 0 warnings/errors"
+  },
+  "runtime_ui_check": {
+    "single_page_three_operations_observed": true,
+    "begin_started_first_trial_directly": true,
+    "normal_game_window_retest": "passed",
+    "returned_to_saved_scene_in_edit_mode": true,
+    "maximized_game_window_native_render_crash": true,
+    "native_render_crash_fixed": false,
+    "physical_headset_task_test": false,
+    "ui_check_event_log": "P01_20261109_153723_511_events.csv",
+    "observed_events": [
+      "experiment_introduction",
+      "experiment_start",
+      "condition_start",
+      "toys_reset",
+      "command_start"
+    ]
+  }
+}

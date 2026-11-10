@@ -1,0 +1,731 @@
+{
+  "completed_utc": "2026-11-09T16:39:35.582940+00:00",
+  "scene": "Assets/Scenes/1.unity",
+  "scene_sha256": "cc49ed6b2e845d5246c7dba8e1841cb116d09e82fd472b29c3bd1337a91d2484",
+  "original_natural_positions_preserved": 203,
+  "teddy_original_positions_preserved": 20,
+  "unity_editor": {
+    "toyCount": 380,
+    "atLeastTwoCandidates": 380,
+    "atLeastThreeCandidates": 292,
+    "footprintOverlaps": 0,
+    "minToyForwardDistance": 0.807439923286438,
+    "toysInStandingClearance": 0,
+    "halfAngleDegrees": 15.0,
+    "nearestToySameTypeFraction": 0.04210526496171951,
+    "nearestSameTypeSameColorFraction": 0.3052631616592407,
+    "meanOtherTypesInRegion": 10.113158226013184,
+    "rigPosition": {
+      "x": 0.0,
+      "y": 1.5149999856948853,
+      "z": -4.283999919891357
+    }
+  },
+  "serialized_independent_checks": {
+    "toy_count": 380,
+    "at_least_two_same_type": 380,
+    "minimum_same_type_count": 2,
+    "unity_obb_sat_overlaps": 0,
+    "toy_aabb_overlaps": 145,
+    "inherited_aabb_overlap_pairs": [
+      [
+        "KidsRoom (1)/Toys#3/Airplane#3",
+        "KidsRoom (1)/Toys#3/Top (14)#220"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple (9)#113",
+        "KidsRoom (1)/Toys#3/Plate (2)#366"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple#25",
+        "KidsRoom (1)/Toys#3/Robot (12)#181"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (19)#128",
+        "KidsRoom (1)/Toys#3/Teddy (1)#81"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (24)#133",
+        "KidsRoom (1)/Toys#3/Dominos (8)#235/Domino#2"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (24)#133",
+        "KidsRoom (1)/Toys#3/Duck (10)#176"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (26)#250",
+        "KidsRoom (1)/Toys#3/Sphere (17)#244"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (28)#252",
+        "KidsRoom (1)/Toys#3/Teddy (10)#144"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (35)#259",
+        "KidsRoom (1)/Toys#3/Teddy#7"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (42)#202",
+        "KidsRoom (1)/Toys#3/Brick#54"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (6)#344",
+        "KidsRoom (1)/Toys#3/Dominos (3)#311"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block#39",
+        "KidsRoom (1)/Toys#3/Teddy (4)#84"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Bottle#65",
+        "KidsRoom (1)/Toys#3/Robot (6)#106"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick (6)#356",
+        "KidsRoom (1)/Toys#3/Flashlight#21"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick#49",
+        "KidsRoom (1)/Toys#3/Robot#18"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick#50",
+        "KidsRoom (1)/Toys#3/Teddy (7)#94"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car (13)#149",
+        "KidsRoom (1)/Toys#3/Teddy (11)#145"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car (18)#173",
+        "KidsRoom (1)/Toys#3/Duck#15"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Cup (6)#308",
+        "KidsRoom (1)/Toys#3/Teddy (9)#143"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Dominos (4)#312/Domino#1",
+        "KidsRoom (1)/Toys#3/Teddy (9)#143"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Dominos#73",
+        "KidsRoom (1)/Toys#3/Robot#18"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Sphere (11)#118",
+        "KidsRoom (1)/Toys#3/Teddy (1)#81"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Sphere (21)#248",
+        "KidsRoom (1)/Toys#3/Teddy (5)#92"
+      ]
+    ],
+    "aabb_diagnostic_pairs": [
+      [
+        "KidsRoom (1)/Toys#3/Airplane (1)#78",
+        "KidsRoom (1)/Toys#3/Brick (32)#210"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Airplane (12)#166",
+        "KidsRoom (1)/Toys#3/Duck (5)#102"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Airplane (2)#79",
+        "KidsRoom (1)/Toys#3/Block (11)#349"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Airplane (2)#79",
+        "KidsRoom (1)/Toys#3/Brick (10)#360"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Airplane (3)#80",
+        "KidsRoom (1)/Toys#3/Sphere (14)#121"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Airplane (7)#140",
+        "KidsRoom (1)/Toys#3/Bottle (15)#228"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Airplane (8)#141",
+        "KidsRoom (1)/Toys#3/Car#12"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Airplane#3",
+        "KidsRoom (1)/Toys#3/Top (14)#220"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Airplane#4",
+        "KidsRoom (1)/Toys#3/Block (44)#204"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple (1)#327",
+        "KidsRoom (1)/Toys#3/Block (23)#132"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple (13)#239",
+        "KidsRoom (1)/Toys#3/Plate (5)#301"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple (14)#240",
+        "KidsRoom (1)/Toys#3/Train (2)#88"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple (14)#240",
+        "KidsRoom (1)/Toys#3/Train (4)#163"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple (15)#241",
+        "KidsRoom (1)/Toys#3/Brick#53"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple (15)#241",
+        "KidsRoom (1)/Toys#3/Sphere (26)#194"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple (15)#241",
+        "KidsRoom (1)/Toys#3/Teddy (14)#168"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple (15)#241",
+        "KidsRoom (1)/Toys#3/Teddy#5"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple (16)#185",
+        "KidsRoom (1)/Toys#3/Train (2)#88"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple (16)#185",
+        "KidsRoom (1)/Toys#3/Train (4)#163"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple (17)#186",
+        "KidsRoom (1)/Toys#3/Teddy (1)#81"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple (18)#187",
+        "KidsRoom (1)/Toys#3/Top (12)#274"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple (19)#188",
+        "KidsRoom (1)/Toys#3/Apple#24"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple (19)#188",
+        "KidsRoom (1)/Toys#3/Train (1)#77"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple (7)#111",
+        "KidsRoom (1)/Toys#3/Brick (27)#267"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple (9)#113",
+        "KidsRoom (1)/Toys#3/Brick#53"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple (9)#113",
+        "KidsRoom (1)/Toys#3/Plate (2)#366"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Apple#25",
+        "KidsRoom (1)/Toys#3/Robot (12)#181"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (10)#348",
+        "KidsRoom (1)/Toys#3/Brick (30)#270"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (12)#350",
+        "KidsRoom (1)/Toys#3/Teddy (11)#145"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (13)#122",
+        "KidsRoom (1)/Toys#3/Robot (2)#322"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (15)#124",
+        "KidsRoom (1)/Toys#3/Duck#15"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (17)#126",
+        "KidsRoom (1)/Toys#3/Duck#16"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (19)#128",
+        "KidsRoom (1)/Toys#3/Teddy (1)#81"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (23)#132",
+        "KidsRoom (1)/Toys#3/Sphere (16)#243"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (24)#133",
+        "KidsRoom (1)/Toys#3/Dominos (8)#235/Domino#2"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (24)#133",
+        "KidsRoom (1)/Toys#3/Duck (10)#176"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (25)#249",
+        "KidsRoom (1)/Toys#3/Robot (1)#321"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (26)#250",
+        "KidsRoom (1)/Toys#3/Sphere (17)#244"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (28)#252",
+        "KidsRoom (1)/Toys#3/Teddy (10)#144"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (29)#253",
+        "KidsRoom (1)/Toys#3/Car#9"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (32)#256",
+        "KidsRoom (1)/Toys#3/Car#9"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (35)#259",
+        "KidsRoom (1)/Toys#3/Teddy#7"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (37)#197",
+        "KidsRoom (1)/Toys#3/Brick (30)#270"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (41)#201",
+        "KidsRoom (1)/Toys#3/Train#1"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (42)#202",
+        "KidsRoom (1)/Toys#3/Brick#54"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (45)#205",
+        "KidsRoom (1)/Toys#3/Car (12)#148"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (45)#205",
+        "KidsRoom (1)/Toys#3/Car (9)#99"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (5)#343",
+        "KidsRoom (1)/Toys#3/Top (8)#299"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (6)#344",
+        "KidsRoom (1)/Toys#3/Dominos (3)#311"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (7)#345",
+        "KidsRoom (1)/Toys#3/Car (15)#151"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (8)#346",
+        "KidsRoom (1)/Toys#3/Plate (8)#276"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block (9)#347",
+        "KidsRoom (1)/Toys#3/Cup (15)#232"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block#39",
+        "KidsRoom (1)/Toys#3/Teddy (4)#84"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Block#43",
+        "KidsRoom (1)/Toys#3/Teddy (16)#170"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Bottle (11)#280",
+        "KidsRoom (1)/Toys#3/Car#10"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Bottle (12)#281",
+        "KidsRoom (1)/Toys#3/Robot#18"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Bottle (13)#226",
+        "KidsRoom (1)/Toys#3/Teddy (2)#82"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Bottle (14)#227",
+        "KidsRoom (1)/Toys#3/Car#13"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Bottle#65",
+        "KidsRoom (1)/Toys#3/Robot (6)#106"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Bottle#66",
+        "KidsRoom (1)/Toys#3/Brick#52"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Bottle#67",
+        "KidsRoom (1)/Toys#3/Teddy (5)#92"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick (11)#134",
+        "KidsRoom (1)/Toys#3/Teddy#8"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick (12)#135",
+        "KidsRoom (1)/Toys#3/Car (4)#316"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick (14)#137",
+        "KidsRoom (1)/Toys#3/Teddy (9)#143"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick (16)#291",
+        "KidsRoom (1)/Toys#3/Teddy (7)#94"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick (17)#292",
+        "KidsRoom (1)/Toys#3/Robot (2)#322"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick (21)#261",
+        "KidsRoom (1)/Toys#3/Teddy#5"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick (23)#263",
+        "KidsRoom (1)/Toys#3/Train (3)#139"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick (24)#264",
+        "KidsRoom (1)/Toys#3/Car#11"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick (27)#267",
+        "KidsRoom (1)/Toys#3/Teddy (1)#81"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick (28)#268",
+        "KidsRoom (1)/Toys#3/Teddy (7)#94"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick (28)#268",
+        "KidsRoom (1)/Toys#3/Teddy#6"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick (31)#209",
+        "KidsRoom (1)/Toys#3/Sphere (6)#337"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick (36)#214",
+        "KidsRoom (1)/Toys#3/Car (12)#148"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick (5)#355",
+        "KidsRoom (1)/Toys#3/Teddy#8"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick (6)#356",
+        "KidsRoom (1)/Toys#3/Flashlight#21"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick (7)#357",
+        "KidsRoom (1)/Toys#3/Sphere (9)#116"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick#47",
+        "KidsRoom (1)/Toys#3/Duck (7)#152"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick#49",
+        "KidsRoom (1)/Toys#3/Robot#18"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick#50",
+        "KidsRoom (1)/Toys#3/Teddy (7)#94"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick#54",
+        "KidsRoom (1)/Toys#3/Sphere#28"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Brick#55",
+        "KidsRoom (1)/Toys#3/Sphere (9)#116"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car (13)#149",
+        "KidsRoom (1)/Toys#3/Teddy (11)#145"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car (14)#150",
+        "KidsRoom (1)/Toys#3/Plate (11)#224"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car (15)#151",
+        "KidsRoom (1)/Toys#3/Car (19)#174"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car (15)#151",
+        "KidsRoom (1)/Toys#3/Plate (11)#224"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car (15)#151",
+        "KidsRoom (1)/Toys#3/Sphere (19)#246"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car (16)#171",
+        "KidsRoom (1)/Toys#3/Sphere (24)#192"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car (16)#171",
+        "KidsRoom (1)/Toys#3/Sphere (3)#334"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car (16)#171",
+        "KidsRoom (1)/Toys#3/Sphere (4)#335"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car (16)#171",
+        "KidsRoom (1)/Toys#3/Sphere#29"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car (18)#173",
+        "KidsRoom (1)/Toys#3/Duck#15"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car (19)#174",
+        "KidsRoom (1)/Toys#3/Flashlight#20"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car (5)#317",
+        "KidsRoom (1)/Toys#3/Sphere (8)#115"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car (5)#317",
+        "KidsRoom (1)/Toys#3/Top (1)#361"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car (7)#97",
+        "KidsRoom (1)/Toys#3/Top (14)#220"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car#10",
+        "KidsRoom (1)/Toys#3/Teddy (16)#170"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car#10",
+        "KidsRoom (1)/Toys#3/Top (1)#361"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car#12",
+        "KidsRoom (1)/Toys#3/Sphere (3)#334"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car#12",
+        "KidsRoom (1)/Toys#3/Sphere#29"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car#13",
+        "KidsRoom (1)/Toys#3/Sphere (11)#118"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Car#9",
+        "KidsRoom (1)/Toys#3/Plate#63"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Crayons (1)#378",
+        "KidsRoom (1)/Toys#3/Teddy (16)#170"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Crayons (5)#314",
+        "KidsRoom (1)/Toys#3/Train (2)#88"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Crayons (6)#315",
+        "KidsRoom (1)/Toys#3/Teddy (14)#168"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Cup (1)#372",
+        "KidsRoom (1)/Toys#3/Plate (9)#277"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Cup (12)#285",
+        "KidsRoom (1)/Toys#3/Plate (8)#276"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Cup (13)#230",
+        "KidsRoom (1)/Toys#3/Flashlight (6)#109"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Cup (14)#231",
+        "KidsRoom (1)/Toys#3/Train#1"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Cup (16)#233",
+        "KidsRoom (1)/Toys#3/Top (8)#299"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Cup (6)#308",
+        "KidsRoom (1)/Toys#3/Dominos (1)#376/Domino#3"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Cup (6)#308",
+        "KidsRoom (1)/Toys#3/Teddy (9)#143"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Cup (9)#282",
+        "KidsRoom (1)/Toys#3/Plate (6)#302"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Dominos (4)#312/Domino#1",
+        "KidsRoom (1)/Toys#3/Teddy (9)#143"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Dominos (6)#287",
+        "KidsRoom (1)/Toys#3/Duck#14"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Dominos#73",
+        "KidsRoom (1)/Toys#3/Robot#18"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Duck (11)#177",
+        "KidsRoom (1)/Toys#3/Plate (5)#301"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Duck (6)#103",
+        "KidsRoom (1)/Toys#3/Teddy (9)#143"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Duck (7)#152",
+        "KidsRoom (1)/Toys#3/Sphere (24)#192"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Duck#14",
+        "KidsRoom (1)/Toys#3/Robot (5)#105"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Duck#15",
+        "KidsRoom (1)/Toys#3/Duck#16"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Duck#16",
+        "KidsRoom (1)/Toys#3/Top#60"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Flashlight (1)#324",
+        "KidsRoom (1)/Toys#3/Train (1)#77"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Flashlight (10)#182",
+        "KidsRoom (1)/Toys#3/Train (1)#77"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Flashlight (10)#182",
+        "KidsRoom (1)/Toys#3/Train#1"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Flashlight (9)#160",
+        "KidsRoom (1)/Toys#3/Robot (6)#106"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Flashlight (9)#160",
+        "KidsRoom (1)/Toys#3/Sphere (7)#338"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Flashlight#20",
+        "KidsRoom (1)/Toys#3/Sphere (18)#245"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Plate (1)#365",
+        "KidsRoom (1)/Toys#3/Sphere (16)#243"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Plate (2)#366",
+        "KidsRoom (1)/Toys#3/Train (2)#88"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Plate (4)#300",
+        "KidsRoom (1)/Toys#3/Teddy (11)#145"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Plate (7)#275",
+        "KidsRoom (1)/Toys#3/Sphere (12)#119"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Plate#62",
+        "KidsRoom (1)/Toys#3/Teddy (11)#145"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Plate#63",
+        "KidsRoom (1)/Toys#3/Sphere (19)#246"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Robot (5)#105",
+        "KidsRoom (1)/Toys#3/Sphere (4)#335"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Robot (5)#105",
+        "KidsRoom (1)/Toys#3/Sphere#29"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Sphere (11)#118",
+        "KidsRoom (1)/Toys#3/Teddy (1)#81"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Sphere (21)#248",
+        "KidsRoom (1)/Toys#3/Teddy (5)#92"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Sphere (23)#191",
+        "KidsRoom (1)/Toys#3/Teddy (15)#169"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Sphere (23)#191",
+        "KidsRoom (1)/Toys#3/Train (3)#139"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Sphere#31",
+        "KidsRoom (1)/Toys#3/Teddy (8)#95"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Teddy (13)#167",
+        "KidsRoom (1)/Toys#3/Train (1)#77"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Teddy (13)#167",
+        "KidsRoom (1)/Toys#3/Train (3)#139"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Teddy (13)#167",
+        "KidsRoom (1)/Toys#3/Train (4)#163"
+      ],
+      [
+        "KidsRoom (1)/Toys#3/Train (2)#88",
+        "KidsRoom (1)/Toys#3/Train (4)#163"
+      ]
+    ],
+    "new_aabb_overlaps": 122,
+    "static_obstacle_overlaps": 0,
+    "drone_descent_obstructions": 0,
+    "drone_hover_obstructions": 0,
+    "standing_clearance_depth": 0.8,
+    "minimum_footprint_z": -3.4765606501075115,
+    "minimum_unity_obb_footprint_z": -3.4765602301516094,
+    "minimum_unity_obb_forward_distance": 0.807439689739748,
+    "minimum_forward_footprint_distance": 0.807439269783846,
+    "standing_area_violations": 0,
+    "rig_and_tracking_unchanged": true,
+    "toy_scale_and_rotation_unchanged": true,
+    "natural_original_positions_preserved": 203,
+    "changed_yaml_types": {
+      "4": 307,
+      "1001": 1
+    },
+    "validation": "Serialized transforms verified. Actual Unity-exported oriented footprints are translated by each serialized position delta and checked with the C# four-axis SAT, full floor boundary, and forward support distance. Axis-aligned overlaps are diagnostic only."
+  },
+  "editor_build": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "visual_review": "Reloaded the scene in Unity, checked natural mixing and empty standing strip, and restored the expanded hierarchy.",
+  "headset_runtime_test_performed": false
+}

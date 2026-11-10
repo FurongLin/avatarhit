@@ -6,15 +6,18 @@ using UnityEngine.InputSystem;
 // close the fingers until they touch the visible mesh, carry it and lower it onto the destination,
 // then hover there facing the user until the next command. A stare at the drone (or a palm raised toward it) before
 // it puts the toy down stops it and asks what is wrong; between tasks it can point at candidates the user is asked about.
+// A running task can also be corrected on the way, without stopping: another place for the toy until it lets go of it,
+// another toy until it holds one (TryChangeDestination, TryChangeSource).
 [DefaultExecutionOrder(100), DisallowMultipleComponent]
 public class DroneMove : RobotTaskRunner
 {
     public ClawDrone drone;
 
     [Header("Altitude")]
-    [Tooltip("Preferred cruise height above the floor below the drone's start position.")]
+    [Tooltip("Minimum task flight and hovering height above the room floor. The winch handles picking and placing below it.")]
     public float cruiseHeight = 1.8f;
-    [Tooltip("Before flying level, climb at least this far above both the start and the target.")]
+    [Tooltip("Before flying level, climb at least this far above the target; from higher up the drone flies level " +
+        "(higher only when something is in the way).")]
     public float climbMargin = .4f;
     [Tooltip("Gap kept between the drone body and the ceiling.")]
     public float ceilingMargin = .15f;
@@ -53,7 +56,7 @@ public class DroneMove : RobotTaskRunner
     [Tooltip("I/K forward/back, J/L turn, U/O up/down, R/F lower/raise claw, G grab/release.")]
     public bool manualControl = true;
 
-    const float DownwardTipFraction = .25f, WaypointTolerance = .03f, SourceMovedDistance = .12f;
+    const float DownwardTipFraction = .25f, WaypointTolerance = .03f, SameWaypoint = .05f, SourceMovedDistance = .12f;
     const float ManualTurnSpeed = 90f, ShortHop = .3f, PointGap = .1f;
     // Glances away shorter than GazeGrace keep the stare; looking away for GazeRearm lets a new stare count.
     const float GazeGrace = .3f, GazeRearm = .5f, GazeMeterDelay = .5f;
@@ -61,6 +64,8 @@ public class DroneMove : RobotTaskRunner
     public override bool IsBusy => state != State.Idle;
     public override bool IsAwaitingCorrection => state == State.AwaitingCorrection;
     public override bool IsShowingTarget => showing && shownArrived;
+    public override bool HoldsObject => IsBusy && grabbed;
+    public override bool HasLetGo => IsBusy && released;
 
     enum State { Idle, FlyToSource, LowerClaw, CloseClaw, RaiseClaw, FlyToDestination, LowerToPlace, OpenClaw, RetractClaw, RiseToWait, ReturnHome, AwaitingCorrection }
     State state;
@@ -71,7 +76,7 @@ public class DroneMove : RobotTaskRunner
     Quaternion originalRotation;
     readonly List<Vector3> route = new List<Vector3>();
     Collider lastBlocker;
-    bool grabbed, originalGravity, originalKinematic, released;
+    bool grabbed, originalGravity, originalKinematic, released, planningRetractedClaw;
     float startedAt, stateStartedAt, floorY, ceilingY, hubTargetY;
     int attempts, contactFrames;
 
@@ -124,11 +129,37 @@ public class DroneMove : RobotTaskRunner
 
     void MeasureRoom()
     {
-        floorY = transform.position.y - 1.5f; ceilingY = transform.position.y + 3f;
-        if (RaycastIgnoringSelf(transform.position, Vector3.down, 20f, out RaycastHit floor)) floorY = floor.point.y;
+        // A toy or a box under the drone is not the room floor. Returning a toy from a box
+        // must use the same flight altitude as the original trip.
+        if (!TryRoomPlane("Floor", true, out floorY))
+        {
+            floorY = homePosition.y - 1.5f;
+            float lowest = float.PositiveInfinity;
+            foreach (RaycastHit hit in Physics.RaycastAll(transform.position, Vector3.down, 20f, ~0, QueryTriggerInteraction.Ignore))
+                if (!IgnoredCollider(hit.collider) && !hit.rigidbody && hit.normal.y > .5f && hit.point.y < lowest)
+                { lowest = hit.point.y; floorY = lowest; }
+        }
+        // No ceiling collider: assume a 3 m room. Not 3 m above the drone, or each climb raises the limit further
+        // and it ends up above a ceiling that is only drawn.
+        if (TryRoomPlane("Ceiling", false, out ceilingY)) return;
         if (RaycastIgnoringSelf(transform.position + Vector3.up * .5f, Vector3.up, 20f, out RaycastHit ceiling))
             ceilingY = ceiling.point.y;
-        else ceilingY = Mathf.Max(ceilingY, floorY + 3f);
+        else ceilingY = floorY + 3f;
+    }
+
+    bool TryRoomPlane(string planeName, bool upperFace, out float height)
+    {
+        height = 0f; float largest = 0f;
+        foreach (Collider shape in FindObjectsByType<Collider>(FindObjectsSortMode.None))
+        {
+            if (!shape.enabled || shape.isTrigger || shape.gameObject.scene != gameObject.scene ||
+                shape.name != planeName || shape.attachedRigidbody) continue;
+            Bounds bounds = shape.bounds;
+            float area = bounds.size.x * bounds.size.z;
+            if (area <= largest) continue;
+            largest = area; height = upperFace ? bounds.max.y : bounds.min.y;
+        }
+        return largest > 0f;
     }
 
     float MaxAltitude => ceilingY - ceilingMargin - (drone.bodyCenter.y + drone.bodyHalfExtents.y);
@@ -210,20 +241,15 @@ public class DroneMove : RobotTaskRunner
         float hubOffset = drone.WinchHeight - drone.minCableLength;
         float desired = Mathf.Max(bounds.max.y + hoverClearance - (drone.bodyCenter.y - drone.bodyHalfExtents.y),
             hubTargetY - hubOffset);
-        Vector3 hover = new Vector3(bounds.center.x, desired, bounds.center.z);
-        // Furniture beside the toy may keep the body higher; the winch makes up the difference.
-        hover.y = ClearHoverY(hover, desired);
-        if (float.IsNegativeInfinity(hover.y))
-        { reason = "No open space above the object for the drone."; return false; }
-        if (hover.y + drone.WinchHeight - hubTargetY > drone.maxCableLength)
-        { reason = "The object is deeper than the winch can reach (" + drone.maxCableLength.ToString("F2") + " m)."; return false; }
         drone.cableLength = drone.minCableLength;
-        return Plan(hover, out reason);
+        return PlanWithRetractedClaw(bounds.center, desired, hubTargetY, "object", out reason);
     }
 
     void UpdateFlyToSource()
     {
         drone.gripperOpen = 1f;
+        // The requested cable length is a target; retraction needs time before horizontal flight.
+        if (!drone.CableSettled) { drone.Hover(); return; }
         if (!FollowRoute()) return;
         if (Vector3.Distance(graspGeometry.Bounds.center, sourceCentre) > SourceMovedDistance)
         {
@@ -312,29 +338,24 @@ public class DroneMove : RobotTaskRunner
             surfacePoint.z - (held.center.z - hub.z));
         float hubOffset = drone.WinchHeight - drone.CableLength;
         float desired = surfacePoint.y + hang + carryClearance - hubOffset;
-        Vector3 hover = new Vector3(placeHub.x, desired, placeHub.z);
-        hover.y = ClearHoverY(hover, desired);
-        if (float.IsNegativeInfinity(hover.y)) { reason = "No open space above the destination for the drone."; return false; }
-        if (hover.y + drone.WinchHeight - placeHub.y > drone.maxCableLength)
-        { reason = "The destination is deeper than the winch can reach."; return false; }
+        if (!TryOverheadHover(placeHub, desired, placeHub.y, "destination", out Vector3 hover, out reason)) return false;
         return Plan(hover, out reason);
     }
 
     void UpdateFlyToDestination()
     {
         if (!FollowRoute()) return;
-        Bounds held = graspGeometry.Bounds;
-        float radius = Mathf.Max(.03f, Mathf.Min(held.extents.x, held.extents.z) * .8f);
-        float hang = drone.clawHub.position.y - held.min.y;
-        // Leave the last few centimetres unchecked: that is the destination surface itself.
-        if (!ClawPathClear(placeHub.y + .03f, radius, Mathf.Max(0f, hang - radius)))
-        { CancelTask("Something blocks lowering the object onto the destination."); return; }
+        // Only the winch descends from the overhead station. Check that motion with the held
+        // Rigidbody's existing compound colliders, rather than a broad flight capsule.
+        if (!PlacementPathClear(out string reason)) { CancelTask(reason); return; }
+        drone.Hover();
         drone.cableLength = transform.position.y + drone.WinchHeight - placeHub.y;
         SetState(State.LowerToPlace, "Lowering object onto destination");
     }
 
     void UpdateLowerToPlace()
     {
+        if (!PlacementPathClear(out string reason)) { CancelTask(reason); return; }
         if (!drone.CableSettled) return;
         drone.gripperOpen = 1f;
         SetState(State.OpenClaw, "Opening claw");
@@ -358,6 +379,8 @@ public class DroneMove : RobotTaskRunner
     void UpdateRetractClaw()
     {
         if (!drone.CableSettled) return;
+        // Another task follows at once: no rising and turning to the user in between.
+        if (!WaitsAfterTask) { Finish(); return; }
         if (returnHomeAfterTask)
         {
             if (Plan(homePosition, out _)) { SetState(State.ReturnHome, "Returning to start position"); return; }
@@ -400,7 +423,7 @@ public class DroneMove : RobotTaskRunner
     bool StaredAt()
     {
         Transform eye = drone.user ? drone.user : player;
-        if (gazeDwellSeconds <= 0f || !eye || state == State.OpenClaw || released)
+        if (!StopsOnStare || gazeDwellSeconds <= 0f || !eye || state == State.OpenClaw || released)
         {
             ResetGaze();
             return false;
@@ -473,6 +496,87 @@ public class DroneMove : RobotTaskRunner
         return true;
     }
 
+    // ---------- Corrections on the way ----------
+
+    // Another place for the object, up to the moment the claw lets go of it. Carrying it, the drone heads there from
+    // where it is, keeping its speed; lowering it into the old place, it lifts it again first. Before it holds the object
+    // (or while paused) the new place is simply used when the drone gets that far.
+    public override bool TryChangeDestination(Transform place, Vector3 point)
+    {
+        if (!IsBusy || released || state == State.OpenClaw || state == State.RetractClaw || state == State.RiseToWait ||
+            state == State.ReturnHome)
+            return Refuse("The object has already been put down.");
+        if (!place || !Finite(point) || !place.gameObject.activeInHierarchy || (source && (place == source || place.IsChildOf(source))))
+            return Refuse("The new place is invalid.");
+        Transform oldPlace = destination;
+        Vector3 oldPoint = surfacePoint, oldHub = placeHub;
+        destination = place; surfacePoint = point;
+        if (state == State.FlyToDestination)
+        {
+            var oldRoute = new List<Vector3>(route);
+            if (!PlanToDestination(out string reason))
+            {
+                destination = oldPlace; surfacePoint = oldPoint; placeHub = oldHub;
+                route.Clear(); route.AddRange(oldRoute);
+                return Refuse(reason);
+            }
+            stateStartedAt = Time.time;
+            Report("Carrying object to the new destination");
+        }
+        else if (state == State.LowerToPlace)
+        {
+            drone.cableLength = drone.minCableLength;
+            SetState(State.RaiseClaw, "Lifting the object for the new destination");
+        }
+        return true;
+    }
+
+    // Another object for the task, as long as the claw holds none: the drone heads for it from where it is, keeping its
+    // speed (a paused task resumes toward it). The old one keeps its way when the new one cannot be reached.
+    public override bool TryChangeSource(Transform target)
+    {
+        if (!IsBusy || grabbed || released) return Refuse("The drone already holds the object.");
+        Rigidbody candidate = target ? target.GetComponentInParent<Rigidbody>() : null;
+        if (!candidate || candidate.isKinematic) return Refuse("The new object is not pickable (requires a non-kinematic Rigidbody).");
+        target = candidate.transform;
+        if (target == source) return true;
+        if (!target.gameObject.activeInHierarchy || target == transform || target.IsChildOf(transform) || transform.IsChildOf(target) ||
+            (destination && (destination == target || destination.IsChildOf(target))))
+            return Refuse("The new object belongs to the drone or contains the destination.");
+        var geometry = new RobotGraspGeometry(target, candidate);
+        if (!geometry.IsUsable)
+        {
+            string error = geometry.Error;
+            geometry.Dispose();
+            return Refuse(error);
+        }
+        Transform oldSource = source;
+        Rigidbody oldBody = body;
+        RobotGraspGeometry oldGeometry = graspGeometry;
+        Vector3 oldCentre = sourceCentre;
+        float oldHubY = hubTargetY, oldCable = drone.cableLength;
+        var oldRoute = new List<Vector3>(route);
+        source = target; body = candidate; graspGeometry = geometry;
+        if (!PlanToSource(out string reason))
+        {
+            geometry.Dispose();
+            source = oldSource; body = oldBody; graspGeometry = oldGeometry;
+            sourceCentre = oldCentre; hubTargetY = oldHubY; drone.cableLength = oldCable;
+            route.Clear(); route.AddRange(oldRoute);
+            return Refuse(reason);
+        }
+        oldGeometry?.Dispose();
+        originalParent = source.parent; originalPosition = source.position;
+        originalRotation = source.rotation; originalScale = source.localScale;
+        originalGravity = body.useGravity; originalKinematic = body.isKinematic;
+        attempts = 0; contactFrames = 0;
+        drone.gripperOpen = 1f;
+        // Paused: it stays where it is until resumed, then plans to the new object.
+        if (state == State.AwaitingCorrection) { route.Clear(); return true; }
+        SetState(State.FlyToSource, "Flying to the new object");
+        return true;
+    }
+
     // ---------- Pointing at a candidate ----------
 
     // Hover over the thing and lower the claw toward it, as if asking "this one?". Not a task, so the
@@ -483,10 +587,8 @@ public class DroneMove : RobotTaskRunner
         StopShowing();
         MeasureRoom();
         float desired = bounds.max.y + showClearance - (drone.bodyCenter.y - drone.bodyHalfExtents.y);
-        Vector3 hover = new Vector3(bounds.center.x, desired, bounds.center.z);
-        hover.y = ClearHoverY(hover, desired);
-        string reason = "no open space above it";
-        if (float.IsNegativeInfinity(hover.y) || !Plan(hover, out reason))
+        float showHubY = bounds.max.y + PointGap + drone.ClawTipDepth;
+        if (!PlanWithRetractedClaw(bounds.center, desired, showHubY, "candidate", out string reason))
         {
             Debug.Log("[DroneMove] Cannot fly over " + target.name + " to show it: " + reason, this);
             return false;
@@ -506,6 +608,7 @@ public class DroneMove : RobotTaskRunner
     void UpdateShow()
     {
         if (!shown) { StopShowing(); return; }
+        if (!shownArrived && !drone.CableSettled) { drone.Hover(); return; }
         if (shownArrived || !FollowRoute()) return;
         shownArrived = true;
         drone.ReleaseYaw();
@@ -533,6 +636,40 @@ public class DroneMove : RobotTaskRunner
 
     // ---------- Flight planning ----------
 
+    bool PlanWithRetractedClaw(Vector3 location, float minimumHeight, float targetHubY, string targetName, out string reason)
+    {
+        // These routes start only after CableSettled. A previously lowered empty claw must
+        // not make their future, retracted flight envelope appear to intersect floor toys.
+        planningRetractedClaw = true;
+        try
+        {
+            return TryOverheadHover(location, minimumHeight, targetHubY, targetName, out Vector3 hover, out reason) &&
+                Plan(hover, out reason);
+        }
+        finally { planningRetractedClaw = false; }
+    }
+
+    bool TryOverheadHover(Vector3 location, float minimumHeight, float targetHubY, string targetName,
+        out Vector3 hover, out string reason)
+    {
+        reason = null;
+        float desired = Mathf.Max(floorY + Mathf.Max(0f, cruiseHeight), minimumHeight);
+        hover = new Vector3(location.x, desired, location.z);
+        if (desired > MaxAltitude + .001f)
+        { reason = "Not enough ceiling clearance to hover above the " + targetName + "."; return false; }
+        hover.y = ClearHoverY(hover, desired);
+        if (float.IsNegativeInfinity(hover.y))
+        { reason = "No clear overhead space above the " + targetName + "."; return false; }
+        float cableNeeded = hover.y + drone.WinchHeight - targetHubY;
+        if (cableNeeded > drone.maxCableLength + .001f)
+        {
+            reason = "The winch cannot reach the " + targetName + " from overhead (needs " +
+                cableNeeded.ToString("F2") + " m, maximum " + drone.maxCableLength.ToString("F2") + " m).";
+            return false;
+        }
+        return true;
+    }
+
     // Waypoints: climb to cruise height first, fly level, then descend; climb higher or detour sideways
     // when blocked. A direct line is used only for short hops or when no climbing route exists.
     bool Plan(Vector3 goal, out string reason)
@@ -547,26 +684,41 @@ public class DroneMove : RobotTaskRunner
             return false;
         }
         if (FlatDistance(start, goal) < ShortHop && Clear(start, goal)) { route.Add(goal); return true; }
-        float cruise = Mathf.Max(CruiseAltitude, Mathf.Max(start.y, goal.y) + Mathf.Max(0f, climbMargin));
+        // Not above the start: a flight cut short (a candidate turned down on the way) would start the next one
+        // higher each time, up to the ceiling and out of view.
+        float cruise = Mathf.Max(CruiseAltitude, start.y, goal.y + Mathf.Max(0f, climbMargin));
         cruise = Mathf.Min(cruise, MaxAltitude);
         for (float y = cruise; y <= MaxAltitude + .001f; y += .3f)
         {
             Vector3 up = new Vector3(start.x, y, start.z), over = new Vector3(goal.x, y, goal.z);
             if (!Clear(start, up) || !Clear(over, goal)) continue;
-            if (Clear(up, over)) { route.AddRange(new[] { up, over, goal }); return true; }
+            if (Clear(up, over)) { AddWaypoints(start, up, over, goal); return true; }
             Vector3 middle = (up + over) * .5f, across = Vector3.Cross(over - up, Vector3.up).normalized;
             foreach (float distance in new[] { .8f, 1.5f, 2.5f })
             foreach (float side in new[] { 1f, -1f })
             {
                 Vector3 detour = middle + across * distance * side;
                 if (Clear(up, detour) && Clear(detour, over))
-                { route.AddRange(new[] { up, detour, over, goal }); return true; }
+                { AddWaypoints(start, up, detour, over, goal); return true; }
             }
         }
         if (Clear(start, goal)) { route.Add(goal); return true; }
-        reason = "No clear flight path to the target" + (lastBlocker ? "; blocked by " + lastBlocker.name : "") +
+        reason = "No clear overhead flight path to the target" + (lastBlocker ? "; blocked by " + ColliderPath(lastBlocker) : "") +
             " (cruise " + cruise.ToString("F2") + " m, ceiling limit " + MaxAltitude.ToString("F2") + " m).";
         return false;
+    }
+
+    // The waypoints, leaving out one where the drone already is: the drone stops at each waypoint, so re-planned on the
+    // way at cruise height it would brake to a halt first. The goal is always kept.
+    void AddWaypoints(Vector3 start, params Vector3[] points)
+    {
+        Vector3 previous = start;
+        for (int i = 0; i < points.Length; i++)
+        {
+            if (i < points.Length - 1 && (points[i] - previous).sqrMagnitude < SameWaypoint * SameWaypoint) continue;
+            route.Add(points[i]);
+            previous = points[i];
+        }
     }
 
     // First solid collider the body box overlaps at a root position, if any.
@@ -604,6 +756,7 @@ public class DroneMove : RobotTaskRunner
     float ClearHoverY(Vector3 goal, float desired)
     {
         Vector3 top = new Vector3(goal.x, MaxAltitude, goal.z);
+        if (desired > top.y + .001f) return float.NegativeInfinity;
         if (desired >= top.y) return top.y;
         float blocked = BlockDistance(top, new Vector3(goal.x, desired, goal.z));
         if (float.IsPositiveInfinity(blocked)) return desired;
@@ -625,6 +778,7 @@ public class DroneMove : RobotTaskRunner
             direction, orientation, length, drone.obstacleLayers, QueryTriggerInteraction.Ignore))
             if (!Ignored(hit) && hit.distance < best) { best = hit.distance; lastBlocker = hit.collider; }
         Vector3 hubOffset = drone.clawHub.position - transform.position;
+        if (planningRetractedClaw) hubOffset.y = drone.WinchHeight - drone.minCableLength;
         float bottom = drone.ClawTipDepth;
         float radius = drone.clawRadius;
         if (grabbed && graspGeometry != null)
@@ -651,6 +805,36 @@ public class DroneMove : RobotTaskRunner
             length, drone.obstacleLayers, QueryTriggerInteraction.Ignore))
             if (!Ignored(hit)) return false;
         return true;
+    }
+
+    bool PlacementPathClear(out string reason)
+    {
+        reason = null;
+        float distance = drone.clawHub.position.y - placeHub.y;
+        if (distance <= .004f) return true;
+        Physics.SyncTransforms();
+        foreach (RaycastHit hit in body.SweepTestAll(Vector3.down, distance, QueryTriggerInteraction.Ignore))
+        {
+            if (Ignored(hit)) continue;
+            // A tiny final contact is the support surface, not an obstruction on the way down.
+            bool support = (hit.collider.transform == destination || hit.collider.transform.IsChildOf(destination)) &&
+                hit.normal.y > .5f && hit.distance >= distance - .015f;
+            if (support) continue;
+            reason = "The winch lowering path is blocked by " + ColliderPath(hit.collider) + ".";
+            return false;
+        }
+        if (ClawPathClear(placeHub.y, .05f, 0f)) return true;
+        reason = "The claw lowering path is blocked above the destination.";
+        return false;
+    }
+
+    static string ColliderPath(Collider collider)
+    {
+        if (!collider) return "unknown";
+        string path = collider.name;
+        for (Transform parent = collider.transform.parent; parent != null; parent = parent.parent)
+            path = parent.name + "/" + path;
+        return path;
     }
 
     // Initial overlaps (distance 0) are ignored so the drone can always move away from contact.
@@ -783,6 +967,8 @@ public class DroneMove : RobotTaskRunner
     public override void ClearHeadAttentionTarget(Transform target) { if (drone) drone.ClearHeadAttentionTarget(target); }
 
     bool Reject(string reason) { LastTaskError = reason; Report("Task failed: " + reason); return false; }
+    // A correction that cannot be made: the running task carries on as it was, so nothing is reported as failed.
+    bool Refuse(string reason) { LastTaskError = reason; return false; }
     void SetState(State next, string status) { state = next; stateStartedAt = Time.time; Report(status); }
     static float FlatDistance(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
     static bool Finite(Vector3 p) => float.IsFinite(p.x) && float.IsFinite(p.y) && float.IsFinite(p.z);

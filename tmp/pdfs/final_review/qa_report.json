@@ -1,0 +1,48 @@
+{
+  "EN": {
+    "pages": 9,
+    "size_bytes": 4822799,
+    "page_size": [
+      960,
+      540
+    ],
+    "reference_links": [
+      "https://doi.org/10.1109/RO-MAN57019.2023.10309446",
+      "https://doi.org/10.1109/CASE49439.2021.9551502",
+      "https://doi.org/10.1145/3772318.3790997"
+    ],
+    "rendered": "tmp\\pdfs\\final_review",
+    "has_placeholders": false,
+    "verified_asset_keys": [
+      "overview",
+      "pointing",
+      "condition_A",
+      "condition_B",
+      "condition_C",
+      "demo_before"
+    ]
+  },
+  "ZH": {
+    "pages": 9,
+    "size_bytes": 4945780,
+    "page_size": [
+      960,
+      540
+    ],
+    "reference_links": [
+      "https://doi.org/10.1109/RO-MAN57019.2023.10309446",
+      "https://doi.org/10.1109/CASE49439.2021.9551502",
+      "https://doi.org/10.1145/3772318.3790997"
+    ],
+    "rendered": "tmp\\pdfs\\final_review",
+    "has_placeholders": false,
+    "verified_asset_keys": [
+      "overview",
+      "pointing",
+      "condition_A",
+      "condition_B",
+      "condition_C",
+      "demo_before"
+    ]
+  }
+}

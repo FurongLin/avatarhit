@@ -1,0 +1,34 @@
+{
+  "matching": "type only; color and size mixed",
+  "counts_include_pointed_toy": true,
+  "circle_centres": "renderer bounds centre projected onto floor",
+  "half_angle_degrees": 15,
+  "toy_count": 380,
+  "independently_verified_at_least_two": 380,
+  "count_distribution": {
+    "2": 236,
+    "3": 62,
+    "6": 10,
+    "4": 31,
+    "5": 20,
+    "8": 11,
+    "7": 7,
+    "9": 2,
+    "10": 1
+  },
+  "footprint_overlaps": 0,
+  "nearest_same_type_same_color_before": 0.9526315789473684,
+  "nearest_same_type_same_color_after": 0.18157894909381866,
+  "nearest_any_toy_same_type_after": 0.04210526496171951,
+  "mean_distinct_other_types_in_region": 8.739473342895508,
+  "rig_and_tracking_unchanged": true,
+  "toy_rotation_and_scale_unchanged": true,
+  "changed_yaml_types": {
+    "4": 307,
+    "1001": 1
+  },
+  "editor_build": "passed, 0 warnings/errors",
+  "runtime_play_test_this_change": false,
+  "before_scene_sha256": "70eda938270bba7ac7937e83fa4df5646985c7e31c53dcc4d3da0ae331090272",
+  "after_scene_sha256": "9d9e3686e11b135414db64fb181fcec54c2432a18c29cbe5ab36b6249a838106"
+}

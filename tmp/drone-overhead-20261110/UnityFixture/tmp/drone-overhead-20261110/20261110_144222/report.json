@@ -1,0 +1,596 @@
+{
+    "projectRoot": "C:\\Users\\65679\\rotate avatar\\tmp\\drone-overhead-20261110\\UnityFixture",
+    "sourceScene": "Assets/Scenes/1.unity",
+    "disposableScene": "Assets/_Recovery/DroneOverheadVerification_20261110_144222.unity",
+    "startedUtc": "2026-11-10T14:42:24.8471327Z",
+    "completedUtc": "2026-11-10T14:43:24.9879955Z",
+    "result": "passed",
+    "error": "All three overhead transfers completed with stationary winch pick/place.",
+    "scope": "Direct DroneMove regression: wrong Teddy (2) to box 1, return it, then Teddy (14) to box 1. No speech/VLM calls.",
+    "sourceSceneUnchanged": true,
+    "originalSceneRestored": true,
+    "sourceSceneSha256": "cc49ed6b2e845d5246c7dba8e1841cb116d09e82fd472b29c3bd1337a91d2484",
+    "replayDronePosition": {
+        "x": 0.699999988079071,
+        "y": 2.3034470081329347,
+        "z": 2.9625000953674318
+    },
+    "replayDroneRotation": {
+        "x": 0.0,
+        "y": 0.997842013835907,
+        "z": 0.0,
+        "w": -0.06565999984741211
+    },
+    "replayReturnRotation": {
+        "x": 0.0,
+        "y": 0.9948239922523499,
+        "z": 0.0,
+        "w": 0.10161200165748596
+    },
+    "phases": [
+        {
+            "name": "wrong_teddy_to_box_1",
+            "source": "Teddy (2)",
+            "destination": "Grid_Unit_01",
+            "result": "passed",
+            "error": "",
+            "destinationPoint": {
+                "x": -3.56000018119812,
+                "y": 0.055000025779008868,
+                "z": 2.9625000953674318
+            },
+            "finalToyCentre": {
+                "x": -3.573108434677124,
+                "y": 0.31003010272979739,
+                "z": 2.9664273262023927
+            },
+            "startedAt": 3.189012050628662,
+            "elapsedSeconds": 22.074270248413087,
+            "requiredOverheadAltitude": 1.8299999237060547,
+            "minFlightRootY": 1.8315961360931397,
+            "minWinchWorkRootY": 1.8299999237060547,
+            "maxWinchWorkRootDrift": 0.0,
+            "planarPlacementError": 0.013683912344276905,
+            "finalBottomOffset": -0.000038582831621170044,
+            "taskCompleted": true,
+            "overheadFlightPassed": true,
+            "stationaryWinchWorkPassed": true,
+            "extendedForPick": true,
+            "extendedForPlace": true,
+            "states": [
+                {
+                    "state": "FlyToSource",
+                    "samples": 105,
+                    "minRootY": 1.8318841457366944,
+                    "maxRootY": 2.3034470081329347,
+                    "minCable": 0.11999999731779099,
+                    "maxCable": 0.40000009536743166,
+                    "rootVerticalRange": 0.47156286239624026,
+                    "cableRange": 0.28000009059906008,
+                    "firstRootPosition": {
+                        "x": 0.699999988079071,
+                        "y": 2.3034470081329347,
+                        "z": 2.9625000953674318
+                    },
+                    "maxRootDisplacement": 4.5440263748168949
+                },
+                {
+                    "state": "LowerClaw",
+                    "samples": 35,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 0.13330622017383576,
+                    "maxCable": 1.1634235382080079,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 1.0301172733306885,
+                    "firstRootPosition": {
+                        "x": -1.02390456199646,
+                        "y": 1.8299999237060547,
+                        "z": -1.2152936458587647
+                    },
+                    "maxRootDisplacement": 0.0
+                },
+                {
+                    "state": "CloseClaw",
+                    "samples": 2,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 1.1799123287200928,
+                    "maxCable": 1.1799123287200928,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 0.0,
+                    "firstRootPosition": {
+                        "x": -1.02390456199646,
+                        "y": 1.8299999237060547,
+                        "z": -1.2152936458587647
+                    },
+                    "maxRootDisplacement": 0.0
+                },
+                {
+                    "state": "RaiseClaw",
+                    "samples": 47,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 0.1304030418395996,
+                    "maxCable": 1.1705702543258668,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 1.040167212486267,
+                    "firstRootPosition": {
+                        "x": -1.02390456199646,
+                        "y": 1.8299999237060547,
+                        "z": -1.2152936458587647
+                    },
+                    "maxRootDisplacement": 0.0
+                },
+                {
+                    "state": "FlyToDestination",
+                    "samples": 121,
+                    "minRootY": 1.8315961360931397,
+                    "maxRootY": 2.2300000190734865,
+                    "minCable": 0.11999999731779099,
+                    "maxCable": 0.11999999731779099,
+                    "rootVerticalRange": 0.3984038829803467,
+                    "cableRange": 0.0,
+                    "firstRootPosition": {
+                        "x": -1.02390456199646,
+                        "y": 1.8315961360931397,
+                        "z": -1.2152936458587647
+                    },
+                    "maxRootDisplacement": 4.903515338897705
+                },
+                {
+                    "state": "LowerToPlace",
+                    "samples": 45,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 0.1344268023967743,
+                    "maxCable": 1.1302645206451417,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 0.9958376884460449,
+                    "firstRootPosition": {
+                        "x": -3.560000419616699,
+                        "y": 1.8299999237060547,
+                        "z": 2.9625000953674318
+                    },
+                    "maxRootDisplacement": 0.0
+                },
+                {
+                    "state": "OpenClaw",
+                    "samples": 2,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 1.1529240608215333,
+                    "maxCable": 1.154875636100769,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 0.0019515752792358399,
+                    "firstRootPosition": {
+                        "x": -3.560000419616699,
+                        "y": 1.8299999237060547,
+                        "z": 2.9625000953674318
+                    },
+                    "maxRootDisplacement": 0.0
+                },
+                {
+                    "state": "RetractClaw",
+                    "samples": 45,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 0.14553453028202058,
+                    "maxCable": 1.141602873802185,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 0.9960683584213257,
+                    "firstRootPosition": {
+                        "x": -3.560000419616699,
+                        "y": 1.8299999237060547,
+                        "z": 2.9625000953674318
+                    },
+                    "maxRootDisplacement": 0.0
+                },
+                {
+                    "state": "Idle",
+                    "samples": 15,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 0.11999999731779099,
+                    "maxCable": 0.12288453429937363,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 0.0028845369815826418,
+                    "firstRootPosition": {
+                        "x": -3.560000419616699,
+                        "y": 1.8299999237060547,
+                        "z": 2.9625000953674318
+                    },
+                    "maxRootDisplacement": 0.0
+                }
+            ],
+            "events": [
+                "0.024 s: Flying to object",
+                "5.707 s: Lowering claw to object",
+                "8.123 s: Closing claw; confirming finger contact",
+                "8.230 s: Object grabbed. Raising claw",
+                "10.574 s: Carrying object",
+                "16.667 s: Lowering object onto destination",
+                "18.956 s: Opening claw",
+                "19.031 s: Object placed. Retracting claw",
+                "21.323 s: Turning to face you",
+                "21.324 s: Task completed"
+            ]
+        },
+        {
+            "name": "return_wrong_teddy",
+            "source": "Teddy (2)",
+            "destination": "Floor",
+            "result": "passed",
+            "error": "",
+            "destinationPoint": {
+                "x": -1.012563705444336,
+                "y": 0.029995322227478029,
+                "z": -1.2152390480041505
+            },
+            "finalToyCentre": {
+                "x": -1.0051352977752686,
+                "y": 0.2850055694580078,
+                "z": -1.213437557220459
+            },
+            "startedAt": 25.26344108581543,
+            "elapsedSeconds": 16.416776657104493,
+            "requiredOverheadAltitude": 1.8299999237060547,
+            "minFlightRootY": 1.8299999237060547,
+            "minWinchWorkRootY": 1.8299999237060547,
+            "maxWinchWorkRootDrift": 0.0,
+            "planarPlacementError": 0.007643729913979769,
+            "finalBottomOffset": -0.0000059604644775390628,
+            "taskCompleted": true,
+            "overheadFlightPassed": true,
+            "stationaryWinchWorkPassed": true,
+            "extendedForPick": true,
+            "extendedForPlace": true,
+            "states": [
+                {
+                    "state": "FlyToSource",
+                    "samples": 3,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 0.11999999731779099,
+                    "maxCable": 0.11999999731779099,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 0.0,
+                    "firstRootPosition": {
+                        "x": -3.5600745677948,
+                        "y": 1.8299999237060547,
+                        "z": 2.962522268295288
+                    },
+                    "maxRootDisplacement": 0.01156609132885933
+                },
+                {
+                    "state": "LowerClaw",
+                    "samples": 46,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 0.1328258216381073,
+                    "maxCable": 1.1494394540786744,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 1.0166136026382447,
+                    "firstRootPosition": {
+                        "x": -3.573108434677124,
+                        "y": 1.8299999237060547,
+                        "z": 2.9664273262023927
+                    },
+                    "maxRootDisplacement": 0.0
+                },
+                {
+                    "state": "CloseClaw",
+                    "samples": 2,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 1.1549016237258912,
+                    "maxCable": 1.1549016237258912,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 0.0,
+                    "firstRootPosition": {
+                        "x": -3.573108434677124,
+                        "y": 1.8299999237060547,
+                        "z": 2.9664273262023927
+                    },
+                    "maxRootDisplacement": 0.0
+                },
+                {
+                    "state": "RaiseClaw",
+                    "samples": 45,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 0.14225004613399507,
+                    "maxCable": 1.1378949880599976,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 0.9956449270248413,
+                    "firstRootPosition": {
+                        "x": -3.573108434677124,
+                        "y": 1.8299999237060547,
+                        "z": 2.9664273262023927
+                    },
+                    "maxRootDisplacement": 0.0
+                },
+                {
+                    "state": "FlyToDestination",
+                    "samples": 121,
+                    "minRootY": 1.8301113843917847,
+                    "maxRootY": 2.2300000190734865,
+                    "minCable": 0.11999999731779099,
+                    "maxCable": 0.11999999731779099,
+                    "rootVerticalRange": 0.39988863468170168,
+                    "cableRange": 0.0,
+                    "firstRootPosition": {
+                        "x": -3.573108434677124,
+                        "y": 1.8301113843917847,
+                        "z": 2.9664273262023927
+                    },
+                    "maxRootDisplacement": 4.919439792633057
+                },
+                {
+                    "state": "LowerToPlace",
+                    "samples": 47,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 0.12115410715341568,
+                    "maxCable": 1.161760687828064,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 1.0406066179275513,
+                    "firstRootPosition": {
+                        "x": -1.012563705444336,
+                        "y": 1.8299999237060547,
+                        "z": -1.2152390480041505
+                    },
+                    "maxRootDisplacement": 0.0
+                },
+                {
+                    "state": "OpenClaw",
+                    "samples": 2,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 1.1758612394332886,
+                    "maxCable": 1.1758612394332886,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 0.0,
+                    "firstRootPosition": {
+                        "x": -1.012563705444336,
+                        "y": 1.8299999237060547,
+                        "z": -1.2152390480041505
+                    },
+                    "maxRootDisplacement": 0.0
+                },
+                {
+                    "state": "RetractClaw",
+                    "samples": 46,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 0.1373155117034912,
+                    "maxCable": 1.1551433801651,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 1.0178278684616089,
+                    "firstRootPosition": {
+                        "x": -1.012563705444336,
+                        "y": 1.8299999237060547,
+                        "z": -1.2152390480041505
+                    },
+                    "maxRootDisplacement": 0.0
+                },
+                {
+                    "state": "Idle",
+                    "samples": 15,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 0.11999999731779099,
+                    "maxCable": 0.11999999731779099,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 0.0,
+                    "firstRootPosition": {
+                        "x": -1.012563705444336,
+                        "y": 1.8299999237060547,
+                        "z": -1.2152390480041505
+                    },
+                    "maxRootDisplacement": 0.0
+                }
+            ],
+            "events": [
+                "Fixture replay: drone return heading from incident event 1281.",
+                "0.004 s: Flying to object",
+                "0.128 s: Lowering claw to object",
+                "2.419 s: Closing claw; confirming finger contact",
+                "2.532 s: Object grabbed. Raising claw",
+                "4.821 s: Carrying object",
+                "10.909 s: Lowering object onto destination",
+                "13.247 s: Opening claw",
+                "13.329 s: Object placed. Retracting claw",
+                "15.667 s: Task completed"
+            ]
+        },
+        {
+            "name": "corrected_teddy_to_box_1",
+            "source": "Teddy (14)",
+            "destination": "Grid_Unit_01",
+            "result": "passed",
+            "error": "",
+            "destinationPoint": {
+                "x": -3.56000018119812,
+                "y": 0.055000025779008868,
+                "z": 2.9625000953674318
+            },
+            "finalToyCentre": {
+                "x": -3.5580058097839357,
+                "y": 0.30994412302970889,
+                "z": 2.958653450012207
+            },
+            "startedAt": 41.6802864074707,
+            "elapsedSeconds": 20.130847930908204,
+            "requiredOverheadAltitude": 1.8299999237060547,
+            "minFlightRootY": 1.8301334381103516,
+            "minWinchWorkRootY": 1.8299999237060547,
+            "maxWinchWorkRootDrift": 0.0,
+            "planarPlacementError": 0.0043329200707376,
+            "finalBottomOffset": -0.00019981339573860168,
+            "taskCompleted": true,
+            "overheadFlightPassed": true,
+            "stationaryWinchWorkPassed": true,
+            "extendedForPick": true,
+            "extendedForPlace": true,
+            "states": [
+                {
+                    "state": "FlyToSource",
+                    "samples": 65,
+                    "minRootY": 1.8301334381103516,
+                    "maxRootY": 2.2300000190734865,
+                    "minCable": 0.11999999731779099,
+                    "maxCable": 0.11999999731779099,
+                    "rootVerticalRange": 0.39986658096313479,
+                    "cableRange": 0.0,
+                    "firstRootPosition": {
+                        "x": -1.012563705444336,
+                        "y": 1.8306986093521119,
+                        "z": -1.2152390480041505
+                    },
+                    "maxRootDisplacement": 1.4944254159927369
+                },
+                {
+                    "state": "LowerClaw",
+                    "samples": 46,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 0.14157021045684815,
+                    "maxCable": 1.1583784818649293,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 1.016808271408081,
+                    "firstRootPosition": {
+                        "x": 0.4014749526977539,
+                        "y": 1.8299999237060547,
+                        "z": -0.9395363330841065
+                    },
+                    "maxRootDisplacement": 0.0
+                },
+                {
+                    "state": "CloseClaw",
+                    "samples": 3,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 1.1799026727676392,
+                    "maxCable": 1.1799026727676392,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 0.0,
+                    "firstRootPosition": {
+                        "x": 0.4014749526977539,
+                        "y": 1.8299999237060547,
+                        "z": -0.9395363330841065
+                    },
+                    "maxRootDisplacement": 0.0
+                },
+                {
+                    "state": "RaiseClaw",
+                    "samples": 46,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 0.14032769203186036,
+                    "maxCable": 1.157444715499878,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 1.0171170234680176,
+                    "firstRootPosition": {
+                        "x": 0.4014749526977539,
+                        "y": 1.8299999237060547,
+                        "z": -0.9395363330841065
+                    },
+                    "maxRootDisplacement": 0.0
+                },
+                {
+                    "state": "FlyToDestination",
+                    "samples": 127,
+                    "minRootY": 1.8302351236343384,
+                    "maxRootY": 2.2300000190734865,
+                    "minCable": 0.11999999731779099,
+                    "maxCable": 0.11999999731779099,
+                    "rootVerticalRange": 0.39976489543914797,
+                    "cableRange": 0.0,
+                    "firstRootPosition": {
+                        "x": 0.4014749526977539,
+                        "y": 1.8302351236343384,
+                        "z": -0.9395363330841065
+                    },
+                    "maxRootDisplacement": 5.574836254119873
+                },
+                {
+                    "state": "LowerToPlace",
+                    "samples": 45,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 0.12951122224330903,
+                    "maxCable": 1.1247026920318604,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 0.9951914548873901,
+                    "firstRootPosition": {
+                        "x": -3.56000018119812,
+                        "y": 1.8299999237060547,
+                        "z": 2.9625000953674318
+                    },
+                    "maxRootDisplacement": 0.0
+                },
+                {
+                    "state": "OpenClaw",
+                    "samples": 2,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 1.1377158164978028,
+                    "maxCable": 1.1377158164978028,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 0.0,
+                    "firstRootPosition": {
+                        "x": -3.56000018119812,
+                        "y": 1.8299999237060547,
+                        "z": 2.9625000953674318
+                    },
+                    "maxRootDisplacement": 0.0
+                },
+                {
+                    "state": "RetractClaw",
+                    "samples": 44,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 0.14275160431861878,
+                    "maxCable": 1.1161683797836304,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 0.973416805267334,
+                    "firstRootPosition": {
+                        "x": -3.56000018119812,
+                        "y": 1.8299999237060547,
+                        "z": 2.9625000953674318
+                    },
+                    "maxRootDisplacement": 0.0
+                },
+                {
+                    "state": "Idle",
+                    "samples": 15,
+                    "minRootY": 1.8299999237060547,
+                    "maxRootY": 1.8299999237060547,
+                    "minCable": 0.11999999731779099,
+                    "maxCable": 0.12020859122276306,
+                    "rootVerticalRange": 0.0,
+                    "cableRange": 0.00020859390497207642,
+                    "firstRootPosition": {
+                        "x": -3.56000018119812,
+                        "y": 1.8299999237060547,
+                        "z": 2.9625000953674318
+                    },
+                    "maxRootDisplacement": 0.0
+                }
+            ],
+            "events": [
+                "0.003 s: Flying to object",
+                "3.241 s: Lowering claw to object",
+                "5.588 s: Closing claw; confirming finger contact",
+                "5.703 s: Object grabbed. Raising claw",
+                "8.047 s: Carrying object",
+                "14.792 s: Lowering object onto destination",
+                "17.044 s: Opening claw",
+                "17.127 s: Object placed. Retracting claw",
+                "19.380 s: Turning to face you",
+                "19.381 s: Task completed"
+            ]
+        }
+    ]
+}

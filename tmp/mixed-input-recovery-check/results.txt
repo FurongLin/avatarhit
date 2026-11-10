@@ -1,0 +1,48 @@
+PASS requested-on sets manager startup launch flag
+PASS configuration alone does not make native enable request
+PASS requested-off does not force startup on
+PASS configuration tolerates manager not ready
+PASS healthy XR accepts one enable request
+PASS accepted request belongs to current session and first attempt
+PASS update also repairs startup configuration
+PASS accepted request emits one informational report
+PASS report describes request acceptance rather than tracking proof
+PASS healthy cached request does not call native enable repeatedly
+PASS ten rejected requests do not claim tracking accepted
+PASS tenth failure switches to ten-second backoff
+PASS first backoff failure reports one warning
+PASS backoff skips requests before next deadline
+PASS retry continues after previous ten-attempt permanent cutoff
+PASS warnings suppressed for thirty seconds
+PASS warning resumes at thirty-second limit
+PASS later retries and warnings remain bounded and alive
+PASS late runtime readiness can recover after many failures
+PASS late success stops further native retries
+PASS new XR session invalidates previously accepted request
+PASS new session starts its own first attempt
+PASS new session healthy cache prevents extra requests
+PASS inactive XR invalidates accepted request and retry history
+PASS inactive XR makes no native enable/disable calls
+PASS same-handle session can re-enable after device activity returns
+PASS disabled XR waits without attempting enable
+PASS no manager waits without exhausting retry attempts
+PASS late manager is configured and enabled when ready
+PASS manager disappearance invalidates healthy cache
+PASS mount/focus recovery resets cached request and attempts
+PASS recovery removes stale retry and hand-discovery deadlines
+PASS recovery can request immediately instead of waiting on old deadline
+PASS losing application focus does not force a native toggle
+PASS focus acquisition invalidates request for reapply
+PASS pausing does not force a native toggle
+PASS resume invalidates request and refreshes hand discovery
+PASS lifecycle recovery does not disable mixed input or restart XR
+PASS explicit off disables an accepted mixed-input request once
+PASS explicit off clears manager startup launch flag
+PASS remaining off does not repeatedly call native toggle
+PASS explicit on restores mixed input immediately
+PASS recovery can clear request cache while manager configuration remains enabled
+PASS explicit off still applies after recovery cleared cached acceptance
+PASS off after recovery remains a single native request
+PASS new session bypasses previous session backoff and attempt counter
+PASS new-session reapply is a single native request
+RESULT 47 passed; 0 failed. Actual production recovery methods exercised with XR/OVR state and API calls mocked. No Unity, headset, Link, hand tracking or microphone runtime proof.

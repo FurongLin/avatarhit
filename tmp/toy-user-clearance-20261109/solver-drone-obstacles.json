@@ -1,0 +1,848 @@
+{
+  "verticalColumn": [
+    {
+      "name": "Crayon",
+      "hierarchy": "KidsRoom (1)/Toys#3/Crayons#75/Crayon#0",
+      "minX": -4.231152152064079,
+      "maxX": -4.129109946532757,
+      "minZ": -1.7630475721716503,
+      "maxZ": -1.6554743110384478
+    },
+    {
+      "name": "Crayon",
+      "hierarchy": "KidsRoom (1)/Toys#3/Crayons#75/Crayon#3",
+      "minX": -4.231964423994381,
+      "maxX": -4.189028843166134,
+      "minZ": -1.7773965668501874,
+      "maxZ": -1.6396087835180697
+    },
+    {
+      "name": "Apple",
+      "hierarchy": "KidsRoom (1)/Toys#3/Apple#26",
+      "minX": -4.3350000009078835,
+      "maxX": -4.134999999092115,
+      "minZ": 0.17499961909211614,
+      "maxZ": 0.37499962090788386
+    },
+    {
+      "name": "Door",
+      "hierarchy": "KidsRoom (1)/Shell#0/Door#7",
+      "minX": 2.5,
+      "maxX": 3.4800000000000004,
+      "minZ": -6.08,
+      "maxZ": -6.02
+    },
+    {
+      "name": "FrontWallL",
+      "hierarchy": "KidsRoom (1)/Shell#0/FrontWallL#4",
+      "minX": -4.51,
+      "maxX": 2.49,
+      "minZ": -6.1,
+      "maxZ": -6.0
+    },
+    {
+      "name": "FrontWallR",
+      "hierarchy": "KidsRoom (1)/Shell#0/FrontWallR#5",
+      "minX": 3.49,
+      "maxX": 4.49,
+      "minZ": -6.1,
+      "maxZ": -6.0
+    },
+    {
+      "name": "Crayon",
+      "hierarchy": "KidsRoom (1)/Toys#3/Crayons#75/Crayon#1",
+      "minX": -4.273796505997946,
+      "maxX": -4.18109970417114,
+      "minZ": -1.7749006309290216,
+      "maxZ": -1.6594271934732854
+    },
+    {
+      "name": "LeftWall",
+      "hierarchy": "KidsRoom (1)/Shell#0/LeftWall#2",
+      "minX": -4.609999999999999,
+      "maxX": -4.51,
+      "minZ": -6.0,
+      "maxZ": 4.0
+    },
+    {
+      "name": "Crayon",
+      "hierarchy": "KidsRoom (1)/Toys#3/Crayons#75/Crayon#4",
+      "minX": -4.27992489447639,
+      "maxX": -4.173180718928799,
+      "minZ": -1.706320700378815,
+      "maxZ": -1.6034023813443248
+    },
+    {
+      "name": "Body",
+      "hierarchy": "KidsRoom (1)/Toys#3/Apple#26/Body#0",
+      "minX": -4.3150000007263065,
+      "maxX": -4.154999999273692,
+      "minZ": 0.19499961927369291,
+      "maxZ": 0.3549996207263071
+    },
+    {
+      "name": "BackWall",
+      "hierarchy": "KidsRoom (1)/Shell#0/BackWall#1",
+      "minX": -4.609999999999999,
+      "maxX": 4.59,
+      "minZ": 4.0,
+      "maxZ": 4.1
+    },
+    {
+      "name": "RightWall",
+      "hierarchy": "KidsRoom (1)/Shell#0/RightWall#3",
+      "minX": 4.483395372699197,
+      "maxX": 4.596604627300803,
+      "minZ": -6.000954646122295,
+      "maxZ": 4.000954646122295
+    },
+    {
+      "name": "Crayon",
+      "hierarchy": "KidsRoom (1)/Toys#3/Crayons#75/Crayon#2",
+      "minX": -4.2467628877408865,
+      "maxX": -4.11584746077902,
+      "minZ": -1.7016244857479554,
+      "maxZ": -1.635823036258326
+    },
+    {
+      "name": "Body",
+      "hierarchy": "KidsRoom (1)/Toys#3/Cup#69/Body#0",
+      "minX": -0.9318123975595446,
+      "maxX": -0.7718124024404555,
+      "minZ": 3.6758740024404553,
+      "maxZ": 3.8358739975595446
+    },
+    {
+      "name": "Block (14)",
+      "hierarchy": "KidsRoom (1)/Toys#3/Block (14)#123",
+      "minX": -4.296816051470734,
+      "maxX": -4.173183948529265,
+      "minZ": -1.4868158514707348,
+      "maxZ": -1.363183748529265
+    },
+    {
+      "name": "Body",
+      "hierarchy": "KidsRoom (1)/Toys#3/Apple (8)#112/Body#0",
+      "minX": 4.1350004,
+      "maxX": 4.2950004,
+      "minZ": -0.3049999,
+      "maxZ": -0.14499990000000001
+    },
+    {
+      "name": "SignBoard_02",
+      "hierarchy": "Grid_Unit_02/SignBoard_02#5",
+      "minX": -2.520000038,
+      "maxX": -1.7599999620000002,
+      "minZ": 3.4200006715638245,
+      "maxZ": 3.4400006779633006
+    },
+    {
+      "name": "SignBoard_11",
+      "hierarchy": "Grid_Unit_11/SignBoard_11#5",
+      "minX": -3.950000324864284,
+      "maxX": -3.930000285487055,
+      "minZ": -0.44250001920929,
+      "maxZ": 0.31749978079071
+    },
+    {
+      "name": "Left_Wall",
+      "hierarchy": "Grid_Unit_10/Left_Wall#0",
+      "minX": -3.9600004,
+      "maxX": -2.9850004000000006,
+      "minZ": -2.0,
+      "maxZ": -1.9500000000000002
+    },
+    {
+      "name": "Top_Board",
+      "hierarchy": "Grid_Unit_02/Top_Board#2",
+      "minX": -2.54,
+      "maxX": -1.7400000000000002,
+      "minZ": 3.4125001392442043,
+      "maxZ": 3.450000162524664
+    },
+    {
+      "name": "Back_Wall",
+      "hierarchy": "Grid_Unit_08/Back_Wall#4",
+      "minX": 2.965,
+      "maxX": 3.9399999999999995,
+      "minZ": -0.46249994,
+      "maxZ": 0.33750006000000005
+    },
+    {
+      "name": "Sphere (1)",
+      "hierarchy": "KidsRoom (1)/Toys#3/Sphere (1)#332",
+      "minX": 4.1142714,
+      "maxX": 4.3157274,
+      "minZ": 1.5242725000000001,
+      "maxZ": 1.7257285
+    },
+    {
+      "name": "Top_Board",
+      "hierarchy": "Grid_Unit_01/Top_Board#2",
+      "minX": -3.9600002,
+      "maxX": -3.1600002000000003,
+      "minZ": 3.4125001392442043,
+      "maxZ": 3.450000162524664
+    },
+    {
+      "name": "Bottom_Board",
+      "hierarchy": "Grid_Unit_08/Bottom_Board#3",
+      "minX": 2.965,
+      "maxX": 3.0024999999999995,
+      "minZ": -0.46249994,
+      "maxZ": 0.33750006000000005
+    },
+    {
+      "name": "Right_Wall",
+      "hierarchy": "Grid_Unit_03/Right_Wall#1",
+      "minX": -0.37000014999999997,
+      "maxX": -0.3200001499999999,
+      "minZ": 2.475000089357504,
+      "maxZ": 3.450000162524664
+    },
+    {
+      "name": "SignBoard_04",
+      "hierarchy": "Grid_Unit_04/SignBoard_04#5",
+      "minX": 0.31999987030776605,
+      "maxX": 1.0799998849887413,
+      "minZ": 3.420000672986398,
+      "maxZ": 3.4400006868918016
+    },
+    {
+      "name": "Top_Board",
+      "hierarchy": "Grid_Unit_07/Top_Board#2",
+      "minX": 3.9025,
+      "maxX": 3.9399999999999995,
+      "minZ": 1.0750001,
+      "maxZ": 1.8750000999999998
+    },
+    {
+      "name": "Back_Wall",
+      "hierarchy": "Grid_Unit_06/Back_Wall#4",
+      "minX": 3.1399997,
+      "maxX": 3.9399997,
+      "minZ": 2.4750000893575037,
+      "maxZ": 3.450000142569984
+    },
+    {
+      "name": "Back_Wall",
+      "hierarchy": "Grid_Unit_02/Back_Wall#4",
+      "minX": -2.54,
+      "maxX": -1.7400000000000002,
+      "minZ": 2.4750000893575037,
+      "maxZ": 3.450000142569984
+    },
+    {
+      "name": "Back_Wall",
+      "hierarchy": "Grid_Unit_12/Back_Wall#4",
+      "minX": -3.9600004,
+      "maxX": -2.9850004000000006,
+      "minZ": 1.0750001,
+      "maxZ": 1.8750000999999998
+    },
+    {
+      "name": "Top_Board",
+      "hierarchy": "Grid_Unit_06/Top_Board#2",
+      "minX": 3.1399997,
+      "maxX": 3.9399997,
+      "minZ": 3.4125001392442043,
+      "maxZ": 3.450000162524664
+    },
+    {
+      "name": "Back_Wall",
+      "hierarchy": "Grid_Unit_03/Back_Wall#4",
+      "minX": -1.12000015,
+      "maxX": -0.3200001499999999,
+      "minZ": 2.4750000893575037,
+      "maxZ": 3.450000142569984
+    },
+    {
+      "name": "Left_Wall",
+      "hierarchy": "Grid_Unit_11/Left_Wall#0",
+      "minX": -3.9600004,
+      "maxX": -2.9850004000000006,
+      "minZ": -0.4625,
+      "maxZ": -0.4125
+    },
+    {
+      "name": "Bottom_Board",
+      "hierarchy": "Grid_Unit_10/Bottom_Board#3",
+      "minX": -3.0225003999999998,
+      "maxX": -2.9850004,
+      "minZ": -2.0,
+      "maxZ": -1.2000000000000002
+    },
+    {
+      "name": "Top_Board",
+      "hierarchy": "Grid_Unit_11/Top_Board#2",
+      "minX": -3.9600003999999998,
+      "maxX": -3.9225004,
+      "minZ": -0.4625,
+      "maxZ": 0.3375
+    },
+    {
+      "name": "Tip",
+      "hierarchy": "KidsRoom (1)/Toys#3/Top (7)#298/Tip#0",
+      "minX": 4.2000000858791635,
+      "maxX": 4.230000089479163,
+      "minZ": -1.8900001167736356,
+      "maxZ": -1.8600001131736354
+    },
+    {
+      "name": "Top_Board",
+      "hierarchy": "Grid_Unit_12/Top_Board#2",
+      "minX": -3.9600003999999998,
+      "maxX": -3.9225004,
+      "minZ": 1.0750001,
+      "maxZ": 1.8750000999999998
+    },
+    {
+      "name": "Bottom_Board",
+      "hierarchy": "Grid_Unit_05/Bottom_Board#3",
+      "minX": 1.7239998,
+      "maxX": 2.5239998,
+      "minZ": 2.475000089357504,
+      "maxZ": 2.512500112637964
+    },
+    {
+      "name": "Back_Wall",
+      "hierarchy": "Grid_Unit_09/Back_Wall#4",
+      "minX": 2.965,
+      "maxX": 3.9399999999999995,
+      "minZ": -2.0,
+      "maxZ": -1.2000000000000002
+    },
+    {
+      "name": "Back_Wall",
+      "hierarchy": "Grid_Unit_05/Back_Wall#4",
+      "minX": 1.7239998,
+      "maxX": 2.5239998,
+      "minZ": 2.4750000893575037,
+      "maxZ": 3.450000142569984
+    },
+    {
+      "name": "SignBoard_08",
+      "hierarchy": "Grid_Unit_08/SignBoard_08#5",
+      "minX": 3.909999643862037,
+      "maxX": 3.9299997257866592,
+      "minZ": -0.44249986443457867,
+      "maxZ": 0.31750001781325
+    },
+    {
+      "name": "SignBoard_10",
+      "hierarchy": "Grid_Unit_10/SignBoard_10#5",
+      "minX": -3.9500009541382464,
+      "maxX": -3.930000856213574,
+      "minZ": -1.9800000439035383,
+      "maxZ": -1.2199998416557076
+    },
+    {
+      "name": "Tip",
+      "hierarchy": "KidsRoom (1)/Toys#3/Top (5)#296/Tip#0",
+      "minX": 3.750000399602659,
+      "maxX": 3.7800003999488907,
+      "minZ": 3.710000461009171,
+      "maxZ": 3.7400004613554025
+    },
+    {
+      "name": "Top_Board",
+      "hierarchy": "Grid_Unit_04/Top_Board#2",
+      "minX": 0.2999999,
+      "maxX": 1.0999999,
+      "minZ": 3.4125001392442043,
+      "maxZ": 3.450000162524664
+    },
+    {
+      "name": "Left_Wall",
+      "hierarchy": "Grid_Unit_02/Left_Wall#0",
+      "minX": -2.54,
+      "maxX": -2.49,
+      "minZ": 2.475000089357504,
+      "maxZ": 3.450000162524664
+    },
+    {
+      "name": "Back_Wall",
+      "hierarchy": "Grid_Unit_07/Back_Wall#4",
+      "minX": 2.965,
+      "maxX": 3.9399999999999995,
+      "minZ": 1.0750001,
+      "maxZ": 1.8750000999999998
+    },
+    {
+      "name": "Left_Wall",
+      "hierarchy": "Grid_Unit_03/Left_Wall#0",
+      "minX": -1.1200001499999999,
+      "maxX": -1.07000015,
+      "minZ": 2.475000089357504,
+      "maxZ": 3.450000162524664
+    },
+    {
+      "name": "Bottom_Board",
+      "hierarchy": "Grid_Unit_11/Bottom_Board#3",
+      "minX": -3.0225003999999998,
+      "maxX": -2.9850004,
+      "minZ": -0.4625,
+      "maxZ": 0.3375
+    },
+    {
+      "name": "Left_Wall",
+      "hierarchy": "Grid_Unit_04/Left_Wall#0",
+      "minX": 0.2999999,
+      "maxX": 0.34999990000000003,
+      "minZ": 2.475000089357504,
+      "maxZ": 3.450000162524664
+    },
+    {
+      "name": "SignBoard_01",
+      "hierarchy": "Grid_Unit_01/SignBoard_01#5",
+      "minX": -3.940000387011612,
+      "maxX": -3.180000311011612,
+      "minZ": 3.420000669989535,
+      "maxZ": 3.4400006898890307
+    },
+    {
+      "name": "Left_Wall",
+      "hierarchy": "Grid_Unit_05/Left_Wall#0",
+      "minX": 1.7239998,
+      "maxX": 1.7739998,
+      "minZ": 2.475000089357504,
+      "maxZ": 3.450000162524664
+    },
+    {
+      "name": "Bottom_Board",
+      "hierarchy": "Grid_Unit_04/Bottom_Board#3",
+      "minX": 0.2999999,
+      "maxX": 1.0999999,
+      "minZ": 2.475000089357504,
+      "maxZ": 2.512500112637964
+    },
+    {
+      "name": "Bottom_Board",
+      "hierarchy": "Grid_Unit_12/Bottom_Board#3",
+      "minX": -3.0225003999999998,
+      "maxX": -2.9850004,
+      "minZ": 1.0750001,
+      "maxZ": 1.8750000999999998
+    },
+    {
+      "name": "SignBoard_05",
+      "hierarchy": "Grid_Unit_05/SignBoard_05#5",
+      "minX": 1.7439997023953562,
+      "maxX": 2.503999778395356,
+      "minZ": 3.420000674614373,
+      "maxZ": 3.4400006852638487
+    },
+    {
+      "name": "Bottom_Board",
+      "hierarchy": "Grid_Unit_01/Bottom_Board#3",
+      "minX": -3.9600002,
+      "maxX": -3.1600002000000003,
+      "minZ": 2.475000089357504,
+      "maxZ": 2.512500112637964
+    },
+    {
+      "name": "Right_Wall",
+      "hierarchy": "Grid_Unit_04/Right_Wall#1",
+      "minX": 1.0499999,
+      "maxX": 1.0999998999999998,
+      "minZ": 2.475000089357504,
+      "maxZ": 3.450000162524664
+    },
+    {
+      "name": "Right_Wall",
+      "hierarchy": "Grid_Unit_02/Right_Wall#1",
+      "minX": -1.79,
+      "maxX": -1.7400000000000002,
+      "minZ": 2.475000089357504,
+      "maxZ": 3.450000162524664
+    },
+    {
+      "name": "Bottom_Board",
+      "hierarchy": "Grid_Unit_02/Bottom_Board#3",
+      "minX": -2.54,
+      "maxX": -1.7400000000000002,
+      "minZ": 2.475000089357504,
+      "maxZ": 2.512500112637964
+    },
+    {
+      "name": "SignBoard_06",
+      "hierarchy": "Grid_Unit_06/SignBoard_06#5",
+      "minX": 3.159999699271408,
+      "maxX": 3.919999581519236,
+      "minZ": 3.420000651965659,
+      "maxZ": 3.4400007079125405
+    },
+    {
+      "name": "Top_Board",
+      "hierarchy": "Grid_Unit_09/Top_Board#2",
+      "minX": 3.9025,
+      "maxX": 3.9399999999999995,
+      "minZ": -2.0,
+      "maxZ": -1.2000000000000002
+    },
+    {
+      "name": "Back_Wall",
+      "hierarchy": "Grid_Unit_01/Back_Wall#4",
+      "minX": -3.9600002,
+      "maxX": -3.1600002000000003,
+      "minZ": 2.4750000893575037,
+      "maxZ": 3.450000142569984
+    },
+    {
+      "name": "Left_Wall",
+      "hierarchy": "Grid_Unit_09/Left_Wall#0",
+      "minX": 2.965,
+      "maxX": 3.9399999999999995,
+      "minZ": -1.25,
+      "maxZ": -1.2000000000000002
+    },
+    {
+      "name": "Right_Wall",
+      "hierarchy": "Grid_Unit_06/Right_Wall#1",
+      "minX": 3.8899997,
+      "maxX": 3.9399997,
+      "minZ": 2.475000089357504,
+      "maxZ": 3.450000162524664
+    },
+    {
+      "name": "Left_Wall",
+      "hierarchy": "Grid_Unit_07/Left_Wall#0",
+      "minX": 2.965,
+      "maxX": 3.9399999999999995,
+      "minZ": 1.8250001,
+      "maxZ": 1.8750000999999998
+    },
+    {
+      "name": "Tip",
+      "hierarchy": "KidsRoom (1)/Toys#3/Top (15)#221/Tip#0",
+      "minX": 3.39999995718875,
+      "maxX": 3.4299999714419203,
+      "minZ": 3.6600004189563795,
+      "maxZ": 3.69000043320955
+    },
+    {
+      "name": "Sphere (2)",
+      "hierarchy": "KidsRoom (1)/Toys#3/Sphere (2)#333",
+      "minX": -1.9872160552130682,
+      "maxX": -1.7827825447869319,
+      "minZ": 3.6227829447869317,
+      "maxZ": 3.8272164552130685
+    },
+    {
+      "name": "Bottom_Board",
+      "hierarchy": "Grid_Unit_06/Bottom_Board#3",
+      "minX": 3.1399997,
+      "maxX": 3.9399997,
+      "minZ": 2.475000089357504,
+      "maxZ": 2.512500112637964
+    },
+    {
+      "name": "Sphere (5)",
+      "hierarchy": "KidsRoom (1)/Toys#3/Sphere (5)#336",
+      "minX": -4.332569339999999,
+      "maxX": -4.13743066,
+      "minZ": 1.27743086,
+      "maxZ": 1.4725695399999998
+    },
+    {
+      "name": "Top_Board",
+      "hierarchy": "Grid_Unit_08/Top_Board#2",
+      "minX": 3.9025,
+      "maxX": 3.9399999999999995,
+      "minZ": -0.46249994,
+      "maxZ": 0.33750006000000005
+    },
+    {
+      "name": "Back_Wall",
+      "hierarchy": "Grid_Unit_11/Back_Wall#4",
+      "minX": -3.9600004,
+      "maxX": -2.9850004000000006,
+      "minZ": -0.4625,
+      "maxZ": 0.3375
+    },
+    {
+      "name": "Left_Wall",
+      "hierarchy": "Grid_Unit_06/Left_Wall#0",
+      "minX": 3.1399997,
+      "maxX": 3.1899997,
+      "minZ": 2.475000089357504,
+      "maxZ": 3.450000162524664
+    },
+    {
+      "name": "Left_Wall",
+      "hierarchy": "Grid_Unit_01/Left_Wall#0",
+      "minX": -3.9600002,
+      "maxX": -3.9100002000000003,
+      "minZ": 2.475000089357504,
+      "maxZ": 3.450000162524664
+    },
+    {
+      "name": "Right_Wall",
+      "hierarchy": "Grid_Unit_09/Right_Wall#1",
+      "minX": 2.965,
+      "maxX": 3.9399999999999995,
+      "minZ": -2.0,
+      "maxZ": -1.9500000000000002
+    },
+    {
+      "name": "Right_Wall",
+      "hierarchy": "Grid_Unit_05/Right_Wall#1",
+      "minX": 2.4739998,
+      "maxX": 2.5239998,
+      "minZ": 2.475000089357504,
+      "maxZ": 3.450000162524664
+    },
+    {
+      "name": "Right_Wall",
+      "hierarchy": "Grid_Unit_11/Right_Wall#1",
+      "minX": -3.9600004,
+      "maxX": -2.9850004000000006,
+      "minZ": 0.2875,
+      "maxZ": 0.3375
+    },
+    {
+      "name": "SignBoard_09",
+      "hierarchy": "Grid_Unit_09/SignBoard_09#5",
+      "minX": 3.909999875635673,
+      "maxX": 3.929999914012878,
+      "minZ": -1.9800003187424648,
+      "maxZ": -1.2200002187424648
+    },
+    {
+      "name": "Top_Board",
+      "hierarchy": "Grid_Unit_05/Top_Board#2",
+      "minX": 1.7159998,
+      "maxX": 2.5159998,
+      "minZ": 3.3862501378473766,
+      "maxZ": 3.4237501611278365
+    },
+    {
+      "name": "Bottom_Board",
+      "hierarchy": "Grid_Unit_09/Bottom_Board#3",
+      "minX": 2.965,
+      "maxX": 3.0024999999999995,
+      "minZ": -2.0,
+      "maxZ": -1.2000000000000002
+    },
+    {
+      "name": "Tip",
+      "hierarchy": "KidsRoom (1)/Toys#3/Top (2)#362/Tip#0",
+      "minX": -3.2000000918817166,
+      "maxX": -3.170000091505952,
+      "minZ": 3.709999736778302,
+      "maxZ": 3.7399997371540668
+    },
+    {
+      "name": "Right_Wall",
+      "hierarchy": "Grid_Unit_12/Right_Wall#1",
+      "minX": -3.9600004,
+      "maxX": -2.9850004000000006,
+      "minZ": 1.8250001,
+      "maxZ": 1.8750000999999998
+    },
+    {
+      "name": "Top_Board",
+      "hierarchy": "Grid_Unit_10/Top_Board#2",
+      "minX": -3.9600003999999998,
+      "maxX": -3.9225004,
+      "minZ": -2.0,
+      "maxZ": -1.2000000000000002
+    },
+    {
+      "name": "Back_Wall",
+      "hierarchy": "Grid_Unit_10/Back_Wall#4",
+      "minX": -3.9600004,
+      "maxX": -2.9850004000000006,
+      "minZ": -2.0,
+      "maxZ": -1.2000000000000002
+    },
+    {
+      "name": "Left_Wall",
+      "hierarchy": "Grid_Unit_08/Left_Wall#0",
+      "minX": 2.965,
+      "maxX": 3.9399999999999995,
+      "minZ": 0.28750006,
+      "maxZ": 0.33750006000000005
+    },
+    {
+      "name": "Right_Wall",
+      "hierarchy": "Grid_Unit_10/Right_Wall#1",
+      "minX": -3.9600004,
+      "maxX": -2.9850004000000006,
+      "minZ": -1.25,
+      "maxZ": -1.2000000000000002
+    },
+    {
+      "name": "Tip",
+      "hierarchy": "KidsRoom (1)/Toys#3/Top (10)#272/Tip#0",
+      "minX": -4.25000047313549,
+      "maxX": -4.220000469323521,
+      "minZ": -0.08999959613524233,
+      "maxZ": -0.05999959232327337
+    },
+    {
+      "name": "Right_Wall",
+      "hierarchy": "Grid_Unit_07/Right_Wall#1",
+      "minX": 2.965,
+      "maxX": 3.9399999999999995,
+      "minZ": 1.0750001,
+      "maxZ": 1.1250000999999998
+    },
+    {
+      "name": "Tip",
+      "hierarchy": "KidsRoom (1)/Toys#3/Top (13)#219/Tip#0",
+      "minX": -2.250000122975461,
+      "maxX": -2.2200001229754607,
+      "minZ": 3.7100004354010143,
+      "maxZ": 3.7400004354010146
+    },
+    {
+      "name": "Bottom_Board",
+      "hierarchy": "Grid_Unit_03/Bottom_Board#3",
+      "minX": -1.12000015,
+      "maxX": -0.3200001499999999,
+      "minZ": 2.475000089357504,
+      "maxZ": 2.512500112637964
+    },
+    {
+      "name": "Back_Wall",
+      "hierarchy": "Grid_Unit_04/Back_Wall#4",
+      "minX": 0.2999999,
+      "maxX": 1.0999999,
+      "minZ": 2.4750000893575037,
+      "maxZ": 3.450000142569984
+    },
+    {
+      "name": "SignBoard_03",
+      "hierarchy": "Grid_Unit_03/SignBoard_03#5",
+      "minX": -1.100000188,
+      "maxX": -0.3400001119999999,
+      "minZ": 3.4200006715638245,
+      "maxZ": 3.4400006779633006
+    },
+    {
+      "name": "SignBoard_07",
+      "hierarchy": "Grid_Unit_07/SignBoard_07#5",
+      "minX": 3.9100004095613934,
+      "maxX": 3.930000440438597,
+      "minZ": 1.0950000629976797,
+      "maxZ": 1.8550000773976763
+    },
+    {
+      "name": "SignBoard_12",
+      "hierarchy": "Grid_Unit_12/SignBoard_12#5",
+      "minX": -3.950000793212303,
+      "maxX": -3.9300007067876788,
+      "minZ": 1.0950001082830534,
+      "maxZ": 1.8550002705308826
+    },
+    {
+      "name": "Sphere (25)",
+      "hierarchy": "KidsRoom (1)/Toys#3/Sphere (25)#193",
+      "minX": 0.8035384999999999,
+      "maxX": 1.0264609,
+      "minZ": 3.6135388,
+      "maxZ": 3.8364612
+    },
+    {
+      "name": "Top_Board",
+      "hierarchy": "Grid_Unit_03/Top_Board#2",
+      "minX": -1.12000015,
+      "maxX": -0.3200001499999999,
+      "minZ": 3.4125001392442043,
+      "maxZ": 3.450000162524664
+    },
+    {
+      "name": "Right_Wall",
+      "hierarchy": "Grid_Unit_01/Right_Wall#1",
+      "minX": -3.2100002,
+      "maxX": -3.1600002000000003,
+      "minZ": 2.475000089357504,
+      "maxZ": 3.450000162524664
+    },
+    {
+      "name": "Right_Wall",
+      "hierarchy": "Grid_Unit_08/Right_Wall#1",
+      "minX": 2.965,
+      "maxX": 3.9399999999999995,
+      "minZ": -0.46249994,
+      "maxZ": -0.41249993999999995
+    },
+    {
+      "name": "Left_Wall",
+      "hierarchy": "Grid_Unit_12/Left_Wall#0",
+      "minX": -3.9600004,
+      "maxX": -2.9850004000000006,
+      "minZ": 1.0750001,
+      "maxZ": 1.1250000999999998
+    },
+    {
+      "name": "Bottom_Board",
+      "hierarchy": "Grid_Unit_07/Bottom_Board#3",
+      "minX": 2.965,
+      "maxX": 3.0024999999999995,
+      "minZ": 1.0750001,
+      "maxZ": 1.8750000999999998
+    }
+  ],
+  "verticalColumnCenterMargin": 0.04,
+  "hoverBody": [
+    {
+      "name": "FrontWallTop",
+      "hierarchy": "KidsRoom (1)/Shell#0/FrontWallTop#6",
+      "minX": 2.49,
+      "maxX": 3.49,
+      "minZ": -6.1,
+      "maxZ": -6.0
+    },
+    {
+      "name": "Door",
+      "hierarchy": "KidsRoom (1)/Shell#0/Door#7",
+      "minX": 2.5,
+      "maxX": 3.4800000000000004,
+      "minZ": -6.08,
+      "maxZ": -6.02
+    },
+    {
+      "name": "FrontWallL",
+      "hierarchy": "KidsRoom (1)/Shell#0/FrontWallL#4",
+      "minX": -4.51,
+      "maxX": 2.49,
+      "minZ": -6.1,
+      "maxZ": -6.0
+    },
+    {
+      "name": "FrontWallR",
+      "hierarchy": "KidsRoom (1)/Shell#0/FrontWallR#5",
+      "minX": 3.49,
+      "maxX": 4.49,
+      "minZ": -6.1,
+      "maxZ": -6.0
+    },
+    {
+      "name": "LeftWall",
+      "hierarchy": "KidsRoom (1)/Shell#0/LeftWall#2",
+      "minX": -4.609999999999999,
+      "maxX": -4.51,
+      "minZ": -6.0,
+      "maxZ": 4.0
+    },
+    {
+      "name": "BackWall",
+      "hierarchy": "KidsRoom (1)/Shell#0/BackWall#1",
+      "minX": -4.609999999999999,
+      "maxX": 4.59,
+      "minZ": 4.0,
+      "maxZ": 4.1
+    },
+    {
+      "name": "RightWall",
+      "hierarchy": "KidsRoom (1)/Shell#0/RightWall#3",
+      "minX": 4.483395372699197,
+      "maxX": 4.596604627300803,
+      "minZ": -6.000954646122295,
+      "maxZ": 4.000954646122295
+    }
+  ],
+  "hoverBodyCenterMargin": 0.55
+}

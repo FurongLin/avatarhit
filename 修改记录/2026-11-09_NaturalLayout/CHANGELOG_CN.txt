@@ -1,0 +1,41 @@
+2026-11-09 恢复自然混排，并按截图红线保留站位空区
+
+需求
+用户认为最新玩具排布过于规整，希望恢复上一版较自然的位置，玩具位于红线左侧；允许前台控制 Unity。
+
+修改方式
+以 tmp/toy-user-clearance-20261109/scene-before-clearance.unity 的自然混排位置为基线。
+红线左侧对应 world Z 增大方向，按截图估计界线约 -3.5m。本轮前向留空设为 0.8m，对当前 rigZ=-4.284 对应 Z=-3.484。
+仅局部移动越界玩具，必要时让出大件空间并补充同类近邻；不按颜色或大小分区，不采用整片行列打包。
+
+源文件
+Assets/Scenes/1.unity：仅更新可移动玩具根节点 X/Z。
+Assets/Editor/ToyClusterLayout.cs：留空深度 1.5m 改为 0.8m；输出报告到本轮 tmp/toy-natural-20261109；添加实际旋转占地诊断字段。
+
+验证依据修正
+上一轮离线 renderer/collider AABB 检查不能完整替代 Unity 的旋转占地检查。旧规则布局实际 Unity 报告为 237 对旋转占地交叠，不能视为通过。
+本轮从 Unity 导出每件玩具实际 footprint centre/half/cos/sin，独立 Python 四轴 SAT 与 Unity 相同数据精确得到 237 对，最小前向距离误差约 1e-8m。
+将同一实际占地平移回历史自然位置后，独立复核 SAT=0、114 件违反新前向空区、Teddy 全部合法，证明自然基线可以继续使用。
+
+备份
+tmp/toy-natural-20261109/scene-before-natural-repair.unity：本轮应用前的当前场景完整备份。
+tmp/toy-user-clearance-20261109/scene-before-clearance.unity：上一次自然混排场景，仅作为位置来源。
+本目录 ToyClusterLayout.before.cs.txt：修改前编辑器工具副本。
+
+边界
+保留用户/追踪层级、UI、玩具高度、旋转、缩放、15 度半角和运行交互逻辑。
+编辑器可验证空间分布、占地和圈内同类数量；本轮未进行头显实际操作测试。
+
+最终布局与验证结果见本目录 verification.json 及文件末尾。
+
+最终结果（Unity 已载入并现场复核）
+场景已保存：Assets/Scenes/1.unity
+SHA256：cc49ed6b2e845d5246c7dba8e1841cb116d09e82fd472b29c3bd1337a91d2484
+历史自然位置保留 203/380；20/20 Teddy 全部保留；其余 177 件局部散放。
+Unity 实测：380/380 件圈内至少两个同类（包含自身）；292/380 至少三个同类。
+Unity 旋转占地 SAT 重叠 0；站位空区违规 0；最近完整占地前向距离 0.807440m。
+原 15 度半角保留；最近邻同类占比 4.21%，圈内平均其他类型 10.11 种。
+独立序列化检查：静态障碍与无人机通道违规均 0；用户/追踪层级、玩具 Y/旋转/缩放未改。
+编辑器代码构建 0 错误、0 警告。已在 Unity 查看实际自然混排、站位空区，并恢复层级展开。
+本轮未进行头显实际操作测试。
+详细验证：修改记录/2026-11-09_NaturalLayout/verification.json

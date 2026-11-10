@@ -1,0 +1,29 @@
+2026-11-09：清空 User 站位，玩具向前收拢
+
+要求：恢复 User 脚下原来的空区，将玩具往前方摆放。用户随后要求不占用屏幕，已停止前台窗口操作，改为后台文件和几何计算。
+
+最终结果
+已保存 Assets/Scenes/1.unity。所有 380 个可搬玩具完整足迹位于 User 前方至少 1.504 米，脚下、身后和前方近处留空；当前 Rig Z=-4.284，对应玩具足迹最小 Z 约 -2.780。
+颜色和大小继续混排，只按类型判断同类；380/380 件玩具在各自 renderer 中心投影的 15° 圈内至少有两个同类，包含被指向物本身。
+玩具 AABB 相交 0，对 98 个静态障碍扩张 0.03 米后的相交 0；无人机下降通道和巡航悬停墙体余量检查均为 0 碰撞。
+最近同类邻居同色比例约 12.1%；前方密排后最近任意玩具同类型比例约 30.3%。
+User、TrackingSpace、CenterEyeAnchor、InteractionRig 的数据保持；玩具尺寸、旋转、名称与引用保持，变化为位置。实验 UI 不变。
+
+后台流程
+先备份原场景和布局工具。原 Editor 贪心布局在新前方空区约束下未能放下全部物体，因此没有应用该失败计划。
+加入完整足迹前方 1.5 米硬边界与密集空隙搜索，Editor 工程编译通过，0 警告、0 错误。
+停止占屏后，直接解析场景及 KidsRoom prefab 的变换、活动碰撞体和实例覆盖；380 个玩具均与此前 Unity 输出的世界坐标逐一匹配。
+后台 MaxRects 求解使用 renderer 与真实碰撞体 AABB 的并集，避开静态障碍、无人机垂直通道及墙边悬停区域，并限制熊在中央可见区域。
+将最终目标世界坐标转换成对应局部坐标，只更新场景 Transform 和 KidsRoom 实例的位置覆盖；先生成草稿并完整读回验证，通过后原子替换主场景文件。
+独立验证了 380 个世界坐标、圈内同类数、完整足迹空区、物体间与障碍物间相交，以及 User 和非位置数据不变。
+
+验证范围
+最终布局通过后台序列化数据及保守碰撞包围框验证；没有占用屏幕进行最终 Unity 渲染或头显测试。当前 Unity 内存中打开的旧场景需由用户回到 Unity 后 Reload／重载场景 1 才能显示文件中的新布局。
+
+备份与证据
+tmp/toy-user-clearance-20261109/scene-before-clearance.unity
+tmp/toy-user-clearance-20261109/solver-solution-reachable-mixed.json
+tmp/toy-user-clearance-20261109/solver-final-verification.json
+tmp/toy-user-clearance-20261109/mapped-scene-verification.json
+tmp/toy-user-clearance-20261109/background-layout-report.json
+同目录 verification.json；项目根目录 UserStandingArea_2026-11-09.log。

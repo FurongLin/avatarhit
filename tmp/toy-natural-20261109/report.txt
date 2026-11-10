@@ -1,0 +1,385 @@
+[Toy clusters] Read-only region check.
+15-degree half-angle; matching uses type only, regardless of color or size. Counts include the pointed toy. Heights: rig root, and rig root + 1.65 m.
+Repeated-type toys: 380; at least 2 candidates: 380; at least 3: 292; footprint overlaps: 0.
+Nearest same-type neighbor has same color: 30.5%; nearest toy has same type: 4.2%; mean distinct other types in a circle: 10.11.
+User standing area: keep full toy footprints at least 0.80 m forward; nearest footprint 0.807 m; violations: 0.
+Airplane (1) [Airplane/#6CC24A] at (-2.564, -0.032, -1.207): 3 / 3 same-type candidates, radius 1.146 / 1.364 m; other types: 12 (29 toys); Airplane (1), Airplane (2), Airplane
+Airplane (10) [Airplane/#6CC24A] at (-3.590, -0.032, -2.324): 5 / 6 same-type candidates, radius 1.170 / 1.384 m; other types: 4 (8 toys); Airplane (10), Airplane (4), Airplane (6), Airplane (9), Airplane
+Airplane (11) [Airplane/#4A90E2] at (3.683, -0.032, -3.190): 3 / 3 same-type candidates, radius 1.100 / 1.325 m; other types: 7 (13 toys); Airplane (11), Airplane (12), Airplane (8)
+Airplane (12) [Airplane/#6CC24A] at (3.834, -0.032, -2.576): 3 / 3 same-type candidates, radius 1.189 / 1.400 m; other types: 9 (15 toys); Airplane (11), Airplane (12), Airplane (8)
+Airplane (2) [Airplane/#4A90E2] at (-2.084, -0.032, -1.951): 4 / 4 same-type candidates, radius 0.924 / 1.184 m; other types: 8 (20 toys); Airplane (1), Airplane (2), Airplane (3), Airplane
+Airplane (3) [Airplane/#6CC24A] at (-2.322, -0.032, -2.789): 2 / 4 same-type candidates, radius 0.844 / 1.122 m; other types: 6 (15 toys); Airplane (3), Airplane (6)
+Airplane (4) [Airplane/#6CC24A] at (-3.431, -0.032, -3.270): 4 / 5 same-type candidates, radius 1.039 / 1.276 m; other types: 3 (5 toys); Airplane (10), Airplane (4), Airplane (6), Airplane (9)
+Airplane (5) [Airplane/#4A90E2] at (-1.361, -0.032, 3.083): 2 / 2 same-type candidates, radius 2.044 / 2.174 m; other types: 13 (41 toys); Airplane (5), Airplane (7)
+Airplane (6) [Airplane/#6CC24A] at (-3.110, -0.032, -2.696): 6 / 6 same-type candidates, radius 1.016 / 1.257 m; other types: 4 (11 toys); Airplane (10), Airplane (3), Airplane (4), Airplane (6), Airplane (9), Airplane
+Airplane (7) [Airplane/#6CC24A] at (-1.315, -0.032, 1.609): 2 / 3 same-type candidates, radius 1.661 / 1.818 m; other types: 13 (47 toys); Airplane (5), Airplane (7)
+Airplane (8) [Airplane/#4A90E2] at (3.268, -0.032, -2.677): 3 / 3 same-type candidates, radius 1.057 / 1.290 m; other types: 10 (20 toys); Airplane (11), Airplane (12), Airplane (8)
+Airplane (9) [Airplane/#6CC24A] at (-3.910, -0.032, -2.833): 4 / 4 same-type candidates, radius 1.190 / 1.401 m; other types: 2 (4 toys); Airplane (10), Airplane (4), Airplane (6), Airplane (9)
+Airplane [Airplane/#6CC24A] at (-3.683, -0.032, 0.705): 2 / 2 same-type candidates, radius 1.712 / 1.865 m; other types: 12 (34 toys); Airplane, Airplane
+Airplane [Airplane/#4A90E2] at (-2.510, -0.032, 0.395): 2 / 3 same-type candidates, radius 1.480 / 1.655 m; other types: 14 (45 toys); Airplane, Airplane
+Airplane [Airplane/#6CC24A] at (-2.732, -0.032, -1.861): 6 / 6 same-type candidates, radius 1.055 / 1.288 m; other types: 7 (16 toys); Airplane (1), Airplane (10), Airplane (2), Airplane (3), Airplane (6), Airplane
+Apple (1) [Apple/#E94B4B] at (1.013, 0.023, 0.975): 12 / 12 same-type candidates, radius 1.489 / 1.663 m; other types: 15 (43 toys); Apple (1), Apple (11), Apple (13), Apple (14), Apple (16), Apple (17), Apple (18), Apple (5), Apple (7), Apple (9), Apple, Apple
+Apple (10) [Apple/#FF86B0] at (-2.185, 0.023, -0.425): 3 / 3 same-type candidates, radius 1.253 / 1.455 m; other types: 12 (41 toys); Apple (10), Apple (2), Apple
+Apple (11) [Apple/#E94B4B] at (0.484, 0.023, 1.025): 11 / 11 same-type candidates, radius 1.483 / 1.657 m; other types: 13 (36 toys); Apple (1), Apple (11), Apple (13), Apple (14), Apple (16), Apple (18), Apple (19), Apple (5), Apple (9), Apple, Apple
+Apple (12) [Apple/#6CC24A] at (-1.548, 0.023, 3.444): 4 / 6 same-type candidates, radius 2.149 / 2.273 m; other types: 13 (31 toys); Apple (12), Apple (19), Apple (20), Apple
+Apple (13) [Apple/#6CC24A] at (1.386, 0.023, 2.154): 9 / 9 same-type candidates, radius 1.809 / 1.954 m; other types: 16 (55 toys); Apple (1), Apple (11), Apple (13), Apple (17), Apple (18), Apple (19), Apple (6), Apple (7), Apple
+Apple (14) [Apple/#6CC24A] at (-0.169, 0.023, 0.310): 8 / 9 same-type candidates, radius 1.294 / 1.491 m; other types: 11 (25 toys); Apple (11), Apple (14), Apple (15), Apple (16), Apple (3), Apple (5), Apple (9), Apple
+Apple (15) [Apple/#FF86B0] at (0.661, 0.023, -0.679): 3 / 7 same-type candidates, radius 1.060 / 1.292 m; other types: 11 (25 toys); Apple (15), Apple (9), Apple
+Apple (16) [Apple/#E94B4B] at (0.083, 0.023, 0.373): 9 / 9 same-type candidates, radius 1.310 / 1.504 m; other types: 11 (27 toys); Apple (1), Apple (11), Apple (14), Apple (15), Apple (16), Apple (3), Apple (5), Apple (9), Apple
+Apple (17) [Apple/#6CC24A] at (2.213, 0.023, 1.301): 6 / 7 same-type candidates, radius 1.658 / 1.816 m; other types: 15 (49 toys); Apple (1), Apple (13), Apple (17), Apple (18), Apple (6), Apple (7)
+Apple (18) [Apple/#6CC24A] at (1.159, 0.023, 1.983): 9 / 11 same-type candidates, radius 1.753 / 1.903 m; other types: 16 (52 toys); Apple (1), Apple (11), Apple (13), Apple (17), Apple (18), Apple (19), Apple (6), Apple (7), Apple
+Apple (19) [Apple/#6CC24A] at (-0.235, 0.023, 2.075): 9 / 11 same-type candidates, radius 1.751 / 1.901 m; other types: 16 (42 toys); Apple (1), Apple (11), Apple (13), Apple (16), Apple (18), Apple (19), Apple (20), Apple (5), Apple
+Apple (2) [Apple/#6CC24A] at (-2.018, 0.023, 0.483): 3 / 3 same-type candidates, radius 1.443 / 1.622 m; other types: 15 (44 toys); Apple (10), Apple (2), Apple
+Apple (20) [Apple/#FF86B0] at (-1.385, 0.023, 2.575): 5 / 6 same-type candidates, radius 1.917 / 2.055 m; other types: 15 (45 toys); Apple (12), Apple (19), Apple (20), Apple, Apple
+Apple (3) [Apple/#6CC24A] at (-0.476, 0.023, -0.504): 4 / 6 same-type candidates, radius 1.096 / 1.322 m; other types: 11 (28 toys); Apple (14), Apple (16), Apple (3), Apple (9)
+Apple (4) [Apple/#6CC24A] at (-3.335, 0.023, 2.225): 3 / 4 same-type candidates, radius 2.000 / 2.132 m; other types: 10 (35 toys); Apple (20), Apple (4), Apple
+Apple (5) [Apple/#FF86B0] at (0.315, 0.023, 0.425): 9 / 10 same-type candidates, radius 1.326 / 1.518 m; other types: 10 (27 toys); Apple (1), Apple (11), Apple (14), Apple (15), Apple (16), Apple (3), Apple (5), Apple (9), Apple
+Apple (6) [Apple/#E94B4B] at (2.724, 0.023, 2.554): 5 / 5 same-type candidates, radius 2.012 / 2.144 m; other types: 15 (39 toys); Apple (13), Apple (17), Apple (18), Apple (6), Apple (7)
+Apple (7) [Apple/#6CC24A] at (2.015, 0.023, 1.675): 7 / 7 same-type candidates, radius 1.732 / 1.883 m; other types: 15 (55 toys); Apple (1), Apple (11), Apple (13), Apple (17), Apple (18), Apple (6), Apple (7)
+Apple (9) [Apple/#6CC24A] at (0.415, 0.023, -0.375): 7 / 7 same-type candidates, radius 1.126 / 1.347 m; other types: 11 (25 toys); Apple (14), Apple (15), Apple (16), Apple (3), Apple (5), Apple (9), Apple
+Apple [Apple/#E94B4B] at (-2.213, 0.023, 2.289): 5 / 6 same-type candidates, radius 1.900 / 2.039 m; other types: 12 (41 toys); Apple (12), Apple (2), Apple (20), Apple (4), Apple
+Apple [Apple/#6CC24A] at (-0.022, 0.023, 1.889): 10 / 11 same-type candidates, radius 1.701 / 1.855 m; other types: 16 (42 toys); Apple (1), Apple (11), Apple (13), Apple (14), Apple (16), Apple (18), Apple (19), Apple (20), Apple (5), Apple
+Apple [Apple/#6CC24A] at (-2.834, 0.023, 0.175): 3 / 3 same-type candidates, radius 1.471 / 1.646 m; other types: 13 (43 toys); Apple (10), Apple (2), Apple
+Apple [Apple/#FF86B0] at (0.665, 0.023, 0.225): 8 / 9 same-type candidates, radius 1.284 / 1.482 m; other types: 13 (30 toys); Apple (1), Apple (11), Apple (14), Apple (15), Apple (16), Apple (5), Apple (9), Apple
+Block (1) [Block/#E94B4B] at (2.665, 0.087, 3.175): 6 / 6 same-type candidates, radius 2.159 / 2.283 m; other types: 13 (31 toys); Block (1), Block (20), Block (24), Block (3), Block (30), Block (6)
+Block (10) [Block/#6CC24A] at (-1.025, 0.090, -3.401): 5 / 7 same-type candidates, radius 0.538 / 0.915 m; other types: 3 (5 toys); Block (10), Block (37), Block (38), Block, Block
+Block (11) [Block/#F8D81C] at (-2.285, 0.084, -2.175): 5 / 5 same-type candidates, radius 0.923 / 1.183 m; other types: 7 (14 toys); Block (11), Block (44), Block (46), Block (9), Block
+Block (12) [Block/#F8D81C] at (-0.114, 0.077, -1.199): 4 / 7 same-type candidates, radius 0.918 / 1.179 m; other types: 8 (20 toys); Block (12), Block (36), Block (45), Block
+Block (13) [Block/#E94B4B] at (-3.235, 0.087, -1.025): 4 / 6 same-type candidates, radius 1.293 / 1.490 m; other types: 10 (26 toys); Block (13), Block (42), Block (44), Block
+Block (15) [Block/#6CC24A] at (3.090, 0.079, -0.562): 10 / 10 same-type candidates, radius 1.356 / 1.545 m; other types: 10 (24 toys); Block (15), Block (17), Block (26), Block (33), Block (35), Block (4), Block (5), Block, Block, Block
+Block (16) [Block/#F5A623] at (-0.185, 0.076, -2.475): 4 / 8 same-type candidates, radius 0.629 / 0.971 m; other types: 7 (8 toys); Block (16), Block (45), Block (8), Block
+Block (17) [Block/#3CC8B4] at (2.847, 0.096, -0.267): 11 / 12 same-type candidates, radius 1.378 / 1.564 m; other types: 12 (31 toys); Block (15), Block (17), Block (19), Block (26), Block (33), Block (35), Block (4), Block (5), Block, Block, Block
+Block (18) [Block/#4A90E2] at (-0.985, 0.086, -0.125): 6 / 7 same-type candidates, radius 1.212 / 1.420 m; other types: 10 (30 toys); Block (18), Block (25), Block (39), Block (40), Block (47), Block (48)
+Block (19) [Block/#6CC24A] at (1.915, 0.083, 0.625): 10 / 10 same-type candidates, radius 1.467 / 1.643 m; other types: 12 (41 toys); Block (17), Block (19), Block (23), Block (24), Block (26), Block (3), Block (30), Block (33), Block (4), Block
+Block (2) [Block/#F5A623] at (-3.085, 0.091, 0.475): 8 / 8 same-type candidates, radius 1.571 / 1.736 m; other types: 13 (37 toys); Block (13), Block (2), Block (27), Block (29), Block (32), Block (39), Block (42), Block (47)
+Block (20) [Block/#F5A623] at (1.615, 0.091, 2.275): 8 / 8 same-type candidates, radius 1.853 / 1.995 m; other types: 15 (53 toys); Block (1), Block (19), Block (20), Block (23), Block (24), Block (3), Block (30), Block (41)
+Block (21) [Block/#E94B4B] at (2.365, 0.087, -1.975): 4 / 5 same-type candidates, radius 0.971 / 1.221 m; other types: 11 (27 toys); Block (21), Block (28), Block (35), Block
+Block (22) [Block/#6CC24A] at (-0.225, 0.090, -3.353): 3 / 6 same-type candidates, radius 0.473 / 0.878 m; other types: 3 (6 toys); Block (22), Block (38), Block
+Block (23) [Block/#F8D81C] at (1.160, 0.084, 0.836): 5 / 9 same-type candidates, radius 1.462 / 1.638 m; other types: 15 (46 toys); Block (19), Block (23), Block (30), Block (4), Block (41)
+Block (24) [Block/#F8D81C] at (2.715, 0.077, 1.525): 10 / 12 same-type candidates, radius 1.764 / 1.912 m; other types: 14 (44 toys); Block (1), Block (19), Block (20), Block (23), Block (24), Block (26), Block (3), Block (30), Block (4), Block (6)
+Block (25) [Block/#E94B4B] at (-1.135, 0.087, -0.675): 3 / 8 same-type candidates, radius 1.089 / 1.317 m; other types: 8 (23 toys); Block (18), Block (25), Block (40)
+Block (26) [Block/#F5A623] at (3.165, 0.091, 0.475): 13 / 13 same-type candidates, radius 1.582 / 1.747 m; other types: 12 (31 toys); Block (15), Block (17), Block (19), Block (24), Block (26), Block (3), Block (30), Block (33), Block (4), Block (5), Block, Block, Block
+Block (27) [Block/#6CC24A] at (-2.785, 0.079, 1.575): 8 / 11 same-type candidates, radius 1.783 / 1.931 m; other types: 13 (41 toys); Block (2), Block (27), Block (29), Block (31), Block (32), Block (43), Block (47), Block (7)
+Block (28) [Block/#F5A623] at (1.665, 0.076, -1.925): 2 / 3 same-type candidates, radius 0.870 / 1.142 m; other types: 9 (20 toys); Block (21), Block (28)
+Block (29) [Block/#3CC8B4] at (-2.785, 0.096, 1.825): 9 / 9 same-type candidates, radius 1.842 / 1.985 m; other types: 11 (39 toys); Block (2), Block (27), Block (29), Block (31), Block (32), Block (43), Block (47), Block (7), Block
+Block (3) [Block/#6CC24A] at (2.615, 0.079, 1.125): 12 / 13 same-type candidates, radius 1.658 / 1.816 m; other types: 14 (43 toys); Block (17), Block (19), Block (20), Block (23), Block (24), Block (26), Block (3), Block (30), Block (33), Block (4), Block (6), Block
+Block (30) [Block/#4A90E2] at (2.210, 0.086, 1.519): 9 / 11 same-type candidates, radius 1.711 / 1.864 m; other types: 15 (49 toys); Block (19), Block (20), Block (23), Block (24), Block (26), Block (3), Block (30), Block (4), Block (6)
+Block (31) [Block/#6CC24A] at (-1.585, 0.083, 2.375): 8 / 8 same-type candidates, radius 1.877 / 2.017 m; other types: 15 (44 toys); Block (27), Block (29), Block (31), Block (32), Block (43), Block (47), Block (7), Block
+Block (32) [Block/#F5A623] at (-2.760, 0.091, 2.005): 9 / 9 same-type candidates, radius 1.883 / 2.023 m; other types: 11 (41 toys); Block (2), Block (27), Block (29), Block (31), Block (32), Block (43), Block (47), Block (7), Block
+Block (33) [Block/#E94B4B] at (2.315, 0.087, -0.375): 11 / 11 same-type candidates, radius 1.281 / 1.479 m; other types: 12 (32 toys); Block (15), Block (17), Block (19), Block (26), Block (33), Block (35), Block (4), Block (5), Block, Block, Block
+Block (34) [Block/#6CC24A] at (3.344, 0.090, -3.325): 3 / 3 same-type candidates, radius 1.013 / 1.255 m; other types: 4 (8 toys); Block (34), Block, Block
+Block (35) [Block/#F8D81C] at (2.265, 0.084, -1.175): 9 / 9 same-type candidates, radius 1.105 / 1.330 m; other types: 11 (29 toys); Block (15), Block (17), Block (21), Block (28), Block (33), Block (35), Block (5), Block, Block
+Block (36) [Block/#F8D81C] at (0.254, 0.077, -1.489): 5 / 6 same-type candidates, radius 0.851 / 1.127 m; other types: 7 (19 toys); Block (12), Block (36), Block (45), Block, Block
+Block (37) [Block/#E94B4B] at (-1.313, 0.087, -3.333): 4 / 6 same-type candidates, radius 0.589 / 0.946 m; other types: 3 (7 toys); Block (10), Block (37), Block, Block
+Block (38) [Block/#F5A623] at (-0.606, 0.091, -3.369): 5 / 8 same-type candidates, radius 0.495 / 0.890 m; other types: 1 (5 toys); Block (10), Block (22), Block (38), Block, Block
+Block (39) [Block/#6CC24A] at (-2.135, 0.079, -0.125): 7 / 9 same-type candidates, radius 1.314 / 1.508 m; other types: 13 (38 toys); Block (18), Block (2), Block (25), Block (39), Block (40), Block (42), Block (47)
+Block (4) [Block/#F5A623] at (2.465, 0.076, 0.275): 14 / 15 same-type candidates, radius 1.445 / 1.623 m; other types: 12 (34 toys); Block (15), Block (17), Block (19), Block (23), Block (24), Block (26), Block (3), Block (30), Block (33), Block (4), Block (5), Block, Block, Block
+Block (40) [Block/#F5A623] at (-1.885, 0.076, -0.825): 6 / 7 same-type candidates, radius 1.128 / 1.349 m; other types: 12 (28 toys); Block (25), Block (39), Block (40), Block (42), Block (9), Block
+Block (41) [Block/#3CC8B4] at (0.215, 0.096, 1.125): 3 / 3 same-type candidates, radius 1.504 / 1.676 m; other types: 13 (42 toys); Block (23), Block (41), Block (48)
+Block (42) [Block/#4A90E2] at (-2.635, 0.086, -0.325): 6 / 7 same-type candidates, radius 1.335 / 1.526 m; other types: 13 (36 toys); Block (13), Block (2), Block (39), Block (40), Block (42), Block
+Block (43) [Block/#6CC24A] at (-1.585, 0.083, 2.525): 8 / 8 same-type candidates, radius 1.915 / 2.053 m; other types: 15 (43 toys); Block (27), Block (29), Block (31), Block (32), Block (43), Block (47), Block (7), Block
+Block (44) [Block/#F5A623] at (-2.895, 0.091, -2.120): 4 / 6 same-type candidates, radius 1.047 / 1.282 m; other types: 4 (14 toys); Block (11), Block (44), Block (46), Block
+Block (45) [Block/#E94B4B] at (0.015, 0.087, -1.975): 5 / 7 same-type candidates, radius 0.736 / 1.043 m; other types: 8 (14 toys); Block (16), Block (36), Block (45), Block, Block
+Block (46) [Block/#6CC24A] at (-2.028, 0.090, -2.447): 3 / 6 same-type candidates, radius 0.834 / 1.115 m; other types: 7 (17 toys); Block (11), Block (46), Block (9)
+Block (47) [Block/#F8D81C] at (-1.635, 0.084, 0.825): 5 / 11 same-type candidates, radius 1.491 / 1.665 m; other types: 14 (40 toys); Block (18), Block (27), Block (39), Block (47), Block (7)
+Block (48) [Block/#F8D81C] at (-0.135, 0.077, -0.075): 4 / 5 same-type candidates, radius 1.196 / 1.407 m; other types: 11 (30 toys); Block (12), Block (18), Block (25), Block (48)
+Block (5) [Block/#3CC8B4] at (2.993, 0.096, -1.058): 9 / 10 same-type candidates, radius 1.244 / 1.448 m; other types: 9 (22 toys); Block (15), Block (17), Block (21), Block (33), Block (35), Block (5), Block, Block, Block
+Block (6) [Block/#4A90E2] at (3.715, 0.086, 2.175): 6 / 7 same-type candidates, radius 2.036 / 2.166 m; other types: 12 (25 toys); Block (1), Block (24), Block (26), Block (3), Block (30), Block (6)
+Block (7) [Block/#6CC24A] at (-2.035, 0.083, 2.175): 8 / 9 same-type candidates, radius 1.858 / 2.000 m; other types: 13 (42 toys); Block (27), Block (29), Block (31), Block (32), Block (43), Block (47), Block (7), Block
+Block (8) [Block/#F5A623] at (-0.177, 0.091, -2.794): 4 / 8 same-type candidates, radius 0.566 / 0.931 m; other types: 4 (6 toys); Block (16), Block (22), Block (8), Block
+Block (9) [Block/#E94B4B] at (-1.639, 0.087, -1.878): 4 / 5 same-type candidates, radius 0.876 / 1.146 m; other types: 9 (16 toys); Block (11), Block (46), Block (9), Block
+Block [Block/#E94B4B] at (-0.385, 0.087, -3.175): 5 / 7 same-type candidates, radius 0.507 / 0.897 m; other types: 3 (8 toys); Block (22), Block (38), Block (8), Block, Block
+Block [Block/#F5A623] at (2.924, 0.091, -2.586): 4 / 4 same-type candidates, radius 0.990 / 1.236 m; other types: 10 (23 toys); Block (21), Block (34), Block, Block
+Block [Block/#6CC24A] at (3.165, 0.079, -0.875): 8 / 11 same-type candidates, radius 1.308 / 1.503 m; other types: 9 (22 toys); Block (15), Block (17), Block (33), Block (35), Block (5), Block, Block, Block
+Block [Block/#F5A623] at (0.125, 0.076, -2.234): 4 / 6 same-type candidates, radius 0.679 / 1.004 m; other types: 7 (12 toys); Block (16), Block (45), Block (8), Block
+Block [Block/#3CC8B4] at (-0.785, 0.096, -3.175): 4 / 8 same-type candidates, radius 0.539 / 0.916 m; other types: 2 (8 toys); Block (10), Block (38), Block, Block
+Block [Block/#4A90E2] at (-2.935, 0.086, 3.425): 7 / 7 same-type candidates, radius 2.246 / 2.365 m; other types: 8 (23 toys); Block (27), Block (29), Block (31), Block (32), Block (43), Block (7), Block
+Block [Block/#6CC24A] at (-2.335, 0.083, -1.525): 7 / 8 same-type candidates, radius 1.047 / 1.282 m; other types: 10 (21 toys); Block (11), Block (13), Block (40), Block (44), Block (46), Block (9), Block
+Block [Block/#F5A623] at (3.557, 0.091, -0.638): 9 / 10 same-type candidates, radius 1.422 / 1.603 m; other types: 8 (16 toys); Block (15), Block (17), Block (26), Block (33), Block (35), Block (5), Block, Block, Block
+Block [Block/#E94B4B] at (-0.486, 0.087, -1.562): 4 / 7 same-type candidates, radius 0.841 / 1.120 m; other types: 6 (17 toys); Block (12), Block (36), Block (45), Block
+Block [Block/#6CC24A] at (-1.390, 0.090, -3.179): 4 / 5 same-type candidates, radius 0.620 / 0.965 m; other types: 3 (9 toys); Block (10), Block (37), Block, Block
+Block [Block/#F8D81C] at (3.032, 0.084, -3.393): 3 / 3 same-type candidates, radius 0.936 / 1.193 m; other types: 4 (9 toys); Block (34), Block, Block
+Block [Block/#F8D81C] at (2.265, 0.077, -0.225): 10 / 12 same-type candidates, radius 1.307 / 1.502 m; other types: 12 (32 toys); Block (15), Block (17), Block (19), Block (26), Block (33), Block (35), Block (4), Block (5), Block, Block
+Bottle (10) [Bottle/#6CC24A] at (3.196, 0.033, -1.043): 2 / 4 same-type candidates, radius 1.283 / 1.481 m; other types: 9 (31 toys); Bottle (10), Bottle (12)
+Bottle (11) [Bottle/#3CC8B4] at (-1.253, 0.033, -1.558): 3 / 4 same-type candidates, radius 0.897 / 1.163 m; other types: 11 (18 toys); Bottle (11), Bottle (13), Bottle
+Bottle (12) [Bottle/#3CC8B4] at (2.857, 0.033, -1.462): 3 / 4 same-type candidates, radius 1.147 / 1.365 m; other types: 10 (31 toys); Bottle (10), Bottle (12), Bottle
+Bottle (13) [Bottle/#4A90E2] at (-0.766, 0.033, -1.102): 4 / 4 same-type candidates, radius 0.963 / 1.214 m; other types: 11 (21 toys); Bottle (11), Bottle (13), Bottle (6), Bottle
+Bottle (14) [Bottle/#6CC24A] at (2.315, 0.033, 1.125): 3 / 3 same-type candidates, radius 1.626 / 1.786 m; other types: 15 (55 toys); Bottle (14), Bottle (8), Bottle
+Bottle (15) [Bottle/#3CC8B4] at (-1.135, 0.033, 1.875): 3 / 3 same-type candidates, radius 1.725 / 1.877 m; other types: 15 (51 toys); Bottle (15), Bottle (7), Bottle
+Bottle (3) [Bottle/#3CC8B4] at (3.815, 0.033, -2.225): 3 / 4 same-type candidates, radius 1.228 / 1.434 m; other types: 9 (15 toys); Bottle (12), Bottle (3), Bottle
+Bottle (4) [Bottle/#3CC8B4] at (-2.176, 0.033, -1.180): 4 / 4 same-type candidates, radius 1.091 / 1.318 m; other types: 12 (27 toys); Bottle (11), Bottle (4), Bottle (9), Bottle
+Bottle (6) [Bottle/#6CC24A] at (-0.946, 0.033, -0.312): 4 / 5 same-type candidates, radius 1.164 / 1.379 m; other types: 9 (26 toys); Bottle (13), Bottle (6), Bottle (9), Bottle
+Bottle (7) [Bottle/#3CC8B4] at (-2.235, 0.033, 0.725): 2 / 4 same-type candidates, radius 1.523 / 1.693 m; other types: 15 (48 toys); Bottle (7), Bottle (9)
+Bottle (8) [Bottle/#3CC8B4] at (1.915, 0.033, 0.125): 3 / 3 same-type candidates, radius 1.348 / 1.538 m; other types: 13 (43 toys); Bottle (14), Bottle (8), Bottle
+Bottle (9) [Bottle/#4A90E2] at (-1.935, 0.033, -0.325): 5 / 7 same-type candidates, radius 1.246 / 1.449 m; other types: 12 (33 toys); Bottle (4), Bottle (6), Bottle (7), Bottle (9), Bottle
+Bottle [Bottle/#4A90E2] at (3.065, 0.033, -2.325): 3 / 3 same-type candidates, radius 1.053 / 1.287 m; other types: 11 (26 toys); Bottle (12), Bottle (3), Bottle
+Bottle [Bottle/#6CC24A] at (-0.185, 0.033, 2.625): 2 / 2 same-type candidates, radius 1.894 / 2.034 m; other types: 16 (44 toys); Bottle (15), Bottle
+Bottle [Bottle/#3CC8B4] at (2.510, 0.033, 0.462): 3 / 4 same-type candidates, radius 1.493 / 1.666 m; other types: 12 (46 toys); Bottle (14), Bottle (8), Bottle
+Bottle [Bottle/#3CC8B4] at (-1.405, 0.033, -1.059): 6 / 6 same-type candidates, radius 1.023 / 1.262 m; other types: 9 (18 toys); Bottle (11), Bottle (13), Bottle (4), Bottle (6), Bottle (9), Bottle
+Brick (1) [Brick/#F8D81C] at (-1.285, 0.033, -2.425): 3 / 8 same-type candidates, radius 0.725 / 1.036 m; other types: 7 (16 toys); Brick (1), Brick (10), Brick
+Brick (10) [Brick/#4A90E2] at (-1.885, 0.033, -2.175): 4 / 4 same-type candidates, radius 0.856 / 1.131 m; other types: 7 (16 toys); Brick (1), Brick (10), Brick (28), Brick
+Brick (11) [Brick/#F8D81C] at (-0.400, 0.033, -3.025): 6 / 7 same-type candidates, radius 0.533 / 0.912 m; other types: 3 (7 toys); Brick (11), Brick (18), Brick (26), Brick (29), Brick (35), Brick (5)
+Brick (12) [Brick/#A66BE8] at (1.918, 0.033, -2.123): 5 / 7 same-type candidates, radius 0.871 / 1.142 m; other types: 9 (17 toys); Brick (12), Brick (20), Brick (40), Brick, Brick
+Brick (13) [Brick/#F5A623] at (2.365, 0.033, 1.775): 6 / 7 same-type candidates, radius 1.788 / 1.935 m; other types: 15 (54 toys); Brick (13), Brick (22), Brick (25), Brick (27), Brick (6), Brick
+Brick (14) [Brick/#F8D81C] at (0.837, 0.033, -2.673): 3 / 7 same-type candidates, radius 0.628 / 0.971 m; other types: 5 (9 toys); Brick (14), Brick (7), Brick
+Brick (15) [Brick/#F8D81C] at (-2.535, 0.033, 1.425): 6 / 7 same-type candidates, radius 1.720 / 1.873 m; other types: 13 (45 toys); Brick (15), Brick (19), Brick (23), Brick (24), Brick (37), Brick
+Brick (16) [Brick/#E94B4B] at (-2.032, 0.033, -3.335): 4 / 5 same-type candidates, radius 0.721 / 1.033 m; other types: 6 (8 toys); Brick (16), Brick (28), Brick, Brick
+Brick (17) [Brick/#FF86B0] at (-2.935, 0.033, -0.875): 6 / 8 same-type candidates, radius 1.269 / 1.469 m; other types: 10 (27 toys); Brick (17), Brick (32), Brick (34), Brick (39), Brick (8), Brick
+Brick (18) [Brick/#4A90E2] at (-0.772, 0.033, -3.384): 5 / 9 same-type candidates, radius 0.509 / 0.898 m; other types: 1 (4 toys); Brick (18), Brick (29), Brick (30), Brick (35), Brick (5)
+Brick (19) [Brick/#FF86B0] at (-3.285, 0.033, 0.525): 9 / 9 same-type candidates, radius 1.610 / 1.772 m; other types: 12 (37 toys); Brick (15), Brick (17), Brick (19), Brick (24), Brick (34), Brick (37), Brick (39), Brick (8), Brick
+Brick (2) [Brick/#A66BE8] at (-3.085, 0.033, -2.175): 3 / 6 same-type candidates, radius 1.077 / 1.307 m; other types: 4 (14 toys); Brick (2), Brick (31), Brick (32)
+Brick (20) [Brick/#4A90E2] at (1.615, 0.033, -2.175): 5 / 9 same-type candidates, radius 0.815 / 1.101 m; other types: 8 (15 toys); Brick (12), Brick (20), Brick (40), Brick, Brick
+Brick (21) [Brick/#F8D81C] at (1.239, 0.033, 0.040): 5 / 5 same-type candidates, radius 1.269 / 1.469 m; other types: 11 (33 toys); Brick (21), Brick (22), Brick (25), Brick (3), Brick
+Brick (22) [Brick/#A66BE8] at (2.016, 0.033, 0.315): 5 / 6 same-type candidates, radius 1.403 / 1.586 m; other types: 13 (43 toys); Brick (21), Brick (22), Brick (25), Brick (27), Brick
+Brick (23) [Brick/#F5A623] at (-1.185, 0.033, 1.125): 4 / 4 same-type candidates, radius 1.536 / 1.705 m; other types: 12 (43 toys); Brick (15), Brick (23), Brick (3), Brick
+Brick (24) [Brick/#F8D81C] at (-3.235, 0.033, 0.675): 8 / 9 same-type candidates, radius 1.636 / 1.795 m; other types: 12 (37 toys); Brick (15), Brick (17), Brick (19), Brick (24), Brick (37), Brick (39), Brick (8), Brick
+Brick (25) [Brick/#F8D81C] at (1.315, 0.033, 1.025): 8 / 8 same-type candidates, radius 1.519 / 1.689 m; other types: 15 (49 toys); Brick (13), Brick (21), Brick (22), Brick (25), Brick (27), Brick (3), Brick (9), Brick
+Brick (26) [Brick/#E94B4B] at (-0.003, 0.033, -3.371): 2 / 6 same-type candidates, radius 0.467 / 0.875 m; other types: 3 (4 toys); Brick (26), Brick (35)
+Brick (27) [Brick/#FF86B0] at (1.862, 0.033, 1.495): 7 / 9 same-type candidates, radius 1.648 / 1.806 m; other types: 15 (52 toys); Brick (13), Brick (21), Brick (22), Brick (25), Brick (27), Brick (9), Brick
+Brick (28) [Brick/#4A90E2] at (-1.981, 0.033, -2.788): 5 / 7 same-type candidates, radius 0.775 / 1.072 m; other types: 7 (16 toys); Brick (10), Brick (16), Brick (28), Brick, Brick
+Brick (29) [Brick/#FF86B0] at (-0.552, 0.033, -3.132): 5 / 7 same-type candidates, radius 0.525 / 0.907 m; other types: 2 (6 toys); Brick (11), Brick (18), Brick (29), Brick (35), Brick (5)
+Brick (3) [Brick/#F5A623] at (0.215, 0.033, 0.625): 5 / 6 same-type candidates, radius 1.375 / 1.562 m; other types: 10 (33 toys); Brick (21), Brick (25), Brick (3), Brick (9), Brick
+Brick (30) [Brick/#4A90E2] at (-1.171, 0.033, -3.286): 5 / 10 same-type candidates, radius 0.573 / 0.936 m; other types: 3 (8 toys); Brick (18), Brick (30), Brick (5), Brick, Brick
+Brick (31) [Brick/#F8D81C] at (-3.435, 0.033, -2.875): 2 / 2 same-type candidates, radius 1.071 / 1.302 m; other types: 4 (10 toys); Brick (2), Brick (31)
+Brick (32) [Brick/#A66BE8] at (-2.835, 0.033, -1.475): 5 / 7 same-type candidates, radius 1.141 / 1.360 m; other types: 10 (21 toys); Brick (17), Brick (2), Brick (32), Brick (34), Brick
+Brick (33) [Brick/#F5A623] at (0.792, 0.033, -1.835): 2 / 6 same-type candidates, radius 0.796 / 1.087 m; other types: 8 (16 toys); Brick (33), Brick (4)
+Brick (34) [Brick/#F8D81C] at (-3.535, 0.033, -1.025): 7 / 7 same-type candidates, radius 1.348 / 1.538 m; other types: 8 (19 toys); Brick (17), Brick (2), Brick (32), Brick (34), Brick (39), Brick (8), Brick
+Brick (35) [Brick/#F8D81C] at (-0.428, 0.033, -3.372): 6 / 7 same-type candidates, radius 0.481 / 0.882 m; other types: 1 (4 toys); Brick (11), Brick (18), Brick (26), Brick (29), Brick (35), Brick (5)
+Brick (36) [Brick/#E94B4B] at (-0.285, 0.033, -1.575): 2 / 3 same-type candidates, radius 0.831 / 1.113 m; other types: 6 (18 toys); Brick (36), Brick (4)
+Brick (37) [Brick/#FF86B0] at (-3.535, 0.033, 2.075): 5 / 5 same-type candidates, radius 1.990 / 2.123 m; other types: 10 (29 toys); Brick (15), Brick (19), Brick (24), Brick (37), Brick
+Brick (38) [Brick/#4A90E2] at (3.765, 0.033, 0.425): 2 / 3 same-type candidates, radius 1.664 / 1.821 m; other types: 9 (28 toys); Brick (38), Brick
+Brick (39) [Brick/#FF86B0] at (-2.849, 0.033, -0.308): 8 / 8 same-type candidates, radius 1.370 / 1.557 m; other types: 12 (35 toys); Brick (17), Brick (19), Brick (24), Brick (32), Brick (34), Brick (39), Brick (8), Brick
+Brick (4) [Brick/#F8D81C] at (0.315, 0.033, -1.325): 4 / 4 same-type candidates, radius 0.891 / 1.158 m; other types: 9 (20 toys); Brick (33), Brick (36), Brick (4), Brick
+Brick (40) [Brick/#4A90E2] at (1.600, 0.033, -2.532): 6 / 7 same-type candidates, radius 0.750 / 1.053 m; other types: 6 (11 toys); Brick (12), Brick (20), Brick (40), Brick (7), Brick, Brick
+Brick (5) [Brick/#F8D81C] at (-0.738, 0.033, -3.020): 6 / 10 same-type candidates, radius 0.559 / 0.927 m; other types: 3 (7 toys); Brick (11), Brick (18), Brick (29), Brick (30), Brick (35), Brick (5)
+Brick (6) [Brick/#E94B4B] at (1.315, 0.033, 3.025): 5 / 5 same-type candidates, radius 2.029 / 2.160 m; other types: 15 (42 toys); Brick (13), Brick (25), Brick (27), Brick (6), Brick (9)
+Brick (7) [Brick/#FF86B0] at (1.086, 0.033, -3.021): 4 / 5 same-type candidates, radius 0.598 / 0.951 m; other types: 4 (7 toys); Brick (14), Brick (7), Brick, Brick
+Brick (8) [Brick/#4A90E2] at (-3.935, 0.033, -0.675): 7 / 8 same-type candidates, radius 1.485 / 1.659 m; other types: 9 (16 toys); Brick (17), Brick (19), Brick (32), Brick (34), Brick (39), Brick (8), Brick
+Brick (9) [Brick/#FF86B0] at (0.565, 0.033, 1.775): 5 / 6 same-type candidates, radius 1.678 / 1.834 m; other types: 14 (49 toys); Brick (25), Brick (27), Brick (3), Brick (6), Brick (9)
+Brick [Brick/#F8D81C] at (1.561, 0.033, -2.952): 4 / 7 same-type candidates, radius 0.679 / 1.004 m; other types: 4 (9 toys); Brick (40), Brick (7), Brick, Brick
+Brick [Brick/#A66BE8] at (-1.835, 0.033, 2.325): 4 / 4 same-type candidates, radius 1.880 / 2.021 m; other types: 13 (45 toys); Brick (15), Brick (23), Brick (37), Brick
+Brick [Brick/#F5A623] at (2.465, 0.033, -1.825): 4 / 5 same-type candidates, radius 1.014 / 1.255 m; other types: 11 (27 toys); Brick (12), Brick (20), Brick, Brick
+Brick [Brick/#F8D81C] at (-1.585, 0.033, -3.325): 4 / 8 same-type candidates, radius 0.636 / 0.976 m; other types: 3 (7 toys); Brick (16), Brick (30), Brick, Brick
+Brick [Brick/#F8D81C] at (2.865, 0.033, -2.425): 3 / 3 same-type candidates, radius 0.998 / 1.242 m; other types: 11 (25 toys); Brick (12), Brick, Brick
+Brick [Brick/#E94B4B] at (2.665, 0.033, 0.525): 7 / 7 same-type candidates, radius 1.526 / 1.696 m; other types: 11 (41 toys); Brick (13), Brick (21), Brick (22), Brick (25), Brick (27), Brick (38), Brick
+Brick [Brick/#FF86B0] at (0.508, 0.033, -0.575): 3 / 6 same-type candidates, radius 1.079 / 1.308 m; other types: 12 (28 toys); Brick (21), Brick (4), Brick
+Brick [Brick/#4A90E2] at (-2.535, 0.033, -0.475): 6 / 8 same-type candidates, radius 1.289 / 1.486 m; other types: 12 (34 toys); Brick (17), Brick (19), Brick (32), Brick (34), Brick (39), Brick
+Brick [Brick/#FF86B0] at (1.465, 0.033, -2.675): 6 / 7 same-type candidates, radius 0.706 / 1.023 m; other types: 5 (9 toys); Brick (14), Brick (20), Brick (40), Brick (7), Brick, Brick
+Brick [Brick/#4A90E2] at (-1.485, 0.033, -2.875): 5 / 10 same-type candidates, radius 0.678 / 1.003 m; other types: 4 (11 toys); Brick (1), Brick (28), Brick (30), Brick, Brick
+Car (1) [Car/#F8D81C] at (-2.735, 0.033, 1.275): 9 / 9 same-type candidates, radius 1.707 / 1.860 m; other types: 13 (40 toys); Car (1), Car (14), Car (15), Car (19), Car (2), Car (6), Car (7), Car, Car
+Car (10) [Car/#F8D81C] at (2.815, 0.033, 3.425): 3 / 3 same-type candidates, radius 2.235 / 2.354 m; other types: 12 (29 toys); Car (10), Car (11), Car (8)
+Car (11) [Car/#F8D81C] at (1.243, 0.033, 3.436): 2 / 3 same-type candidates, radius 2.133 / 2.257 m; other types: 15 (40 toys); Car (10), Car (11)
+Car (12) [Car/#6CC24A] at (-0.153, 0.033, -1.766): 4 / 5 same-type candidates, radius 0.784 / 1.078 m; other types: 6 (17 toys); Car (12), Car (13), Car (5), Car (9)
+Car (13) [Car/#F5A623] at (0.015, 0.033, -1.425): 3 / 4 same-type candidates, radius 0.863 / 1.137 m; other types: 7 (19 toys); Car (12), Car (13), Car (9)
+Car (14) [Car/#E94B4B] at (-1.580, 0.033, 2.019): 8 / 8 same-type candidates, radius 1.786 / 1.933 m; other types: 15 (44 toys); Car (1), Car (14), Car (15), Car (19), Car (2), Car (20), Car (7), Car
+Car (15) [Car/#F8D81C] at (-2.267, 0.033, 1.946): 10 / 10 same-type candidates, radius 1.820 / 1.965 m; other types: 13 (41 toys); Car (1), Car (14), Car (15), Car (19), Car (2), Car (20), Car (6), Car (7), Car, Car
+Car (16) [Car/#F8D81C] at (2.365, 0.033, -2.875): 4 / 4 same-type candidates, radius 0.838 / 1.118 m; other types: 5 (12 toys); Car (16), Car (3), Car (4), Car
+Car (17) [Car/#6CC24A] at (2.565, 0.033, -0.075): 3 / 3 same-type candidates, radius 1.379 / 1.565 m; other types: 11 (41 toys); Car (17), Car (18), Car
+Car (18) [Car/#F5A623] at (2.515, 0.033, -1.075): 2 / 2 same-type candidates, radius 1.163 / 1.378 m; other types: 11 (33 toys); Car (17), Car (18)
+Car (19) [Car/#E94B4B] at (-2.485, 0.033, 1.675): 10 / 10 same-type candidates, radius 1.775 / 1.923 m; other types: 13 (40 toys); Car (1), Car (14), Car (15), Car (19), Car (2), Car (20), Car (6), Car (7), Car, Car
+Car (2) [Car/#6CC24A] at (-2.778, 0.033, 2.912): 10 / 10 same-type candidates, radius 2.105 / 2.231 m; other types: 9 (26 toys); Car (1), Car (14), Car (15), Car (19), Car (2), Car (20), Car (6), Car (7), Car, Car
+Car (20) [Car/#F8D81C] at (-2.851, 0.033, 3.213): 8 / 8 same-type candidates, radius 2.186 / 2.308 m; other types: 9 (24 toys); Car (1), Car (14), Car (15), Car (19), Car (2), Car (20), Car (6), Car
+Car (3) [Car/#F5A623] at (3.115, 0.033, -3.175): 3 / 3 same-type candidates, radius 0.971 / 1.221 m; other types: 7 (13 toys); Car (16), Car (3), Car
+Car (4) [Car/#E94B4B] at (1.836, 0.033, -2.353): 2 / 2 same-type candidates, radius 0.817 / 1.102 m; other types: 7 (20 toys); Car (16), Car (4)
+Car (5) [Car/#F8D81C] at (-0.778, 0.033, -2.209): 3 / 4 same-type candidates, radius 0.715 / 1.029 m; other types: 7 (12 toys); Car (5), Car (9), Car
+Car (6) [Car/#F8D81C] at (-3.885, 0.033, 2.175): 9 / 9 same-type candidates, radius 2.058 / 2.187 m; other types: 9 (20 toys); Car (1), Car (15), Car (19), Car (2), Car (20), Car (6), Car (7), Car, Car
+Car (7) [Car/#6CC24A] at (-2.598, 0.033, 0.894): 7 / 7 same-type candidates, radius 1.603 / 1.765 m; other types: 14 (44 toys); Car (1), Car (14), Car (15), Car (19), Car (7), Car, Car
+Car (8) [Car/#F5A623] at (2.665, 0.033, 1.825): 3 / 4 same-type candidates, radius 1.830 / 1.974 m; other types: 15 (54 toys); Car (10), Car (8), Car
+Car (9) [Car/#E94B4B] at (-0.146, 0.033, -2.156): 3 / 4 same-type candidates, radius 0.696 / 1.016 m; other types: 8 (13 toys); Car (12), Car (5), Car (9)
+Car [Car/#6CC24A] at (-1.114, 0.033, -1.773): 2 / 4 same-type candidates, radius 0.837 / 1.117 m; other types: 9 (17 toys); Car (5), Car
+Car [Car/#F5A623] at (-3.130, 0.033, 0.856): 7 / 7 same-type candidates, radius 1.661 / 1.818 m; other types: 14 (39 toys); Car (1), Car (15), Car (19), Car (6), Car (7), Car, Car
+Car [Car/#E94B4B] at (2.902, 0.033, -2.858): 3 / 4 same-type candidates, radius 0.953 / 1.207 m; other types: 10 (19 toys); Car (16), Car (3), Car
+Car [Car/#F8D81C] at (2.459, 0.033, 0.864): 3 / 3 same-type candidates, radius 1.580 / 1.744 m; other types: 15 (52 toys); Car (17), Car (8), Car
+Car [Car/#F8D81C] at (-3.028, 0.033, 2.100): 10 / 10 same-type candidates, radius 1.935 / 2.071 m; other types: 11 (35 toys); Car (1), Car (14), Car (15), Car (19), Car (2), Car (20), Car (6), Car (7), Car, Car
+Crayons (1) [Crayons/#6CC24A] at (-0.502, 0.032, -1.965): 2 / 4 same-type candidates, radius 0.747 / 1.051 m; other types: 7 (15 toys); Crayons (1), Crayons (4)
+Crayons (10) [Crayons/#FF86B0] at (1.212, 0.032, 1.213): 3 / 4 same-type candidates, radius 1.563 / 1.729 m; other types: 15 (57 toys); Crayons (10), Crayons (5), Crayons (7)
+Crayons (11) [Crayons/#F8D81C] at (0.626, 0.032, -1.274): 4 / 4 same-type candidates, radius 0.912 / 1.175 m; other types: 10 (19 toys); Crayons (11), Crayons (4), Crayons (6), Crayons
+Crayons (2) [Crayons/#4A90E2] at (0.909, 0.032, -2.886): 2 / 3 same-type candidates, radius 0.599 / 0.952 m; other types: 4 (9 toys); Crayons (2), Crayons (8)
+Crayons (3) [Crayons/#4A90E2] at (1.376, 0.032, -3.329): 2 / 3 same-type candidates, radius 0.600 / 0.953 m; other types: 4 (5 toys); Crayons (3), Crayons (8)
+Crayons (4) [Crayons/#6CC24A] at (0.136, 0.032, -1.737): 5 / 5 same-type candidates, radius 0.786 / 1.079 m; other types: 7 (17 toys); Crayons (1), Crayons (11), Crayons (4), Crayons (6), Crayons
+Crayons (5) [Crayons/#FF86B0] at (0.486, 0.032, -0.067): 3 / 4 same-type candidates, radius 1.207 / 1.415 m; other types: 11 (30 toys); Crayons (5), Crayons (6), Crayons (9)
+Crayons (6) [Crayons/#6CC24A] at (0.097, 0.032, -1.125): 5 / 7 same-type candidates, radius 0.938 / 1.195 m; other types: 9 (20 toys); Crayons (11), Crayons (4), Crayons (6), Crayons (9), Crayons
+Crayons (7) [Crayons/#4A90E2] at (1.511, 0.032, 2.602): 3 / 3 same-type candidates, radius 1.937 / 2.073 m; other types: 15 (52 toys); Crayons (10), Crayons (7), Crayons
+Crayons (8) [Crayons/#E94B4B] at (1.128, 0.032, -3.281): 3 / 3 same-type candidates, radius 0.565 / 0.931 m; other types: 4 (5 toys); Crayons (2), Crayons (3), Crayons (8)
+Crayons (9) [Crayons/#F5A623] at (-0.238, 0.032, -0.367): 3 / 4 same-type candidates, radius 1.122 / 1.344 m; other types: 11 (29 toys); Crayons (5), Crayons (6), Crayons (9)
+Crayons [Crayons/#A66BE8] at (0.110, 0.032, 2.522): 3 / 3 same-type candidates, radius 1.865 / 2.006 m; other types: 16 (46 toys); Crayons (10), Crayons (7), Crayons
+Crayons [Crayons/#F5A623] at (0.438, 0.032, -1.558): 4 / 5 same-type candidates, radius 0.841 / 1.120 m; other types: 8 (18 toys); Crayons (11), Crayons (4), Crayons (6), Crayons
+Cup (1) [Cup/#E94B4B] at (-1.340, 0.033, 0.857): 2 / 4 same-type candidates, radius 1.477 / 1.652 m; other types: 13 (38 toys); Cup (1), Cup (2)
+Cup (10) [Cup/#FF86B0] at (3.485, 0.033, -0.889): 2 / 3 same-type candidates, radius 1.360 / 1.549 m; other types: 8 (24 toys); Cup (10), Cup (16)
+Cup (11) [Cup/#4A90E2] at (0.851, 0.033, -3.179): 2 / 5 same-type candidates, radius 0.544 / 0.918 m; other types: 3 (5 toys); Cup (11), Cup
+Cup (12) [Cup/#F5A623] at (0.208, 0.033, -3.292): 3 / 5 same-type candidates, radius 0.482 / 0.883 m; other types: 3 (3 toys); Cup (12), Cup (5), Cup
+Cup (13) [Cup/#E94B4B] at (1.837, 0.033, 2.269): 2 / 2 same-type candidates, radius 1.870 / 2.011 m; other types: 15 (54 toys); Cup (13), Cup (3)
+Cup (14) [Cup/#FF86B0] at (0.208, 0.033, 0.845): 2 / 3 same-type candidates, radius 1.439 / 1.618 m; other types: 12 (40 toys); Cup (14), Cup (3)
+Cup (15) [Cup/#4A90E2] at (-1.457, 0.033, -1.838): 2 / 2 same-type candidates, radius 0.858 / 1.133 m; other types: 9 (19 toys); Cup (15), Cup (7)
+Cup (16) [Cup/#F5A623] at (2.581, 0.033, -1.379): 3 / 3 same-type candidates, radius 1.120 / 1.343 m; other types: 10 (32 toys); Cup (10), Cup (16), Cup (4)
+Cup (2) [Cup/#FF86B0] at (-1.924, 0.033, 0.800): 3 / 3 same-type candidates, radius 1.504 / 1.676 m; other types: 15 (48 toys); Cup (1), Cup (2), Cup
+Cup (3) [Cup/#4A90E2] at (0.676, 0.033, 2.000): 3 / 3 same-type candidates, radius 1.746 / 1.896 m; other types: 15 (52 toys); Cup (13), Cup (14), Cup (3)
+Cup (4) [Cup/#F5A623] at (2.268, 0.033, -1.705): 2 / 2 same-type candidates, radius 0.996 / 1.241 m; other types: 11 (30 toys); Cup (16), Cup (4)
+Cup (5) [Cup/#E94B4B] at (0.327, 0.033, -2.961): 4 / 6 same-type candidates, radius 0.545 / 0.919 m; other types: 3 (4 toys); Cup (12), Cup (5), Cup (6), Cup
+Cup (6) [Cup/#FF86B0] at (0.591, 0.033, -2.613): 4 / 6 same-type candidates, radius 0.621 / 0.966 m; other types: 6 (7 toys); Cup (5), Cup (6), Cup (9), Cup
+Cup (7) [Cup/#4A90E2] at (-1.626, 0.033, -2.153): 2 / 2 same-type candidates, radius 0.826 / 1.109 m; other types: 9 (20 toys); Cup (15), Cup (7)
+Cup (8) [Cup/#F5A623] at (-3.168, 0.033, -0.608): 3 / 3 same-type candidates, radius 1.357 / 1.545 m; other types: 10 (34 toys); Cup (8), Cup, Cup
+Cup (9) [Cup/#E94B4B] at (0.464, 0.033, -2.324): 3 / 6 same-type candidates, radius 0.669 / 0.997 m; other types: 7 (13 toys); Cup (5), Cup (6), Cup (9)
+Cup [Cup/#E94B4B] at (0.600, 0.033, -3.043): 5 / 6 same-type candidates, radius 0.545 / 0.919 m; other types: 3 (4 toys); Cup (11), Cup (12), Cup (5), Cup (6), Cup
+Cup [Cup/#4A90E2] at (-3.882, 0.033, -0.951): 2 / 2 same-type candidates, radius 1.432 / 1.612 m; other types: 8 (17 toys); Cup (8), Cup
+Cup [Cup/#F5A623] at (-2.443, 0.033, -0.205): 3 / 4 same-type candidates, radius 1.341 / 1.532 m; other types: 13 (41 toys); Cup (2), Cup (8), Cup
+Domino [Domino/#222222] at (3.665, 0.068, -2.275): 2 / 3 same-type candidates, radius 1.188 / 1.400 m; other types: 10 (18 toys); Domino, Domino
+Domino [Domino/#FFFFFF] at (-2.335, 0.068, -1.225): 2 / 3 same-type candidates, radius 1.105 / 1.330 m; other types: 12 (30 toys); Domino, Domino
+Domino [Domino/#222222] at (-1.375, 0.068, -2.922): 4 / 6 same-type candidates, radius 0.654 / 0.987 m; other types: 4 (14 toys); Domino, Domino, Domino, Domino
+Domino [Domino/#FFFFFF] at (0.488, 0.068, -2.730): 2 / 3 same-type candidates, radius 0.591 / 0.947 m; other types: 4 (8 toys); Domino, Domino
+Domino [Domino/#222222] at (0.265, 0.068, -2.275): 3 / 3 same-type candidates, radius 0.673 / 1.000 m; other types: 6 (11 toys); Domino, Domino, Domino
+Domino [Domino/#FFFFFF] at (1.415, 0.068, 1.375): 3 / 3 same-type candidates, radius 1.613 / 1.774 m; other types: 16 (57 toys); Domino, Domino, Domino
+Dominos (2) [Dominos/#222222] at (-3.385, 0.033, -0.725): 2 / 2 same-type candidates, radius 1.375 / 1.561 m; other types: 10 (28 toys); Dominos (2), Dominos
+Dominos (3) [Dominos/#222222] at (3.865, 0.033, 2.125): 2 / 2 same-type candidates, radius 2.044 / 2.174 m; other types: 12 (29 toys); Dominos (3), Dominos (7)
+Domino [Domino/#222222] at (-1.395, 0.068, -3.070): 4 / 6 same-type candidates, radius 0.635 / 0.975 m; other types: 3 (10 toys); Domino, Domino, Domino, Domino
+Domino [Domino/#FFFFFF] at (0.715, 0.068, -1.975): 2 / 3 same-type candidates, radius 0.760 / 1.061 m; other types: 8 (16 toys); Domino, Domino
+Domino [Domino/#222222] at (-2.635, 0.068, 1.875): 2 / 2 same-type candidates, radius 1.839 / 1.982 m; other types: 12 (48 toys); Domino, Domino
+Domino [Domino/#FFFFFF] at (1.565, 0.068, 3.375): 4 / 5 same-type candidates, radius 2.132 / 2.257 m; other types: 14 (35 toys); Domino, Domino, Domino, Domino
+Domino [Domino/#222222] at (3.015, 0.068, 2.875): 5 / 6 same-type candidates, radius 2.119 / 2.245 m; other types: 13 (33 toys); Domino, Domino, Domino, Domino, Domino
+Domino [Domino/#FFFFFF] at (3.915, 0.068, 0.975): 2 / 2 same-type candidates, radius 1.801 / 1.947 m; other types: 10 (28 toys); Domino, Domino
+Domino [Domino/#222222] at (3.434, 0.068, -3.469): 2 / 3 same-type candidates, radius 1.026 / 1.265 m; other types: 4 (9 toys); Domino, Domino
+Domino [Domino/#FFFFFF] at (-1.085, 0.068, -2.225): 3 / 6 same-type candidates, radius 0.740 / 1.046 m; other types: 9 (16 toys); Domino, Domino, Domino
+Domino [Domino/#222222] at (-1.385, 0.068, -2.625): 6 / 6 same-type candidates, radius 0.703 / 1.020 m; other types: 6 (14 toys); Domino, Domino, Domino, Domino, Domino, Domino
+Domino [Domino/#FFFFFF] at (-1.535, 0.068, 2.775): 2 / 2 same-type candidates, radius 1.976 / 2.110 m; other types: 14 (46 toys); Domino, Domino
+Domino [Domino/#222222] at (-1.135, 0.068, -0.275): 2 / 2 same-type candidates, radius 1.185 / 1.397 m; other types: 10 (30 toys); Domino, Domino
+Domino [Domino/#FFFFFF] at (-1.048, 0.068, -2.664): 5 / 6 same-type candidates, radius 0.652 / 0.986 m; other types: 6 (13 toys); Domino, Domino, Domino, Domino, Domino
+Dominos (6) [Dominos/#222222] at (2.815, 0.033, -2.125): 2 / 2 same-type candidates, radius 1.030 / 1.269 m; other types: 12 (27 toys); Dominos (6), Dominos
+Dominos (7) [Dominos/#222222] at (2.415, 0.033, 2.275): 2 / 2 same-type candidates, radius 1.915 / 2.053 m; other types: 15 (51 toys); Dominos (3), Dominos (7)
+Domino [Domino/#222222] at (2.015, 0.068, 2.375): 5 / 5 same-type candidates, radius 1.906 / 2.045 m; other types: 15 (49 toys); Domino, Domino, Domino, Domino, Domino
+Domino [Domino/#FFFFFF] at (-1.834, 0.068, -2.319): 4 / 6 same-type candidates, radius 0.823 / 1.107 m; other types: 7 (15 toys); Domino, Domino, Domino, Domino
+Domino [Domino/#222222] at (2.765, 0.068, 1.575): 5 / 5 same-type candidates, radius 1.781 / 1.929 m; other types: 14 (49 toys); Domino, Domino, Domino, Domino, Domino
+Domino [Domino/#FFFFFF] at (-0.285, 0.068, -0.175): 2 / 2 same-type candidates, radius 1.173 / 1.387 m; other types: 11 (32 toys); Domino, Domino
+Domino [Domino/#222222] at (-3.235, 0.068, -0.825): 2 / 2 same-type candidates, radius 1.330 / 1.522 m; other types: 10 (28 toys); Domino, Domino
+Domino [Domino/#FFFFFF] at (3.365, 0.068, -3.075): 3 / 3 same-type candidates, radius 1.037 / 1.274 m; other types: 9 (17 toys); Domino, Domino, Domino
+Dominos [Dominos/#222222] at (-2.385, 0.033, -0.625): 2 / 2 same-type candidates, radius 1.236 / 1.441 m; other types: 12 (34 toys); Dominos (2), Dominos
+Dominos [Dominos/#222222] at (2.365, 0.033, -1.525): 2 / 2 same-type candidates, radius 1.052 / 1.286 m; other types: 11 (31 toys); Dominos (6), Dominos
+Duck (1) [Duck/#FFD43B] at (2.077, 0.033, -0.507): 7 / 7 same-type candidates, radius 1.223 / 1.429 m; other types: 12 (31 toys); Duck (1), Duck (12), Duck (2), Duck (3), Duck (9), Duck, Duck
+Duck (10) [Duck/#FFD43B] at (2.518, 0.033, 1.371): 5 / 6 same-type candidates, radius 1.708 / 1.861 m; other types: 15 (54 toys); Duck (10), Duck (11), Duck (2), Duck (3), Duck (9)
+Duck (11) [Duck/#FFD43B] at (1.255, 0.033, 1.596): 3 / 4 same-type candidates, radius 1.660 / 1.817 m; other types: 16 (58 toys); Duck (10), Duck (11), Duck (9)
+Duck (12) [Duck/#FFD43B] at (1.487, 0.038, -1.015): 3 / 3 same-type candidates, radius 1.040 / 1.276 m; other types: 10 (22 toys); Duck (1), Duck (12), Duck (6)
+Duck (2) [Duck/#FFD43B] at (2.215, 0.033, 0.183): 7 / 8 same-type candidates, radius 1.392 / 1.576 m; other types: 11 (37 toys); Duck (1), Duck (10), Duck (2), Duck (3), Duck (9), Duck, Duck
+Duck (3) [Duck/#FFD43B] at (2.782, 0.033, 0.283): 7 / 8 same-type candidates, radius 1.486 / 1.660 m; other types: 12 (39 toys); Duck (1), Duck (10), Duck (2), Duck (3), Duck (9), Duck, Duck
+Duck (4) [Duck/#FFD43B] at (1.617, 0.033, -3.249): 2 / 2 same-type candidates, radius 0.652 / 0.986 m; other types: 3 (7 toys); Duck (4), Duck (7)
+Duck (5) [Duck/#FFD43B] at (3.500, 0.033, -2.199): 2 / 2 same-type candidates, radius 1.161 / 1.376 m; other types: 10 (21 toys); Duck (5), Duck
+Duck (6) [Duck/#FFD43B] at (1.417, 0.033, -1.810): 2 / 3 same-type candidates, radius 0.860 / 1.135 m; other types: 8 (16 toys); Duck (12), Duck (6)
+Duck (7) [Duck/#FFD43B] at (1.797, 0.033, -2.777): 2 / 4 same-type candidates, radius 0.742 / 1.048 m; other types: 5 (13 toys); Duck (4), Duck (7)
+Duck (8) [Duck/#FFD43B] at (3.912, 0.033, -0.829): 4 / 5 same-type candidates, radius 1.455 / 1.633 m; other types: 7 (14 toys); Duck (5), Duck (8), Duck, Duck
+Duck (9) [Duck/#FFD43B] at (1.674, 0.033, 0.475): 7 / 8 same-type candidates, radius 1.408 / 1.591 m; other types: 12 (41 toys); Duck (1), Duck (10), Duck (11), Duck (2), Duck (3), Duck (9), Duck
+Duck [Duck/#FFD43B] at (2.597, 0.033, -2.163): 2 / 3 same-type candidates, radius 0.984 / 1.231 m; other types: 11 (27 toys); Duck (5), Duck
+Duck [Duck/#FFD43B] at (2.869, 0.033, -0.772): 6 / 8 same-type candidates, radius 1.278 / 1.477 m; other types: 11 (26 toys); Duck (1), Duck (2), Duck (3), Duck (8), Duck, Duck
+Duck [Duck/#FFD43B] at (2.674, 0.033, -0.460): 6 / 8 same-type candidates, radius 1.311 / 1.505 m; other types: 12 (33 toys); Duck (1), Duck (2), Duck (3), Duck (8), Duck, Duck
+Flashlight (1) [Flashlight/#6CC24A] at (-0.956, 0.028, 2.111): 8 / 8 same-type candidates, radius 1.784 / 1.931 m; other types: 15 (43 toys); Flashlight (1), Flashlight (10), Flashlight (3), Flashlight (4), Flashlight (7), Flashlight (9), Flashlight, Flashlight
+Flashlight (10) [Flashlight/#6CC24A] at (-0.299, 0.028, 1.553): 8 / 8 same-type candidates, radius 1.624 / 1.785 m; other types: 14 (40 toys); Flashlight (1), Flashlight (10), Flashlight (3), Flashlight (4), Flashlight (5), Flashlight (7), Flashlight (9), Flashlight
+Flashlight (11) [Flashlight/#A66BE8] at (0.999, 0.028, -1.638): 3 / 3 same-type candidates, radius 0.856 / 1.131 m; other types: 8 (17 toys); Flashlight (11), Flashlight (2), Flashlight (8)
+Flashlight (12) [Flashlight/#4A90E2] at (1.651, 0.028, -0.714): 3 / 4 same-type candidates, radius 1.126 / 1.348 m; other types: 12 (26 toys); Flashlight (12), Flashlight (2), Flashlight (8)
+Flashlight (2) [Flashlight/#A66BE8] at (0.985, 0.028, -1.251): 4 / 4 same-type candidates, radius 0.951 / 1.205 m; other types: 9 (18 toys); Flashlight (11), Flashlight (12), Flashlight (2), Flashlight (8)
+Flashlight (3) [Flashlight/#4A90E2] at (0.371, 0.028, 1.572): 7 / 7 same-type candidates, radius 1.631 / 1.791 m; other types: 14 (44 toys); Flashlight (1), Flashlight (10), Flashlight (3), Flashlight (5), Flashlight (7), Flashlight (9), Flashlight
+Flashlight (4) [Flashlight/#6CC24A] at (-1.334, 0.028, 2.166): 7 / 7 same-type candidates, radius 1.819 / 1.964 m; other types: 15 (46 toys); Flashlight (1), Flashlight (10), Flashlight (3), Flashlight (4), Flashlight (9), Flashlight, Flashlight
+Flashlight (5) [Flashlight/#A66BE8] at (0.652, 0.028, 0.688): 3 / 4 same-type candidates, radius 1.407 / 1.590 m; other types: 13 (43 toys); Flashlight (10), Flashlight (3), Flashlight (5)
+Flashlight (6) [Flashlight/#4A90E2] at (2.149, 0.028, 2.005): 4 / 6 same-type candidates, radius 1.827 / 1.971 m; other types: 15 (54 toys); Flashlight (3), Flashlight (6), Flashlight (7), Flashlight
+Flashlight (7) [Flashlight/#6CC24A] at (0.711, 0.028, 2.322): 9 / 9 same-type candidates, radius 1.822 / 1.966 m; other types: 16 (44 toys); Flashlight (1), Flashlight (10), Flashlight (3), Flashlight (5), Flashlight (6), Flashlight (7), Flashlight (9), Flashlight, Flashlight
+Flashlight (8) [Flashlight/#A66BE8] at (1.704, 0.028, -1.389): 4 / 4 same-type candidates, radius 0.975 / 1.224 m; other types: 10 (21 toys); Flashlight (11), Flashlight (12), Flashlight (2), Flashlight (8)
+Flashlight (9) [Flashlight/#4A90E2] at (0.136, 0.083, 3.002): 8 / 8 same-type candidates, radius 1.981 / 2.115 m; other types: 16 (37 toys); Flashlight (1), Flashlight (10), Flashlight (3), Flashlight (4), Flashlight (7), Flashlight (9), Flashlight, Flashlight
+Flashlight [Flashlight/#6CC24A] at (-2.260, 0.028, 1.337): 3 / 3 same-type candidates, radius 1.664 / 1.821 m; other types: 14 (51 toys); Flashlight (1), Flashlight (4), Flashlight
+Flashlight [Flashlight/#A66BE8] at (1.468, 0.028, 3.136): 6 / 6 same-type candidates, radius 2.075 / 2.203 m; other types: 15 (41 toys); Flashlight (3), Flashlight (6), Flashlight (7), Flashlight (9), Flashlight, Flashlight
+Flashlight [Flashlight/#4A90E2] at (0.272, 0.028, 2.206): 9 / 10 same-type candidates, radius 1.778 / 1.926 m; other types: 16 (41 toys); Flashlight (1), Flashlight (10), Flashlight (3), Flashlight (4), Flashlight (5), Flashlight (7), Flashlight (9), Flashlight, Flashlight
+Plate (1) [Plate/#3CC8B4] at (1.065, 0.033, 0.385): 3 / 4 same-type candidates, radius 1.343 / 1.534 m; other types: 13 (38 toys); Plate (1), Plate (2), Plate (7)
+Plate (10) [Plate/#3CC8B4] at (2.965, 0.033, 2.225): 3 / 3 same-type candidates, radius 1.957 / 2.093 m; other types: 14 (45 toys); Plate (10), Plate (3), Plate (5)
+Plate (11) [Plate/#F5A623] at (-1.908, 0.033, 1.688): 4 / 4 same-type candidates, radius 1.726 / 1.878 m; other types: 13 (48 toys); Plate (11), Plate (9), Plate, Plate
+Plate (12) [Plate/#F5A623] at (-1.545, 0.033, -0.761): 2 / 2 same-type candidates, radius 1.105 / 1.330 m; other types: 11 (29 toys); Plate (12), Plate
+Plate (2) [Plate/#F5A623] at (0.165, 0.033, -0.125): 4 / 4 same-type candidates, radius 1.184 / 1.396 m; other types: 11 (27 toys); Plate (1), Plate (2), Plate (4), Plate
+Plate (3) [Plate/#F5A623] at (2.865, 0.033, 0.825): 3 / 4 same-type candidates, radius 1.619 / 1.780 m; other types: 13 (46 toys); Plate (10), Plate (3), Plate (7)
+Plate (4) [Plate/#3CC8B4] at (-0.034, 0.033, -0.671): 3 / 3 same-type candidates, radius 1.047 / 1.282 m; other types: 10 (25 toys); Plate (2), Plate (4), Plate
+Plate (5) [Plate/#F5A623] at (1.602, 0.033, 1.873): 4 / 5 same-type candidates, radius 1.750 / 1.900 m; other types: 16 (58 toys); Plate (1), Plate (10), Plate (3), Plate (5)
+Plate (6) [Plate/#F5A623] at (0.165, 0.033, -2.575): 2 / 2 same-type candidates, radius 0.608 / 0.958 m; other types: 4 (9 toys); Plate (6), Plate (8)
+Plate (7) [Plate/#3CC8B4] at (1.548, 0.033, 0.108): 2 / 4 same-type candidates, radius 1.310 / 1.504 m; other types: 12 (41 toys); Plate (1), Plate (7)
+Plate (8) [Plate/#F5A623] at (-0.035, 0.033, -3.025): 2 / 2 same-type candidates, radius 0.522 / 0.905 m; other types: 3 (7 toys); Plate (6), Plate (8)
+Plate (9) [Plate/#F5A623] at (-1.594, 0.033, 1.153): 3 / 3 same-type candidates, radius 1.569 / 1.735 m; other types: 13 (45 toys); Plate (11), Plate (9), Plate
+Plate [Plate/#3CC8B4] at (-0.541, 0.033, 2.277): 3 / 3 same-type candidates, radius 1.808 / 1.954 m; other types: 15 (43 toys); Plate (11), Plate (9), Plate
+Plate [Plate/#F5A623] at (-0.784, 0.033, -0.724): 3 / 4 same-type candidates, radius 1.055 / 1.288 m; other types: 9 (23 toys); Plate (12), Plate (4), Plate
+Plate [Plate/#F5A623] at (-2.821, 0.033, 2.453): 3 / 3 same-type candidates, radius 1.997 / 2.130 m; other types: 11 (41 toys); Plate (11), Plate (9), Plate
+Robot (1) [Robot/#F8D81C] at (-1.212, 0.033, -0.803): 2 / 2 same-type candidates, radius 1.065 / 1.297 m; other types: 9 (26 toys); Robot (1), Robot (10)
+Robot (10) [Robot/#F8D81C] at (-1.886, 0.033, -0.628): 3 / 4 same-type candidates, radius 1.172 / 1.386 m; other types: 12 (33 toys); Robot (1), Robot (10), Robot (12)
+Robot (11) [Robot/#E94B4B] at (-3.627, 0.033, -0.567): 3 / 3 same-type candidates, radius 1.448 / 1.626 m; other types: 9 (23 toys); Robot (11), Robot (12), Robot (2)
+Robot (12) [Robot/#3CC8B4] at (-2.683, 0.033, -0.028): 4 / 4 same-type candidates, radius 1.406 / 1.588 m; other types: 14 (42 toys); Robot (10), Robot (11), Robot (12), Robot (2)
+Robot (2) [Robot/#E94B4B] at (-3.071, 0.033, -1.018): 4 / 4 same-type candidates, radius 1.265 / 1.466 m; other types: 10 (28 toys); Robot (10), Robot (11), Robot (12), Robot (2)
+Robot (3) [Robot/#3CC8B4] at (2.162, 0.033, -2.176): 4 / 5 same-type candidates, radius 0.902 / 1.166 m; other types: 9 (22 toys); Robot (3), Robot (4), Robot (5), Robot
+Robot (4) [Robot/#F8D81C] at (2.208, 0.033, -1.385): 5 / 5 same-type candidates, radius 1.054 / 1.288 m; other types: 11 (29 toys); Robot (3), Robot (4), Robot (5), Robot (7), Robot
+Robot (5) [Robot/#E94B4B] at (2.399, 0.033, -2.351): 4 / 5 same-type candidates, radius 0.916 / 1.178 m; other types: 10 (24 toys); Robot (3), Robot (5), Robot (9), Robot
+Robot (6) [Robot/#3CC8B4] at (-0.032, 0.033, 2.826): 2 / 2 same-type candidates, radius 1.946 / 2.082 m; other types: 16 (44 toys); Robot (6), Robot (8)
+Robot (7) [Robot/#F8D81C] at (2.462, 0.033, -0.838): 3 / 4 same-type candidates, radius 1.203 / 1.412 m; other types: 11 (34 toys); Robot (4), Robot (7), Robot
+Robot (8) [Robot/#E94B4B] at (1.118, 0.033, 2.223): 2 / 2 same-type candidates, radius 1.813 / 1.958 m; other types: 16 (56 toys); Robot (6), Robot (8)
+Robot (9) [Robot/#3CC8B4] at (3.232, 0.033, -2.284): 4 / 4 same-type candidates, radius 1.094 / 1.320 m; other types: 10 (22 toys); Robot (3), Robot (5), Robot (9), Robot
+Robot [Robot/#F8D81C] at (3.462, 0.033, 2.126): 2 / 2 same-type candidates, radius 1.992 / 2.125 m; other types: 13 (36 toys); Robot, Robot
+Robot [Robot/#E94B4B] at (2.713, 0.033, -1.672): 6 / 6 same-type candidates, radius 1.085 / 1.313 m; other types: 11 (27 toys); Robot (3), Robot (4), Robot (5), Robot (7), Robot (9), Robot
+Robot [Robot/#3CC8B4] at (3.862, 0.033, 0.775): 2 / 2 same-type candidates, radius 1.752 / 1.901 m; other types: 11 (28 toys); Robot, Robot
+Sphere (10) [Sphere/#E94B4B] at (-2.009, 0.169, 0.129): 6 / 6 same-type candidates, radius 1.359 / 1.547 m; other types: 15 (40 toys); Sphere (10), Sphere (18), Sphere (21), Sphere (23), Sphere, Sphere
+Sphere (11) [Sphere/#FF86B0] at (2.215, 0.144, 0.575): 4 / 4 same-type candidates, radius 1.485 / 1.659 m; other types: 13 (46 toys); Sphere (11), Sphere (12), Sphere (16), Sphere (17)
+Sphere (12) [Sphere/#F5A623] at (1.865, 0.131, -0.175): 4 / 4 same-type candidates, radius 1.273 / 1.472 m; other types: 11 (35 toys); Sphere (11), Sphere (12), Sphere (16), Sphere (26)
+Sphere (13) [Sphere/#3CC8B4] at (1.265, 0.103, 2.675): 3 / 4 same-type candidates, radius 1.937 / 2.073 m; other types: 16 (55 toys); Sphere (13), Sphere (28), Sphere (7)
+Sphere (14) [Sphere/#4A90E2] at (-2.690, 0.166, -2.400): 5 / 5 same-type candidates, radius 0.966 / 1.217 m; other types: 5 (17 toys); Sphere (14), Sphere (15), Sphere (6), Sphere, Sphere
+Sphere (15) [Sphere/#E94B4B] at (-2.540, 0.134, -3.234): 3 / 5 same-type candidates, radius 0.837 / 1.117 m; other types: 4 (7 toys); Sphere (15), Sphere, Sphere
+Sphere (16) [Sphere/#FF86B0] at (1.315, 0.135, 0.675): 3 / 3 same-type candidates, radius 1.431 / 1.611 m; other types: 14 (49 toys); Sphere (11), Sphere (12), Sphere (16)
+Sphere (17) [Sphere/#E94B4B] at (3.415, 0.169, 0.675): 2 / 3 same-type candidates, radius 1.662 / 1.819 m; other types: 13 (40 toys); Sphere (11), Sphere (17)
+Sphere (18) [Sphere/#FF86B0] at (-2.006, 0.144, 1.163): 4 / 4 same-type candidates, radius 1.605 / 1.768 m; other types: 14 (48 toys); Sphere (10), Sphere (18), Sphere (19), Sphere (23)
+Sphere (19) [Sphere/#F5A623] at (-2.535, 0.131, 2.175): 2 / 2 same-type candidates, radius 1.901 / 2.040 m; other types: 11 (47 toys); Sphere (18), Sphere (19)
+Sphere (20) [Sphere/#3CC8B4] at (1.615, 0.103, -2.381): 3 / 6 same-type candidates, radius 0.778 / 1.074 m; other types: 6 (12 toys); Sphere (20), Sphere (4), Sphere (9)
+Sphere (21) [Sphere/#4A90E2] at (-2.185, 0.166, -0.875): 4 / 4 same-type candidates, radius 1.156 / 1.372 m; other types: 12 (32 toys); Sphere (10), Sphere (21), Sphere, Sphere
+Sphere (22) [Sphere/#E94B4B] at (-1.335, 0.134, -2.125): 2 / 2 same-type candidates, radius 0.788 / 1.081 m; other types: 9 (18 toys); Sphere (22), Sphere (8)
+Sphere (23) [Sphere/#FF86B0] at (-1.267, 0.135, 0.198): 4 / 5 same-type candidates, radius 1.310 / 1.504 m; other types: 12 (33 toys); Sphere (10), Sphere (18), Sphere (23), Sphere
+Sphere (24) [Sphere/#E94B4B] at (2.062, 0.169, -3.109): 3 / 6 same-type candidates, radius 0.750 / 1.054 m; other types: 4 (7 toys); Sphere (24), Sphere (3), Sphere (4)
+Sphere (26) [Sphere/#F5A623] at (0.841, 0.131, -0.875): 3 / 4 same-type candidates, radius 1.021 / 1.261 m; other types: 10 (24 toys); Sphere (26), Sphere (27), Sphere
+Sphere (27) [Sphere/#3CC8B4] at (0.665, 0.103, -1.475): 3 / 3 same-type candidates, radius 0.870 / 1.142 m; other types: 10 (20 toys); Sphere (26), Sphere (27), Sphere
+Sphere (28) [Sphere/#4A90E2] at (2.765, 0.166, 2.875): 2 / 2 same-type candidates, radius 2.094 / 2.221 m; other types: 15 (40 toys); Sphere (13), Sphere (28)
+Sphere (3) [Sphere/#E94B4B] at (2.673, 0.169, -3.191): 4 / 4 same-type candidates, radius 0.870 / 1.142 m; other types: 5 (10 toys); Sphere (24), Sphere (3), Sphere (4), Sphere
+Sphere (4) [Sphere/#FF86B0] at (2.176, 0.144, -2.592): 5 / 6 same-type candidates, radius 0.839 / 1.119 m; other types: 6 (17 toys); Sphere (20), Sphere (24), Sphere (3), Sphere (4), Sphere
+Sphere (6) [Sphere/#3CC8B4] at (-3.520, 0.103, -2.749): 4 / 5 same-type candidates, radius 1.103 / 1.328 m; other types: 4 (8 toys); Sphere (14), Sphere (15), Sphere (6), Sphere
+Sphere (7) [Sphere/#4A90E2] at (-0.101, 0.166, 3.338): 2 / 2 same-type candidates, radius 2.081 / 2.209 m; other types: 14 (37 toys); Sphere (13), Sphere (7)
+Sphere (8) [Sphere/#E94B4B] at (-0.985, 0.134, -2.475): 2 / 2 same-type candidates, radius 0.680 / 1.005 m; other types: 5 (12 toys); Sphere (22), Sphere (8)
+Sphere (9) [Sphere/#FF86B0] at (1.267, 0.135, -2.842): 2 / 4 same-type candidates, radius 0.650 / 0.985 m; other types: 5 (12 toys); Sphere (20), Sphere (9)
+Sphere [Sphere/#E94B4B] at (-2.671, 0.134, -0.706): 4 / 4 same-type candidates, radius 1.261 / 1.462 m; other types: 12 (32 toys); Sphere (10), Sphere (21), Sphere, Sphere
+Sphere [Sphere/#FF86B0] at (2.602, 0.135, -2.586): 4 / 5 same-type candidates, radius 0.923 / 1.183 m; other types: 11 (22 toys); Sphere (24), Sphere (3), Sphere (4), Sphere
+Sphere [Sphere/#E94B4B] at (-3.614, 0.169, -0.823): 2 / 3 same-type candidates, radius 1.399 / 1.582 m; other types: 9 (23 toys); Sphere, Sphere
+Sphere [Sphere/#FF86B0] at (-1.169, 0.144, -0.456): 4 / 4 same-type candidates, radius 1.144 / 1.362 m; other types: 9 (26 toys); Sphere (10), Sphere (21), Sphere (23), Sphere
+Sphere [Sphere/#F5A623] at (1.315, 0.131, -1.575): 4 / 4 same-type candidates, radius 0.900 / 1.165 m; other types: 8 (15 toys); Sphere (20), Sphere (26), Sphere (27), Sphere
+Sphere [Sphere/#3CC8B4] at (-2.290, 0.103, -3.137): 3 / 4 same-type candidates, radius 0.793 / 1.085 m; other types: 5 (9 toys); Sphere (15), Sphere, Sphere
+Sphere [Sphere/#4A90E2] at (-2.911, 0.166, -3.222): 5 / 5 same-type candidates, radius 0.921 / 1.181 m; other types: 3 (7 toys); Sphere (14), Sphere (15), Sphere (6), Sphere, Sphere
+Teddy (1) [Teddy/#B5733E] at (1.809, 0.033, 1.037): 3 / 3 same-type candidates, radius 1.552 / 1.719 m; other types: 15 (55 toys); Teddy (1), Teddy (12), Teddy
+Teddy (10) [Teddy/#E8B4C8] at (1.929, 0.033, -1.771): 2 / 3 same-type candidates, radius 0.931 / 1.189 m; other types: 9 (22 toys); Teddy (10), Teddy
+Teddy (11) [Teddy/#F0D9A8] at (-0.389, 0.033, -1.084): 4 / 6 same-type candidates, radius 0.956 / 1.209 m; other types: 9 (20 toys); Teddy (11), Teddy (14), Teddy (16), Teddy (2)
+Teddy (12) [Teddy/#9C6B3C] at (0.769, 0.033, 1.372): 3 / 4 same-type candidates, radius 1.584 / 1.748 m; other types: 14 (52 toys); Teddy (1), Teddy (12), Teddy (13)
+Teddy (13) [Teddy/#B5733E] at (-0.571, 0.033, 0.931): 5 / 5 same-type candidates, radius 1.454 / 1.631 m; other types: 12 (37 toys); Teddy (12), Teddy (13), Teddy (15), Teddy (3), Teddy (8)
+Teddy (14) [Teddy/#E8B4C8] at (0.419, 0.033, -0.921): 3 / 4 same-type candidates, radius 0.986 / 1.233 m; other types: 9 (23 toys); Teddy (11), Teddy (14), Teddy
+Teddy (15) [Teddy/#F0D9A8] at (-1.539, 0.033, 0.478): 4 / 4 same-type candidates, radius 1.392 / 1.577 m; other types: 15 (39 toys); Teddy (13), Teddy (15), Teddy (3), Teddy (8)
+Teddy (16) [Teddy/#9C6B3C] at (-0.726, 0.033, -1.671): 3 / 5 same-type candidates, radius 0.825 / 1.108 m; other types: 9 (18 toys); Teddy (11), Teddy (16), Teddy (2)
+Teddy (2) [Teddy/#E8B4C8] at (-1.050, 0.033, -1.229): 4 / 6 same-type candidates, radius 0.954 / 1.207 m; other types: 12 (20 toys); Teddy (11), Teddy (16), Teddy (2), Teddy (5)
+Teddy (3) [Teddy/#F0D9A8] at (-0.647, 0.033, -0.130): 6 / 7 same-type candidates, radius 1.198 / 1.408 m; other types: 10 (25 toys); Teddy (11), Teddy (13), Teddy (15), Teddy (2), Teddy (3), Teddy (8)
+Teddy (4) [Teddy/#9C6B3C] at (-1.089, 0.033, -2.982): 2 / 4 same-type candidates, radius 0.605 / 0.956 m; other types: 4 (15 toys); Teddy (4), Teddy
+Teddy (5) [Teddy/#B5733E] at (-1.740, 0.033, -1.381): 2 / 5 same-type candidates, radius 0.993 / 1.238 m; other types: 12 (23 toys); Teddy (2), Teddy (5)
+Teddy (6) [Teddy/#E8B4C8] at (0.444, 0.033, -1.922): 2 / 3 same-type candidates, radius 0.757 / 1.058 m; other types: 9 (18 toys); Teddy (6), Teddy (9)
+Teddy (7) [Teddy/#F0D9A8] at (-1.831, 0.033, -3.078): 2 / 3 same-type candidates, radius 0.715 / 1.029 m; other types: 6 (14 toys); Teddy (7), Teddy
+Teddy (8) [Teddy/#9C6B3C] at (-1.540, 0.033, -0.185): 5 / 6 same-type candidates, radius 1.243 / 1.446 m; other types: 12 (33 toys); Teddy (15), Teddy (2), Teddy (3), Teddy (5), Teddy (8)
+Teddy (9) [Teddy/#B5733E] at (1.069, 0.033, -2.218): 2 / 3 same-type candidates, radius 0.730 / 1.039 m; other types: 8 (14 toys); Teddy (6), Teddy (9)
+Teddy [Teddy/#B5733E] at (1.025, 0.033, -0.330): 2 / 3 same-type candidates, radius 1.171 / 1.385 m; other types: 11 (28 toys); Teddy (14), Teddy
+Teddy [Teddy/#E8B4C8] at (-1.686, 0.033, -2.551): 3 / 3 same-type candidates, radius 0.765 / 1.064 m; other types: 7 (21 toys); Teddy (4), Teddy (7), Teddy
+Teddy [Teddy/#F0D9A8] at (2.003, 0.033, -0.970): 2 / 3 same-type candidates, radius 1.111 / 1.334 m; other types: 11 (31 toys); Teddy (10), Teddy
+Teddy [Teddy/#9C6B3C] at (-0.581, 0.033, -2.722): 2 / 2 same-type candidates, radius 0.596 / 0.950 m; other types: 6 (11 toys); Teddy (4), Teddy
+Top (1) [Top/#E94B4B] at (-1.035, 0.033, -2.025): 2 / 2 same-type candidates, radius 0.776 / 1.072 m; other types: 9 (15 toys); Top (1), Top (16)
+Top (11) [Top/#A66BE8] at (1.565, 0.033, -0.375): 3 / 3 same-type candidates, radius 1.196 / 1.407 m; other types: 12 (32 toys); Top (11), Top (4), Top
+Top (12) [Top/#4A90E2] at (0.965, 0.033, 1.825): 2 / 2 same-type candidates, radius 1.704 / 1.858 m; other types: 16 (58 toys); Top (12), Top
+Top (14) [Top/#E94B4B] at (-2.785, 0.033, 0.675): 2 / 2 same-type candidates, radius 1.575 / 1.740 m; other types: 14 (45 toys); Top (14), Top
+Top (16) [Top/#4A90E2] at (-0.485, 0.033, -2.275): 2 / 2 same-type candidates, radius 0.682 / 1.006 m; other types: 6 (12 toys); Top (1), Top (16)
+Top (3) [Top/#A66BE8] at (-2.267, 0.033, -3.338): 2 / 3 same-type candidates, radius 0.769 / 1.067 m; other types: 4 (8 toys); Top (3), Top
+Top (4) [Top/#4A90E2] at (1.226, 0.033, -0.921): 2 / 3 same-type candidates, radius 1.038 / 1.275 m; other types: 7 (22 toys); Top (11), Top (4)
+Top (6) [Top/#E94B4B] at (-2.285, 0.033, -2.375): 2 / 3 same-type candidates, radius 0.892 / 1.159 m; other types: 7 (17 toys); Top (6), Top
+Top (8) [Top/#4A90E2] at (2.811, 0.033, -1.201): 3 / 3 same-type candidates, radius 1.187 / 1.398 m; other types: 10 (33 toys); Top (8), Top (9), Top
+Top (9) [Top/#E94B4B] at (3.014, 0.033, -2.143): 2 / 2 same-type candidates, radius 1.067 / 1.299 m; other types: 11 (26 toys); Top (8), Top (9)
+Top [Top/#E94B4B] at (-2.835, 0.033, -0.475): 2 / 2 same-type candidates, radius 1.333 / 1.525 m; other types: 11 (37 toys); Top (14), Top
+Top [Top/#E94B4B] at (-2.735, 0.033, -2.875): 3 / 3 same-type candidates, radius 0.915 / 1.177 m; other types: 5 (16 toys); Top (3), Top (6), Top
+Top [Top/#A66BE8] at (-0.135, 0.033, 2.425): 2 / 2 same-type candidates, radius 1.842 / 1.985 m; other types: 16 (47 toys); Top (12), Top
+Top [Top/#4A90E2] at (2.415, 0.033, -0.625): 4 / 4 same-type candidates, radius 1.240 / 1.444 m; other types: 12 (37 toys); Top (11), Top (4), Top (8), Top
+Train (1) [Train/#4A90E2] at (-0.903, 0.033, 1.339): 4 / 5 same-type candidates, radius 1.640 / 1.799 m; other types: 15 (46 toys); Train (1), Train (3), Train (4), Train
+Train (2) [Train/#4A90E2] at (0.443, 0.033, 0.218): 4 / 4 same-type candidates, radius 1.254 / 1.456 m; other types: 10 (29 toys); Train (2), Train (3), Train (4), Train
+Train (3) [Train/#4A90E2] at (-0.951, 0.033, 0.241): 5 / 5 same-type candidates, radius 1.391 / 1.575 m; other types: 12 (36 toys); Train (1), Train (2), Train (3), Train (4), Train
+Train (4) [Train/#4A90E2] at (-0.054, 0.033, 0.626): 5 / 5 same-type candidates, radius 1.345 / 1.535 m; other types: 11 (32 toys); Train (1), Train (2), Train (3), Train (4), Train
+Train [Train/#4A90E2] at (0.096, 0.033, 1.618): 5 / 5 same-type candidates, radius 1.543 / 1.711 m; other types: 15 (44 toys); Train (1), Train (2), Train (3), Train (4), Train

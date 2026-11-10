@@ -1,0 +1,57 @@
+PASS confirmed Teddy4 ignores unused model pixel 0
+PASS confirmed Teddy4 ignores unused model pixel NaN
+PASS confirmed Teddy4 ignores unused model pixel 1001
+PASS outside confirmed physical source rejected even plausible modelpixel
+PASS unresolved NaN source point is not verified
+PASS no-region legacy selection is not constrained by floor region
+PASS bare reply blocked without pending context: Yes.
+PASS same reply allowed with pending context: Yes.
+PASS bare reply blocked without pending context: no
+PASS same reply allowed with pending context: no
+PASS bare reply blocked without pending context: Continue
+PASS same reply allowed with pending context: Continue
+PASS bare reply blocked without pending context:  go ahead! 
+PASS same reply allowed with pending context:  go ahead! 
+PASS bare reply blocked without pending context: 是的
+PASS same reply allowed with pending context: 是的
+PASS bare reply blocked without pending context: 不对
+PASS same reply allowed with pending context: 不对
+PASS full descriptive utterance remains processable: Put the brown bear into box four.
+PASS full descriptive utterance remains processable: Yes, the brown bear
+PASS full descriptive utterance remains processable: No, box four
+PASS full descriptive utterance remains processable: 
+PASS full descriptive utterance remains processable: continue moving the bear
+PASS fallback prefers requested category over closer foreground Robot
+PASS fallback among same category uses nearest circle footprint
+PASS unknown description still executes an eligible in-region toy
+PASS null description still executes eligible toy
+PASS fallback excludes invalid candidate: excluded
+PASS fallback excludes invalid candidate: rejected
+PASS fallback excludes invalid candidate: correction-rejected
+PASS fallback excludes invalid candidate: held
+PASS fallback excludes invalid candidate: kinematic
+PASS fallback excludes invalid candidate: no-body
+PASS fallback excludes invalid candidate: outside
+PASS fallback excludes invalid candidate: inactive
+PASS fallback excludes invalid candidate: no-bounds
+PASS fallback excludes invalid candidate: drone
+PASS fallback never invents target outside active region
+PASS fallback requires actual active pointing region
+PASS fallback empty pool returns no physical target
+PASS model miss prepares real source and preserves pinned original box4 over model box2
+PASS model semantic veto cannot stop known transfer with real in-region toy and known box
+PASS negative/question intent is not a transfer: don't move the bear
+PASS negative/question intent is not a transfer: do not put the toy into box4
+PASS negative/question intent is not a transfer: never take that bear
+PASS negative/question intent is not a transfer: why move the bear?
+PASS negative/question intent is not a transfer: imagine you move the bear
+PASS negative/question intent is not a transfer: 不要移动熊
+PASS negative/question intent is not a transfer: 别放那个
+PASS actual transfer intent accepted: put the brown bear into boxfour
+PASS actual transfer intent accepted: Hello hello, put that bear into box four
+PASS actual transfer intent accepted: Please move this one
+PASS actual transfer intent accepted: 把熊放进去
+PASS fallback mode off preserves strict behavior
+PASS noise with no transfer intent does not trigger region movement
+PASS unknown destination cannot be replaced by invented box
+RESULT 56 passed; 0 failed. Actual production methods extracted. Physics, category names, floor region and controller/LLM APIs are simulated; no Unity/headset/model runtime validation.

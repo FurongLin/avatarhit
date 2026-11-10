@@ -1,0 +1,66 @@
+PASS Ollama [x,y] primary Robot plus two bear supports resolves Bear and winning pixel hits Bear
+PASS Ollama [x,y] foreground Robot rejected with kind=bear despite robot in spatial label
+PASS Ollama [x,y] true robot request remains valid
+PASS Ollama [x,y] duplicate pixels cannot manufacture consensus
+PASS Ollama [x,y] rejected correction source stays blocked
+PASS Ollama [x,y] rejected clarification candidate stays blocked
+PASS Ollama [x,y] explicit notThisToy excludes current source
+PASS Ollama [x,y] outside floor-region target stays blocked
+PASS Ollama [x,y] different bears cannot combine votes
+PASS Ollama [x,y] missing kind fails
+PASS Ollama [x,y] missing label fails
+PASS Ollama [x,y] found=false fails caller guard
+PASS Ollama [x,y] malformed found fails caller guard
+PASS Ollama [x,y] out-of-range primary coordinates fail
+PASS Ollama [x,y] malformed support coordinates fail safely
+PASS Ollama [x,y] source schema requires kind label supports and correct coordinate shape
+PASS Gemini [y,x] primary Robot plus two bear supports resolves Bear and winning pixel hits Bear
+PASS Gemini [y,x] foreground Robot rejected with kind=bear despite robot in spatial label
+PASS Gemini [y,x] true robot request remains valid
+PASS Gemini [y,x] duplicate pixels cannot manufacture consensus
+PASS Gemini [y,x] rejected correction source stays blocked
+PASS Gemini [y,x] rejected clarification candidate stays blocked
+PASS Gemini [y,x] explicit notThisToy excludes current source
+PASS Gemini [y,x] outside floor-region target stays blocked
+PASS Gemini [y,x] different bears cannot combine votes
+PASS Gemini [y,x] missing kind fails
+PASS Gemini [y,x] missing label fails
+PASS Gemini [y,x] found=false fails caller guard
+PASS Gemini [y,x] malformed found fails caller guard
+PASS Gemini [y,x] out-of-range primary coordinates fail
+PASS Gemini [y,x] malformed support coordinates fail safely
+PASS Gemini [y,x] source schema requires kind label supports and correct coordinate shape
+PASS box source location: the bear next to box four
+PASS box source location: bear near box 4
+PASS box source location: bear beside the box four
+PASS box source location: bear behind box 4
+PASS box source location: the bear in front of box 4
+PASS box source location: the bear to the left of the box
+PASS box source location: bear right of box 4
+PASS box source location: bear under box 4
+PASS box source location: bear above box 4
+PASS box destination/plain: no, box four
+PASS box destination/plain: put it into box four
+PASS box destination/plain: put it inside the box
+PASS box destination/plain: put the bear to box four
+PASS box destination/plain: bear near box four into box eight
+PASS box destination/plain: the middle bear
+PASS box destination/plain: 
+PASS explicit destination substring: the bear next to box four into box eight
+PASS explicit destination substring: the bear beside box four to box eight
+PASS explicit destination substring: no, into box four
+PASS explicit destination substring: put it into box four, no, into box eight
+PASS explicit destination substring: put it to box four, no, in the box eight
+PASS explicit destination substring: put it into box four next to box eight
+PASS explicit destination substring: bear next to box four inside box eight
+PASS explicit destination substring: bear beside box 4 into box 8
+PASS not explicit destination: bear next to box four
+PASS not explicit destination: bear close to box four
+PASS not explicit destination: bear adjacent to box four
+PASS not explicit destination: no, box four
+PASS not explicit destination: the middle bear
+PASS not explicit destination: 
+PASS spatial fallback remains source-only: bear close to box four
+PASS spatial fallback remains source-only: bear adjacent to box four
+PASS null reply fails caller guard
+RESULT 65 passed; 0 failed. Physics, floor-region geometry, category naming, and LLM output are mocked; actual extracted resolver/schema/parser/phrase methods are exercised.

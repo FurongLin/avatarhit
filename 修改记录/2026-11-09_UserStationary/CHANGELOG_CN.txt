@@ -1,0 +1,26 @@
+2026-11-09：User 自动落地修复
+
+用户要求：修复 User 自动下落到地板，同时解释之前为何没有修好。
+
+原因：Camera Rig 子级的 Meta SDK Locomotor/PlayerController 含 FirstPersonLocomotor。
+它会在 Start 尝试向下吸附最多 10 米内的地面，在空中施加重力，并把脚底高度写回 Camera Rig。
+Rig 根对象本身没有普通 Rigidbody，并不表示子级移动脚本不会改变根位置。
+
+此前遗漏：上次站位恢复只改了场景保存的 Camera Rig 初始 Transform，未完整追踪子级 Prefab 的移动系统，因此运行时仍会覆盖该位置。此前验证没有实际进入 Play 核对根位置能否保持，这是检查不完整的地方。最近一次只读诊断则遵照用户“不要修改”的要求未动文件。
+
+本次修复：在场景实例内停用整个 Locomotor 子树，阻止自动吸地、重力、脚底同步和移动事件。只把 Gravity Factor 设为 0 不能关闭启动吸地；只禁用 FirstPersonLocomotor 组件也无法完整隔离上游事件调用。
+手部、控制器、抓取和 UI 指针的基础节点是兄弟节点，未随 Locomotor 停用。头显仍由 TrackingSpace/CenterEyeAnchor 更新自身追踪姿态；没有每帧强制锁定头部位置。
+影响：此场景不再使用 SDK Locomotor 提供的摇杆移动、传送和转向；实体头显、手部及手柄的追踪配置保留。
+
+保留未保存现场：处理时 Unity 主场景有未保存调整，现场 Rig 为 (0,1.515,-4.284)。先保留内存场景，并 Save As 备份到 Assets/_Recovery/User-before-stationary-fix-20261109.unity，再在 Unity 内只取消 Locomotor 根对象启用，另存回 Assets/Scenes/1.unity。未将现场站位重新覆盖为旧磁盘站位。
+
+备份：
+- tmp/stationary-user-20261109/scene-before-fix.unity：本次开始时的磁盘场景。
+- Assets/_Recovery/User-before-stationary-fix-20261109.unity：停用 Locomotor 前的 Unity 未保存现场，包含用户当时的调整。
+
+验证：主场景与现场备份仅相差 4 行 Locomotor.m_IsActive=0 的 Prefab 覆盖，移除此覆盖后全文一致。Camera Rig 位置、旋转、缩放以及其它场景内容全部保留。场景 Unity 对象 fileID 无重复，并行手柄/手部设置保持启用。
+
+Unity Play：成功进入运行状态，多次观察根位置仍为 (0,1.515,-4.284)，未继续落地；Debug / Experiment 英文模式选择面板正常显示。检查后退出 Play 并返回已保存的主场景 1。
+范围：这是 Unity 编辑器运行检查，未进行实际佩戴头显后的按键与手势联合实测。没有新增 C# 代码或修改 SDK。
+
+详细结果：verification.json、scene-change.diff，以及项目根目录 UserStationary_2026-11-09.log。

@@ -1,0 +1,10 @@
+C:\Users\65679\rotate avatar\tmp\drone-overhead-20261110\compiler\bin\DroneOverheadCompileCheck.deps.json
+C:\Users\65679\rotate avatar\tmp\drone-overhead-20261110\compiler\bin\DroneOverheadCompileCheck.dll
+C:\Users\65679\rotate avatar\tmp\drone-overhead-20261110\compiler\bin\DroneOverheadCompileCheck.pdb
+C:\Users\65679\rotate avatar\tmp\drone-overhead-20261110\compiler\obj\check.csproj.AssemblyReference.cache
+C:\Users\65679\rotate avatar\tmp\drone-overhead-20261110\compiler\obj\check.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\65679\rotate avatar\tmp\drone-overhead-20261110\compiler\obj\check.csproj.CoreCompileInputs.cache
+C:\Users\65679\rotate avatar\tmp\drone-overhead-20261110\compiler\obj\check.sourcelink.json
+C:\Users\65679\rotate avatar\tmp\drone-overhead-20261110\compiler\obj\check.csproj.Up2Date
+C:\Users\65679\rotate avatar\tmp\drone-overhead-20261110\compiler\obj\DroneOverheadCompileCheck.dll
+C:\Users\65679\rotate avatar\tmp\drone-overhead-20261110\compiler\obj\DroneOverheadCompileCheck.pdb

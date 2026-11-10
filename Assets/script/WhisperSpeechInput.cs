@@ -8,8 +8,11 @@ using UnityEngine.Networking;
 
 // Local speech recognition with Whisper (WhisperServer/whisper_server.py: faster-whisper, int8 on the CPU).
 // Captures the microphone, cuts an utterance at a pause with an energy detector and sends each utterance to
-// the local server, which it starts when it is not running. Every SpeechStarted is followed by exactly one
-// Transcribed, with an empty string when the utterance held no words.
+// the local server, which it starts when it is not running. With PushToTalk, an utterance is instead what is said
+// while Talking is set (VoiceManager: while a trigger is held), and nothing else is heard; with MuteUnlessTalking the
+// microphone's sound is moreover zero (volume 0) whenever Talking is not set. Every SpeechStarted is followed by exactly
+// one Transcribed, with an empty string when the utterance held no words; while the utterance goes on,
+// PartialTranscribed gives quick guesses at the words so far. The WAV for the server is made on a worker thread.
 [DisallowMultipleComponent]
 public class WhisperSpeechInput : MonoBehaviour
 {
@@ -32,15 +35,16 @@ public class WhisperSpeechInput : MonoBehaviour
 
     [Header("Microphone")]
     [Tooltip("Part of the microphone name to use. Empty: in the Quest over Link its own microphone (Headset Microphone " +
-        "below), elsewhere (XR Simulator, flat window) the system default. Windows' default is often the laptop's " +
-        "microphone, too far from someone wearing the headset to hear the commands.")]
+        "below), elsewhere (XR Simulator, flat window) the system default. The headset microphone hears only its wearer " +
+        "(Meta's noise suppression treats other voices as noise); to hear everyone in the room, enter a room microphone, " +
+        "e.g. Realtek for this laptop's microphone array.")]
     public string microphoneName = "";
     [Tooltip("With no microphone name, the headset uses the first microphone whose name contains this; with Quest Link " +
         "it is \"Headset Microphone (Oculus Virtual Audio Device)\".")]
     public string headsetMicrophone = "Oculus";
 
     [Header("Utterance detection")]
-    [Tooltip("Silence that ends an utterance, in seconds.")]
+    [Tooltip("Silence that ends an utterance, in seconds; with push to talk, letting go of the trigger does instead.")]
     public float endSilence = 1.0f;
     [Tooltip("Shorter sounds (clicks, coughs) are ignored, in seconds.")]
     public float minSpeech = 0.3f;
@@ -49,10 +53,30 @@ public class WhisperSpeechInput : MonoBehaviour
     public float sensitivity = 3f;
     [Tooltip("Lowest level (RMS, 0-1) that can count as speech.")]
     public float minLevel = 0.01f;
+    [Tooltip("While someone speaks, transcribe what was said so far about this often, in seconds (quickly, without " +
+        "beam search): the words show as they are spoken, and a \"stop\" acts before the sentence ends. 0: whole " +
+        "utterances only.")]
+    public float partialInterval = 0.5f;
 
     public event Action SpeechStarted;
     public event Action<string> Transcribed;
+    // The words so far of the utterance being spoken; its Transcribed follows with the whole, more careful text.
+    public event Action<string> PartialTranscribed;
 
+    // Set by VoiceManager: with PushToTalk, an utterance starts when Talking is set (with the moment of sound just
+    // before) and ends a moment after it is cleared, pauses included; no other sound is sent.
+    public bool PushToTalk { get; set; }
+    // Set by VoiceManager (the study's "microphone always open"): the microphone stays open, but its sound counts as
+    // silence except while Talking and the moment after it, which holds the end of the last word.
+    public bool MuteUnlessTalking { get; set; }
+    public bool Talking
+    {
+        get => talking;
+        set { if (value && !talking) TalkPeak = 0f; talking = value; }
+    }
+    // The loudest the microphone heard since Talking was last set. Near zero after the user spoke means the microphone
+    // gives no sound at all (over Link, the headset microphone at times, until Link reconnects).
+    public float TalkPeak { get; private set; }
     public bool IsListening => recording && serverReady;
     public bool IsSpeaking => speaking;
     public bool IsTranscribing => pendingRequests > 0;
@@ -60,10 +84,18 @@ public class WhisperSpeechInput : MonoBehaviour
     // The microphone in use and how loud it hears, against the level that counts as speech, for a live meter.
     public string MicrophoneInUse => recording ? device ?? "system default" : string.Empty;
     public float InputLevel { get; private set; }
+    // How loud the microphone itself is while nobody talks (before MuteUnlessTalking), slowly averaged: for telling a
+    // silent headset microphone (near 0.00002 over Link after the headset slept) from a quiet room in the logs.
+    public float IdleLevel { get; private set; }
     public float SpeechLevel => Mathf.Max(minLevel, noiseFloor * sensitivity);
 
     const int TargetRate = 16000, ClipSeconds = 20;
-    const float PreRollSeconds = 0.3f, KeptTrailingSilence = 0.3f;
+    // Pre-roll: the start of a word said just before the trigger is pressed (or before it was loud enough) still counts.
+    const float PreRollSeconds = 0.5f, KeptTrailingSilence = 0.3f;
+    // With push to talk the trigger already says this is speech: a short word ("stop", "no") is enough, not minSpeech.
+    const float MinPushSpeech = 0.1f, MinPartialSpeech = 0.15f;
+    // With push to talk, recording goes on this long after the trigger is let go: the last word often ends just after.
+    const float ReleaseTailSeconds = 0.25f;
     static readonly string[] Hallucinations = { "thank you", "thanks for watching", "thank you for watching", "you", "bye" };
 
     AudioClip clip;
@@ -72,8 +104,10 @@ public class WhisperSpeechInput : MonoBehaviour
     float[] frame = new float[TargetRate / 50];
     readonly List<float> utterance = new List<float>();
     readonly Queue<float[]> preRoll = new Queue<float[]>();
-    bool recording, serverReady, speaking;
-    float silence, speechTime, noiseFloor = 0.005f;
+    bool recording, serverReady, speaking, talking, partialInFlight;
+    float silence, speechTime, releasedFor, noiseFloor = 0.005f, sincePartial;
+    // Utterances are numbered as they start; a partial transcript is dropped once its utterance has its final one.
+    int utteranceNumber, finishedThrough;
 
     void OnEnable() => StartCoroutine(Run());
 
@@ -81,6 +115,8 @@ public class WhisperSpeechInput : MonoBehaviour
     {
         StopAllCoroutines();
         StopMicrophone();
+        partialInFlight = false;
+        finishedThrough = utteranceNumber;
         // Close an open utterance and any request still in flight, so listeners are not left waiting.
         if (speaking) { speaking = false; Transcribed?.Invoke(string.Empty); }
         for (; pendingRequests > 0; pendingRequests--) Transcribed?.Invoke(string.Empty);
@@ -91,6 +127,21 @@ public class WhisperSpeechInput : MonoBehaviour
         if (!isActiveAndEnabled) return;
         OnDisable();
         StartCoroutine(Run());
+    }
+
+    // The microphone closed and opened again, keeping the server (VoiceManager: when the headset is put on, or a press
+    // brought no sound). An utterance being heard ends without words.
+    public void ReopenMicrophone()
+    {
+        if (!isActiveAndEnabled || !recording) return;
+        if (speaking)
+        {
+            speaking = false;
+            finishedThrough = utteranceNumber;
+            Transcribed?.Invoke(string.Empty);
+        }
+        StopMicrophone();
+        StartMicrophone();
     }
 
     IEnumerator Run()
@@ -285,12 +336,23 @@ public class WhisperSpeechInput : MonoBehaviour
 
     void ProcessFrame()
     {
+        if (!talking)
+        {
+            float rawSum = 0f;
+            foreach (float sample in frame) rawSum += sample * sample;
+            IdleLevel = Mathf.Lerp(IdleLevel, Mathf.Sqrt(rawSum / frame.Length), 0.02f);
+        }
+        // Muted: as if the volume were 0, so neither noise nor other people's voices reach the detector or the server.
+        if (MuteUnlessTalking && !talking && !(speaking && releasedFor < ReleaseTailSeconds))
+            Array.Clear(frame, 0, frame.Length);
         float sum = 0f;
         foreach (float sample in frame) sum += sample * sample;
         float level = Mathf.Sqrt(sum / frame.Length);
         bool loud = level > SpeechLevel;
         // Peaks hold briefly, so a meter can show them.
         InputLevel = Mathf.Max(level, InputLevel * 0.9f);
+        if (talking)
+            TalkPeak = Mathf.Max(TalkPeak, level);
         float frameTime = frame.Length / (float)sampleRate;
         if (!speaking)
         {
@@ -299,37 +361,79 @@ public class WhisperSpeechInput : MonoBehaviour
             preRoll.Enqueue((float[])frame.Clone());
             while (preRoll.Count * frameTime > PreRollSeconds) preRoll.Dequeue();
             loudFrames = loud ? loudFrames + 1 : 0;
-            if (loudFrames < 3) return;   // 60 ms of sound starts an utterance
+            // 60 ms of sound starts an utterance; with push to talk, the trigger does.
+            if (PushToTalk ? !Talking : loudFrames < 3) return;
             speaking = true;
-            silence = 0f;
+            silence = releasedFor = sincePartial = 0f;
             speechTime = loudFrames * frameTime;
             utterance.Clear();
             foreach (float[] earlier in preRoll) utterance.AddRange(earlier);
             preRoll.Clear();
+            utteranceNumber++;
             SpeechStarted?.Invoke();
             return;
         }
         utterance.AddRange(frame);
         if (loud) { silence = 0f; speechTime += frameTime; }
         else silence += frameTime;
-        if (silence >= endSilence || utterance.Count >= maxUtterance * sampleRate) FinishUtterance();
+        releasedFor = PushToTalk && !Talking ? releasedFor + frameTime : 0f;
+        bool ended = PushToTalk ? releasedFor >= ReleaseTailSeconds : silence >= endSilence;
+        if (ended || utterance.Count >= maxUtterance * sampleRate) { FinishUtterance(); return; }
+        // The words so far, one request at a time; the server takes them in turn with the final one.
+        sincePartial += frameTime;
+        if (partialInterval > 0f && !partialInFlight && sincePartial >= partialInterval && speechTime >= MinPartialSpeech)
+        {
+            sincePartial = 0f;
+            StartCoroutine(TranscribePartial(utterance.ToArray(), utteranceNumber));
+        }
     }
 
     void FinishUtterance()
     {
         speaking = false;
         loudFrames = 0;
-        if (speechTime < minSpeech) { Transcribed?.Invoke(string.Empty); return; }
-        int keep = utterance.Count - Mathf.FloorToInt(Mathf.Max(0f, silence - KeptTrailingSilence) * sampleRate);
-        StartCoroutine(Transcribe(EncodeWav(utterance, Mathf.Max(0, keep), sampleRate), keep / (float)sampleRate));
+        if (speechTime < (PushToTalk ? Mathf.Min(minSpeech, MinPushSpeech) : minSpeech))
+        {
+            finishedThrough = utteranceNumber;
+            Transcribed?.Invoke(string.Empty);
+            return;
+        }
+        int keep = Mathf.Clamp(utterance.Count - Mathf.FloorToInt(Mathf.Max(0f, silence - KeptTrailingSilence) * sampleRate), 0, utterance.Count);
+        StartCoroutine(Transcribe(utterance.GetRange(0, keep).ToArray(), keep / (float)sampleRate, utteranceNumber));
     }
 
-    IEnumerator Transcribe(byte[] wav, float seconds)
+    IEnumerator Transcribe(float[] samples, float seconds, int number)
     {
         pendingRequests++;
-        string query = "/transcribe?language=en&prompt=" + UnityWebRequest.EscapeURL(vocabularyPrompt ?? "");
-        string text = string.Empty;
         float started = Time.realtimeSinceStartup;
+        byte[] wav = null;
+        yield return Encode(samples, result => wav = result);
+        string text = null;
+        yield return Recognize(wav, false, result => text = result);
+        pendingRequests = Mathf.Max(0, pendingRequests - 1);
+        finishedThrough = Mathf.Max(finishedThrough, number);
+        Debug.Log("[Whisper] " + seconds.ToString("F1") + " s of speech -> " + (Time.realtimeSinceStartup - started).ToString("F2") +
+            " s: \"" + text + "\"");
+        Transcribed?.Invoke(text ?? string.Empty);
+    }
+
+    IEnumerator TranscribePartial(float[] samples, int number)
+    {
+        partialInFlight = true;
+        byte[] wav = null;
+        yield return Encode(samples, result => wav = result);
+        string text = null;
+        yield return Recognize(wav, true, result => text = result);
+        partialInFlight = false;
+        if (number > finishedThrough && !string.IsNullOrEmpty(text))
+            PartialTranscribed?.Invoke(text);
+    }
+
+    // The text of a WAV, empty for silence or noise; quick decodes greedily (for partial transcripts).
+    IEnumerator Recognize(byte[] wav, bool quick, Action<string> done)
+    {
+        string query = "/transcribe?language=en" + (quick ? "&beam=1" : string.Empty) +
+            "&prompt=" + UnityWebRequest.EscapeURL(vocabularyPrompt ?? "");
         yield return Post(query, wav, request =>
         {
             if (request.result != UnityWebRequest.Result.Success)
@@ -337,32 +441,38 @@ public class WhisperSpeechInput : MonoBehaviour
                 Debug.LogWarning("[Whisper] Transcription failed: " + request.error + " " + request.downloadHandler?.text);
                 serverReady = request.result != UnityWebRequest.Result.ConnectionError;
                 if (!serverReady) Status = "Whisper server stopped: use Resume Voice to restart it";
+                done(string.Empty);
                 return;
             }
             try
             {
                 JObject result = JObject.Parse(request.downloadHandler.text);
-                text = result.Value<string>("text") ?? string.Empty;
+                string text = result.Value<string>("text") ?? string.Empty;
                 // Whisper invents stock phrases for noise; drop those and near-certain silence.
                 string plain = text.Trim().TrimEnd('.', '!', '?').ToLowerInvariant();
-                if (result.Value<float>("no_speech_prob") > 0.6f || Array.IndexOf(Hallucinations, plain) >= 0)
-                    text = string.Empty;
+                done(result.Value<float>("no_speech_prob") > 0.6f || Array.IndexOf(Hallucinations, plain) >= 0 ? string.Empty : text);
             }
             catch (Exception exception)
             {
                 Debug.LogWarning("[Whisper] Bad server reply: " + exception.Message);
-                text = string.Empty;
+                done(string.Empty);
             }
         });
-        pendingRequests = Mathf.Max(0, pendingRequests - 1);
-        Debug.Log("[Whisper] " + seconds.ToString("F1") + " s of speech -> " + (Time.realtimeSinceStartup - started).ToString("F2") +
-            " s: \"" + text + "\"");
-        Transcribed?.Invoke(text);
     }
 
-    static byte[] EncodeWav(List<float> samples, int count, int rate)
+    // The samples as a WAV, made on a worker thread so a long utterance does not hold up the frame.
+    IEnumerator Encode(float[] samples, Action<byte[]> done)
     {
-        count = Mathf.Min(count, samples.Count);
+        int rate = sampleRate;
+        System.Threading.Tasks.Task<byte[]> encoding = System.Threading.Tasks.Task.Run(() => EncodeWav(samples, rate));
+        while (!encoding.IsCompleted)
+            yield return null;
+        done(encoding.IsFaulted ? EncodeWav(new float[0], rate) : encoding.Result);
+    }
+
+    static byte[] EncodeWav(float[] samples, int rate)
+    {
+        int count = samples.Length;
         using (var stream = new MemoryStream(44 + count * 2))
         using (var writer = new BinaryWriter(stream))
         {

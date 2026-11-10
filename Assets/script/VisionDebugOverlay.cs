@@ -13,20 +13,21 @@ public class VisionDebugOverlay : MonoBehaviour
     private static readonly Vector2 PanelSize = new Vector2(440f, 550f);
     private static readonly Vector2 ImageSize = new Vector2(408f, 306f);
 
-    [Tooltip("In the headset the panel is pinned here by its top centre; panel pixels are 1 mm times the anchor's " +
-        "scale. Found by name when empty; without it the panel follows the headset.")]
+    [Tooltip("The VLM screenshot and diagnostic panel is pinned to this world-space anchor (the left wall in the study " +
+        "scene). Found by name when empty; without it the panel follows the headset or uses a screen overlay.")]
     [SerializeField] private Transform headsetAnchor;
     private const string HeadsetAnchorName = "Vision Panel Anchor";
 
     private bool visible = true;
-    private bool uiInHeadset;
+    private bool uiInWorldSpace;
     private bool uiCreationFailed;
     private Camera viewCamera;
     private Font font;
     private Canvas previewCanvas;
     private RectTransform previewPanel;
     private RawImage snapshotImage;
-    private Texture2D snapshotTexture;
+    // A copy of the image sent to the VLM, made on the GPU (no JPEG decoding in the frame).
+    private RenderTexture snapshotTexture;
     private RectTransform objectPoint;
     private RectTransform destinationPoint;
     private Text objectCoordinates;
@@ -34,41 +35,50 @@ public class VisionDebugOverlay : MonoBehaviour
     private Text objectResult;
     private Text destinationResult;
     private Text messageText;
+    private Text titleText;
+    // Each image sent to the VLM gets the next number, so a new one shows as new even when the view did not change.
+    private int captureNumber;
+    private readonly System.Collections.Generic.List<GameObject> candidateMarks = new System.Collections.Generic.List<GameObject>();
     private Canvas objectWorldMarker;
     private Canvas destinationWorldMarker;
     private Vector3 objectHitPoint;
     private Vector3 destinationHitPoint;
 
-    public void ShowCapture(string base64Image, Camera camera)
+    // The image as rendered for the VLM (its JPEG is made from the same pixels), copied so the caller may free it.
+    public void ShowCapture(Texture image, Camera camera)
     {
         ClearDisplay();
         viewCamera = camera;
-        if (!CanShow() || !EnsureDisplay())
+        if (!CanShow() || !EnsureDisplay() || image == null)
             return;
 
-        Texture2D decoded = null;
         try
         {
-            byte[] bytes = System.Convert.FromBase64String(base64Image);
-            decoded = new Texture2D(2, 2, TextureFormat.RGB24, false);
-            if (!decoded.LoadImage(bytes, true))
-                throw new System.FormatException("JPEG image could not be decoded.");
-
-            snapshotTexture = decoded;
-            decoded = null;
+            snapshotTexture = new RenderTexture(image.width, image.height, 0, RenderTextureFormat.ARGB32) { name = "VLM image preview" };
+            Graphics.Blit(image, snapshotTexture);
             snapshotImage.texture = snapshotTexture;
             snapshotImage.enabled = true;
+            captureNumber++;
+            titleText.text = "VLM image #" + captureNumber + "  (" + System.DateTime.Now.ToString("HH:mm:ss") + ")";
             messageText.text = "Frozen image sent to the VLM. Waiting for its points...";
             ConfigurePreview();
             ApplyVisibility();
         }
         catch (System.Exception exception)
         {
-            if (decoded != null)
-                Destroy(decoded);
+            ReleaseSnapshot();
             messageText.text = "Capture preview unavailable: " + ShortText(exception.Message, 100);
             Debug.LogWarning("Vision debug preview: " + exception.Message);
         }
+    }
+
+    private void ReleaseSnapshot()
+    {
+        if (snapshotTexture == null)
+            return;
+        snapshotTexture.Release();
+        Destroy(snapshotTexture);
+        snapshotTexture = null;
     }
 
     public void ShowModelPoints(Vector2 objectCoords, Vector2 destinationCoords)
@@ -93,6 +103,24 @@ public class VisionDebugOverlay : MonoBehaviour
         catch (System.Exception exception)
         {
             Debug.LogWarning("Vision debug points: " + exception.Message);
+        }
+    }
+
+    public void ShowCorrectionPoint(bool isObject, Vector2 coordinates)
+    {
+        if (!CanShow() || !EnsureDisplay() || snapshotTexture == null || !IsFinite(coordinates))
+            return;
+        SetImagePoint(isObject ? objectPoint : destinationPoint, coordinates);
+        (isObject ? destinationPoint : objectPoint).gameObject.SetActive(false);
+        if (isObject)
+        {
+            objectCoordinates.text = "O  Verified correction: " + FormatImagePoint(coordinates) + " / 0-1000";
+            destinationCoordinates.text = "D  Destination unchanged";
+        }
+        else
+        {
+            destinationCoordinates.text = "D  Correction: " + FormatImagePoint(coordinates) + " / 0-1000";
+            objectCoordinates.text = "O  Object unchanged";
         }
     }
 
@@ -149,6 +177,46 @@ public class VisionDebugOverlay : MonoBehaviour
         }
     }
 
+    // The model's candidate boxes on the image, numbered as it listed them: green for those the drone shows, red for
+    // those left out; outcomes say which toy (or nothing) each one reached.
+    public void ShowCandidateBoxes(System.Collections.Generic.IList<Rect> boxes, System.Collections.Generic.IList<string> outcomes,
+        System.Collections.Generic.IList<bool> kept)
+    {
+        if (!CanShow() || !EnsureDisplay())
+            return;
+        try
+        {
+            ClearCandidateMarks();
+            if (snapshotTexture == null)
+                return;
+            var summary = new System.Text.StringBuilder();
+            for (int i = 0; i < boxes.Count; i++)
+            {
+                Rect box = boxes[i];
+                Color color = kept[i] ? GoodColor : BadColor;
+                RectTransform frame = CreateRect("Candidate " + (i + 1), snapshotImage.rectTransform,
+                    new Vector2(Mathf.Max(4f, box.width * ImageSize.x / 1000f), Mathf.Max(4f, box.height * ImageSize.y / 1000f)));
+                SetTopLeft(frame, new Vector2(box.xMin * ImageSize.x / 1000f, -box.yMin * ImageSize.y / 1000f));
+                AddEdge(frame, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 2f), color);
+                AddEdge(frame, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 2f), color);
+                AddEdge(frame, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(2f, 0f), color);
+                AddEdge(frame, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(2f, 0f), color);
+                CreateText("Number", frame, (i + 1).ToString(), 14, new Vector2(0f, 17f), new Vector2(20f, 18f), color);
+                candidateMarks.Add(frame.gameObject);
+                summary.Append(i == 0 ? string.Empty : "\n").Append(i + 1).Append(kept[i] ? " shown: " : " left out: ").Append(outcomes[i]);
+            }
+            objectCoordinates.text = boxes.Count == 0 ? "No candidates from the VLM" : "Candidates (model boxes on the image):";
+            destinationCoordinates.text = string.Empty;
+            objectResult.text = summary.ToString();
+            objectResult.color = Color.white;
+            destinationResult.text = string.Empty;
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("Vision debug candidates: " + exception.Message);
+        }
+    }
+
     public void ShowMessage(string message)
     {
         if (CanShow() && EnsureDisplay())
@@ -159,14 +227,13 @@ public class VisionDebugOverlay : MonoBehaviour
     {
         ClearWorldMarker(true);
         ClearWorldMarker(false);
+        ClearCandidateMarks();
         if (snapshotImage != null)
         {
             snapshotImage.texture = null;
             snapshotImage.enabled = false;
         }
-        if (snapshotTexture != null)
-            Destroy(snapshotTexture);
-        snapshotTexture = null;
+        ReleaseSnapshot();
         if (objectPoint != null)
             objectPoint.gameObject.SetActive(false);
         if (destinationPoint != null)
@@ -224,7 +291,7 @@ public class VisionDebugOverlay : MonoBehaviour
             Image background = previewPanel.gameObject.AddComponent<Image>();
             background.color = new Color(0.02f, 0.04f, 0.07f, 0.94f);
             background.raycastTarget = false;
-            CreateText("Title", previewPanel, "VLM points on FROZEN capture", 18,
+            titleText = CreateText("Title", previewPanel, "VLM points on FROZEN capture", 18,
                 new Vector2(16f, -12f), new Vector2(408f, 26f), Color.white);
 
             RectTransform imageRect = CreateRect("Exact VLM Image", previewPanel, ImageSize);
@@ -247,7 +314,7 @@ public class VisionDebugOverlay : MonoBehaviour
                 new Vector2(16f, -459f), new Vector2(408f, 48f), DestinationColor);
             messageText = CreateText("Diagnostic Message", previewPanel, string.Empty, 13,
                 new Vector2(16f, -511f), new Vector2(408f, 34f), Color.white);
-            uiInHeadset = false;
+            uiInWorldSpace = false;
             ConfigurePreview();
             ApplyVisibility();
             return true;
@@ -268,18 +335,19 @@ public class VisionDebugOverlay : MonoBehaviour
         if (previewCanvas == null || previewPanel == null)
             return;
         Camera camera = ViewingCamera();
-        bool headset = XRSettings.enabled && XRSettings.isDeviceActive && camera != null;
-        RectTransform rect = previewCanvas.GetComponent<RectTransform>();
-        if (headset)
+        if (headsetAnchor == null)
         {
-            // Pinned to the wall anchor (move or scale it to adjust); without one, follow the headset.
-            if (headsetAnchor == null)
-            {
-                GameObject found = GameObject.Find(HeadsetAnchorName);
-                headsetAnchor = found != null ? found.transform : null;
-            }
+            GameObject found = GameObject.Find(HeadsetAnchorName);
+            headsetAnchor = found != null ? found.transform : null;
+        }
+        bool headset = XRSettings.enabled && XRSettings.isDeviceActive && camera != null;
+        bool worldSpace = camera != null && (headset || headsetAnchor != null);
+        RectTransform rect = previewCanvas.GetComponent<RectTransform>();
+        if (worldSpace)
+        {
+            // Prefer the fixed left-wall anchor in the study scene. If it is absent in another scene, follow the headset.
             Transform parent = headsetAnchor != null ? headsetAnchor : camera.transform;
-            if (!uiInHeadset || previewCanvas.transform.parent != parent)
+            if (!uiInWorldSpace || previewCanvas.transform.parent != parent)
             {
                 previewCanvas.renderMode = RenderMode.WorldSpace;
                 previewCanvas.worldCamera = camera;
@@ -305,7 +373,7 @@ public class VisionDebugOverlay : MonoBehaviour
             previewPanel.pivot = new Vector2(1f, 0f);
             previewPanel.anchoredPosition = new Vector2(-20f, 20f);
         }
-        uiInHeadset = headset;
+        uiInWorldSpace = worldSpace;
     }
 
     private Canvas CreateWorldMarker(string label, string objectName, string partNote, Color color, bool isObject, string pickupName)
@@ -443,6 +511,27 @@ public class VisionDebugOverlay : MonoBehaviour
     private Camera ViewingCamera()
     {
         return viewCamera != null ? viewCamera : Camera.main;
+    }
+
+    private void ClearCandidateMarks()
+    {
+        foreach (GameObject mark in candidateMarks)
+            if (mark != null)
+                Destroy(mark);
+        candidateMarks.Clear();
+    }
+
+    // One side of a candidate's outline: stretched along the frame between the anchors, size thick across it.
+    private void AddEdge(RectTransform frame, Vector2 anchorMin, Vector2 anchorMax, Vector2 size, Color color)
+    {
+        RectTransform edge = CreateRect("Edge", frame, size);
+        edge.anchorMin = anchorMin;
+        edge.anchorMax = anchorMax;
+        edge.pivot = new Vector2(0.5f, 0.5f);
+        edge.anchoredPosition = Vector2.zero;
+        Image bar = edge.gameObject.AddComponent<Image>();
+        bar.color = color;
+        bar.raycastTarget = false;
     }
 
     private void ClearWorldMarker(bool isObject)

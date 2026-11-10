@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 // random heading, and every toy stays reachable by the claw drone (nothing overhead, clear of walls).
 // The layout is reproducible from Seed. Optionally caps the copies per type: extra copies are
 // deactivated, preferring to keep differently coloured copies, and are restored on the next run.
-public static class ToyArranger
+public static partial class ToyArranger
 {
     public static int Seed = 7;
     public static float MinGap = 0.08f;     // clearance between any two toys

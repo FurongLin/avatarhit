@@ -28,6 +28,19 @@ public abstract class RobotTaskRunner : MonoBehaviour
     public virtual bool TryResumeTask() => false;
     // Stops a running task the same way on request (e.g. a raised palm); false when there is nothing left to stop.
     public virtual bool TryPauseForCorrection(string status) => false;
+    // Whether a stare at the robot stops its task (off in the correction study, where only the trigger does).
+    public bool StopsOnStare { get; set; } = true;
+    // Off: after putting the object down the robot finishes at once, without rising and turning to the user, because
+    // another task follows straight away.
+    public bool WaitsAfterTask { get; set; } = true;
+
+    // Corrections of a running task without stopping it. A new place for the object (a running or paused task; false
+    // once it has let go of the object), or a new object (only before it holds one). The paused task resumes with them.
+    public virtual bool TryChangeDestination(Transform place, Vector3 surfacePoint) => false;
+    public virtual bool TryChangeSource(Transform target) => false;
+    // The running task's object is in the claw / has been put down.
+    public virtual bool HoldsObject => false;
+    public virtual bool HasLetGo => false;
 
     protected void Report(string status)
     {

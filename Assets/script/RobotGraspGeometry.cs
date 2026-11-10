@@ -16,9 +16,7 @@ public sealed class RobotGraspGeometry : IDisposable
         public Mesh baked;
     }
     const float ParallelEpsilon = 1e-9f;
-    const float SeparationEpsilon = 1e-6f;
     const float DegenerateEpsilon = 1e-20f;
-    const float MinimumScale = .0001f;
 
     readonly List<Part> parts = new List<Part>();
     int skinFrame = -1;
@@ -131,64 +129,6 @@ public sealed class RobotGraspGeometry : IDisposable
         return Mathf.Sqrt(squared);
     }
 
-#if LEGACY_GROUND_ROBOT
-    // Two-finger contact for the legacy ground robot; the drone uses Distance() on its fingertips.
-    public void FingerContact(MobileManipulator robot, float tolerance, out bool left, out bool right)
-    {
-        RefreshSkin();
-        left = TouchesFinger(robot.leftFinger, tolerance);
-        right = TouchesFinger(robot.rightFinger, tolerance);
-    }
-
-    bool TouchesFinger(Transform finger, float tolerance)
-    {
-        if (!finger) return false;
-        foreach (MeshFilter filter in finger.GetComponentsInChildren<MeshFilter>())
-        {
-            var renderer = filter.GetComponent<MeshRenderer>();
-            if (!Visible(renderer) || !filter.sharedMesh) continue;
-            Bounds worldBounds = renderer.bounds; worldBounds.Expand(tolerance * 2f);
-            Bounds box = filter.sharedMesh.bounds;
-            Vector3 scale = filter.transform.lossyScale;
-            Vector3 half = box.extents + new Vector3(tolerance / Mathf.Max(MinimumScale, Mathf.Abs(scale.x)),
-                tolerance / Mathf.Max(MinimumScale, Mathf.Abs(scale.y)), tolerance / Mathf.Max(MinimumScale, Mathf.Abs(scale.z)));
-            foreach (Part part in parts)
-            {
-                if (!Visible(part.renderer) || !worldBounds.Intersects(part.renderer.bounds)) continue;
-                Matrix4x4 matrix = filter.transform.worldToLocalMatrix * part.transform.localToWorldMatrix;
-                for (int i = 0; i + 2 < part.triangles.Length; i += 3)
-                {
-                    Vector3 a = matrix.MultiplyPoint3x4(part.vertices[part.triangles[i]]) - box.center;
-                    Vector3 b = matrix.MultiplyPoint3x4(part.vertices[part.triangles[i + 1]]) - box.center;
-                    Vector3 c = matrix.MultiplyPoint3x4(part.vertices[part.triangles[i + 2]]) - box.center;
-                    if (TriangleBox(a, b, c, half)) return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    static bool TriangleBox(Vector3 a, Vector3 b, Vector3 c, Vector3 half)
-    {
-        if (Mathf.Min(a.x, Mathf.Min(b.x, c.x)) > half.x || Mathf.Max(a.x, Mathf.Max(b.x, c.x)) < -half.x ||
-            Mathf.Min(a.y, Mathf.Min(b.y, c.y)) > half.y || Mathf.Max(a.y, Mathf.Max(b.y, c.y)) < -half.y ||
-            Mathf.Min(a.z, Mathf.Min(b.z, c.z)) > half.z || Mathf.Max(a.z, Mathf.Max(b.z, c.z)) < -half.z) return false;
-        Vector3 first = b - a, second = c - b, third = a - c;
-        if (Separated(Vector3.Cross(first, second), a, b, c, half)) return false;
-        return !EdgeSeparated(first, a, b, c, half) && !EdgeSeparated(second, a, b, c, half) &&
-            !EdgeSeparated(third, a, b, c, half);
-    }
-    static bool EdgeSeparated(Vector3 edge, Vector3 a, Vector3 b, Vector3 c, Vector3 half) =>
-        Separated(Vector3.Cross(edge, Vector3.right), a, b, c, half) ||
-        Separated(Vector3.Cross(edge, Vector3.up), a, b, c, half) ||
-        Separated(Vector3.Cross(edge, Vector3.forward), a, b, c, half);
-    static bool Separated(Vector3 axis, Vector3 a, Vector3 b, Vector3 c, Vector3 half)
-    {
-        float radius = Mathf.Abs(axis.x) * half.x + Mathf.Abs(axis.y) * half.y + Mathf.Abs(axis.z) * half.z;
-        float x = Vector3.Dot(axis, a), y = Vector3.Dot(axis, b), z = Vector3.Dot(axis, c);
-        return Mathf.Min(x, Mathf.Min(y, z)) > radius + SeparationEpsilon || Mathf.Max(x, Mathf.Max(y, z)) < -radius - SeparationEpsilon;
-    }
-#endif
 
     static Vector3 ClosestPoint(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
     {

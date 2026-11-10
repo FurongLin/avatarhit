@@ -1,0 +1,244 @@
+--- DroneMove.before.cs
++++ Assets/script/DroneMove.cs
+@@ -14,7 +14,7 @@
+     public ClawDrone drone;
+ 
+     [Header("Altitude")]
+-    [Tooltip("Preferred cruise height above the floor below the drone's start position.")]
++    [Tooltip("Minimum task flight and hovering height above the room floor. The winch handles picking and placing below it.")]
+     public float cruiseHeight = 1.8f;
+     [Tooltip("Before flying level, climb at least this far above the target; from higher up the drone flies level " +
+         "(higher only when something is in the way).")]
+@@ -76,7 +76,7 @@
+     Quaternion originalRotation;
+     readonly List<Vector3> route = new List<Vector3>();
+     Collider lastBlocker;
+-    bool grabbed, originalGravity, originalKinematic, released;
++    bool grabbed, originalGravity, originalKinematic, released, planningRetractedClaw;
+     float startedAt, stateStartedAt, floorY, ceilingY, hubTargetY;
+     int attempts, contactFrames;
+ 
+@@ -129,13 +129,37 @@
+ 
+     void MeasureRoom()
+     {
+-        floorY = transform.position.y - 1.5f;
+-        if (RaycastIgnoringSelf(transform.position, Vector3.down, 20f, out RaycastHit floor)) floorY = floor.point.y;
++        // A toy or a box under the drone is not the room floor. Returning a toy from a box
++        // must use the same flight altitude as the original trip.
++        if (!TryRoomPlane("Floor", true, out floorY))
++        {
++            floorY = homePosition.y - 1.5f;
++            float lowest = float.PositiveInfinity;
++            foreach (RaycastHit hit in Physics.RaycastAll(transform.position, Vector3.down, 20f, ~0, QueryTriggerInteraction.Ignore))
++                if (!IgnoredCollider(hit.collider) && !hit.rigidbody && hit.normal.y > .5f && hit.point.y < lowest)
++                { lowest = hit.point.y; floorY = lowest; }
++        }
+         // No ceiling collider: assume a 3 m room. Not 3 m above the drone, or each climb raises the limit further
+         // and it ends up above a ceiling that is only drawn.
++        if (TryRoomPlane("Ceiling", false, out ceilingY)) return;
+         if (RaycastIgnoringSelf(transform.position + Vector3.up * .5f, Vector3.up, 20f, out RaycastHit ceiling))
+             ceilingY = ceiling.point.y;
+         else ceilingY = floorY + 3f;
++    }
++
++    bool TryRoomPlane(string planeName, bool upperFace, out float height)
++    {
++        height = 0f; float largest = 0f;
++        foreach (Collider shape in FindObjectsByType<Collider>(FindObjectsSortMode.None))
++        {
++            if (!shape.enabled || shape.isTrigger || shape.gameObject.scene != gameObject.scene ||
++                shape.name != planeName || shape.attachedRigidbody) continue;
++            Bounds bounds = shape.bounds;
++            float area = bounds.size.x * bounds.size.z;
++            if (area <= largest) continue;
++            largest = area; height = upperFace ? bounds.max.y : bounds.min.y;
++        }
++        return largest > 0f;
+     }
+ 
+     float MaxAltitude => ceilingY - ceilingMargin - (drone.bodyCenter.y + drone.bodyHalfExtents.y);
+@@ -217,20 +241,15 @@
+         float hubOffset = drone.WinchHeight - drone.minCableLength;
+         float desired = Mathf.Max(bounds.max.y + hoverClearance - (drone.bodyCenter.y - drone.bodyHalfExtents.y),
+             hubTargetY - hubOffset);
+-        Vector3 hover = new Vector3(bounds.center.x, desired, bounds.center.z);
+-        // Furniture beside the toy may keep the body higher; the winch makes up the difference.
+-        hover.y = ClearHoverY(hover, desired);
+-        if (float.IsNegativeInfinity(hover.y))
+-        { reason = "No open space above the object for the drone."; return false; }
+-        if (hover.y + drone.WinchHeight - hubTargetY > drone.maxCableLength)
+-        { reason = "The object is deeper than the winch can reach (" + drone.maxCableLength.ToString("F2") + " m)."; return false; }
+         drone.cableLength = drone.minCableLength;
+-        return Plan(hover, out reason);
++        return PlanWithRetractedClaw(bounds.center, desired, hubTargetY, "object", out reason);
+     }
+ 
+     void UpdateFlyToSource()
+     {
+         drone.gripperOpen = 1f;
++        // The requested cable length is a target; retraction needs time before horizontal flight.
++        if (!drone.CableSettled) { drone.Hover(); return; }
+         if (!FollowRoute()) return;
+         if (Vector3.Distance(graspGeometry.Bounds.center, sourceCentre) > SourceMovedDistance)
+         {
+@@ -319,29 +338,24 @@
+             surfacePoint.z - (held.center.z - hub.z));
+         float hubOffset = drone.WinchHeight - drone.CableLength;
+         float desired = surfacePoint.y + hang + carryClearance - hubOffset;
+-        Vector3 hover = new Vector3(placeHub.x, desired, placeHub.z);
+-        hover.y = ClearHoverY(hover, desired);
+-        if (float.IsNegativeInfinity(hover.y)) { reason = "No open space above the destination for the drone."; return false; }
+-        if (hover.y + drone.WinchHeight - placeHub.y > drone.maxCableLength)
+-        { reason = "The destination is deeper than the winch can reach."; return false; }
++        if (!TryOverheadHover(placeHub, desired, placeHub.y, "destination", out Vector3 hover, out reason)) return false;
+         return Plan(hover, out reason);
+     }
+ 
+     void UpdateFlyToDestination()
+     {
+         if (!FollowRoute()) return;
+-        Bounds held = graspGeometry.Bounds;
+-        float radius = Mathf.Max(.03f, Mathf.Min(held.extents.x, held.extents.z) * .8f);
+-        float hang = drone.clawHub.position.y - held.min.y;
+-        // Leave the last few centimetres unchecked: that is the destination surface itself.
+-        if (!ClawPathClear(placeHub.y + .03f, radius, Mathf.Max(0f, hang - radius)))
+-        { CancelTask("Something blocks lowering the object onto the destination."); return; }
++        // Only the winch descends from the overhead station. Check that motion with the held
++        // Rigidbody's existing compound colliders, rather than a broad flight capsule.
++        if (!PlacementPathClear(out string reason)) { CancelTask(reason); return; }
++        drone.Hover();
+         drone.cableLength = transform.position.y + drone.WinchHeight - placeHub.y;
+         SetState(State.LowerToPlace, "Lowering object onto destination");
+     }
+ 
+     void UpdateLowerToPlace()
+     {
++        if (!PlacementPathClear(out string reason)) { CancelTask(reason); return; }
+         if (!drone.CableSettled) return;
+         drone.gripperOpen = 1f;
+         SetState(State.OpenClaw, "Opening claw");
+@@ -573,10 +587,8 @@
+         StopShowing();
+         MeasureRoom();
+         float desired = bounds.max.y + showClearance - (drone.bodyCenter.y - drone.bodyHalfExtents.y);
+-        Vector3 hover = new Vector3(bounds.center.x, desired, bounds.center.z);
+-        hover.y = ClearHoverY(hover, desired);
+-        string reason = "no open space above it";
+-        if (float.IsNegativeInfinity(hover.y) || !Plan(hover, out reason))
++        float showHubY = bounds.max.y + PointGap + drone.ClawTipDepth;
++        if (!PlanWithRetractedClaw(bounds.center, desired, showHubY, "candidate", out string reason))
+         {
+             Debug.Log("[DroneMove] Cannot fly over " + target.name + " to show it: " + reason, this);
+             return false;
+@@ -596,6 +608,7 @@
+     void UpdateShow()
+     {
+         if (!shown) { StopShowing(); return; }
++        if (!shownArrived && !drone.CableSettled) { drone.Hover(); return; }
+         if (shownArrived || !FollowRoute()) return;
+         shownArrived = true;
+         drone.ReleaseYaw();
+@@ -622,6 +635,40 @@
+     }
+ 
+     // ---------- Flight planning ----------
++
++    bool PlanWithRetractedClaw(Vector3 location, float minimumHeight, float targetHubY, string targetName, out string reason)
++    {
++        // These routes start only after CableSettled. A previously lowered empty claw must
++        // not make their future, retracted flight envelope appear to intersect floor toys.
++        planningRetractedClaw = true;
++        try
++        {
++            return TryOverheadHover(location, minimumHeight, targetHubY, targetName, out Vector3 hover, out reason) &&
++                Plan(hover, out reason);
++        }
++        finally { planningRetractedClaw = false; }
++    }
++
++    bool TryOverheadHover(Vector3 location, float minimumHeight, float targetHubY, string targetName,
++        out Vector3 hover, out string reason)
++    {
++        reason = null;
++        float desired = Mathf.Max(floorY + Mathf.Max(0f, cruiseHeight), minimumHeight);
++        hover = new Vector3(location.x, desired, location.z);
++        if (desired > MaxAltitude + .001f)
++        { reason = "Not enough ceiling clearance to hover above the " + targetName + "."; return false; }
++        hover.y = ClearHoverY(hover, desired);
++        if (float.IsNegativeInfinity(hover.y))
++        { reason = "No clear overhead space above the " + targetName + "."; return false; }
++        float cableNeeded = hover.y + drone.WinchHeight - targetHubY;
++        if (cableNeeded > drone.maxCableLength + .001f)
++        {
++            reason = "The winch cannot reach the " + targetName + " from overhead (needs " +
++                cableNeeded.ToString("F2") + " m, maximum " + drone.maxCableLength.ToString("F2") + " m).";
++            return false;
++        }
++        return true;
++    }
+ 
+     // Waypoints: climb to cruise height first, fly level, then descend; climb higher or detour sideways
+     // when blocked. A direct line is used only for short hops or when no climbing route exists.
+@@ -656,7 +703,7 @@
+             }
+         }
+         if (Clear(start, goal)) { route.Add(goal); return true; }
+-        reason = "No clear flight path to the target" + (lastBlocker ? "; blocked by " + lastBlocker.name : "") +
++        reason = "No clear overhead flight path to the target" + (lastBlocker ? "; blocked by " + ColliderPath(lastBlocker) : "") +
+             " (cruise " + cruise.ToString("F2") + " m, ceiling limit " + MaxAltitude.ToString("F2") + " m).";
+         return false;
+     }
+@@ -709,6 +756,7 @@
+     float ClearHoverY(Vector3 goal, float desired)
+     {
+         Vector3 top = new Vector3(goal.x, MaxAltitude, goal.z);
++        if (desired > top.y + .001f) return float.NegativeInfinity;
+         if (desired >= top.y) return top.y;
+         float blocked = BlockDistance(top, new Vector3(goal.x, desired, goal.z));
+         if (float.IsPositiveInfinity(blocked)) return desired;
+@@ -730,6 +778,7 @@
+             direction, orientation, length, drone.obstacleLayers, QueryTriggerInteraction.Ignore))
+             if (!Ignored(hit) && hit.distance < best) { best = hit.distance; lastBlocker = hit.collider; }
+         Vector3 hubOffset = drone.clawHub.position - transform.position;
++        if (planningRetractedClaw) hubOffset.y = drone.WinchHeight - drone.minCableLength;
+         float bottom = drone.ClawTipDepth;
+         float radius = drone.clawRadius;
+         if (grabbed && graspGeometry != null)
+@@ -756,6 +805,36 @@
+             length, drone.obstacleLayers, QueryTriggerInteraction.Ignore))
+             if (!Ignored(hit)) return false;
+         return true;
++    }
++
++    bool PlacementPathClear(out string reason)
++    {
++        reason = null;
++        float distance = drone.clawHub.position.y - placeHub.y;
++        if (distance <= .004f) return true;
++        Physics.SyncTransforms();
++        foreach (RaycastHit hit in body.SweepTestAll(Vector3.down, distance, QueryTriggerInteraction.Ignore))
++        {
++            if (Ignored(hit)) continue;
++            // A tiny final contact is the support surface, not an obstruction on the way down.
++            bool support = (hit.collider.transform == destination || hit.collider.transform.IsChildOf(destination)) &&
++                hit.normal.y > .5f && hit.distance >= distance - .015f;
++            if (support) continue;
++            reason = "The winch lowering path is blocked by " + ColliderPath(hit.collider) + ".";
++            return false;
++        }
++        if (ClawPathClear(placeHub.y, .05f, 0f)) return true;
++        reason = "The claw lowering path is blocked above the destination.";
++        return false;
++    }
++
++    static string ColliderPath(Collider collider)
++    {
++        if (!collider) return "unknown";
++        string path = collider.name;
++        for (Transform parent = collider.transform.parent; parent != null; parent = parent.parent)
++            path = parent.name + "/" + path;
++        return path;
+     }
+ 
+     // Initial overlaps (distance 0) are ignored so the drone can always move away from contact.

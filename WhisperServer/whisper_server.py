@@ -2,7 +2,8 @@
 
 Endpoints (127.0.0.1 only):
   GET  /health                       -> {"ok": true, "model": ..., "device": ...}
-  POST /transcribe?prompt=..&language=en   body: WAV (16-bit PCM, mono or stereo, any sample rate)
+  POST /transcribe?prompt=..&language=en[&beam=1]   body: WAV (16-bit PCM, mono or stereo, any sample rate);
+                                     beam=1 decodes greedily, faster, for live partial transcripts
                                      -> {"text": ..., "no_speech_prob": ..., "avg_logprob": ..., "duration": ..., "elapsed": ...}
   POST /shutdown
 
@@ -60,14 +61,14 @@ class Recognizer:
         self.transcribe(np.zeros(SAMPLE_RATE, dtype=np.float32), "", "en")
         print("[whisper] %s %s loaded on %s with %d threads in %.1f s" % (engine, model_name, device, threads, time.time() - started), flush=True)
 
-    def transcribe(self, audio, prompt, language):
+    def transcribe(self, audio, prompt, language, beam=None):
         # English-only models (*.en) must not be given a language.
         language = None if self.model_name.endswith(".en") else (language or None)
         with self.lock:
             if self.engine == "faster":
                 parts, _ = self.model.transcribe(
                     audio, language=language, initial_prompt=prompt or None,   # biases spelling toward the task vocabulary
-                    beam_size=self.beam, temperature=0.0, condition_on_previous_text=False, without_timestamps=True)
+                    beam_size=beam or self.beam, temperature=0.0, condition_on_previous_text=False, without_timestamps=True)
                 segments = [{"text": p.text, "no_speech_prob": p.no_speech_prob, "avg_logprob": p.avg_logprob} for p in parts]
                 text = "".join(s["text"] for s in segments)
             else:
@@ -112,7 +113,8 @@ def make_handler(recognizer, server_holder):
                 length = int(self.headers.get("Content-Length", "0"))
                 audio = read_wav(self.rfile.read(length))
                 started = time.time()
-                result = recognizer.transcribe(audio, query.get("prompt", [""])[0], query.get("language", ["en"])[0])
+                beam = int(query.get("beam", ["0"])[0]) or None
+                result = recognizer.transcribe(audio, query.get("prompt", [""])[0], query.get("language", ["en"])[0], beam)
                 result["duration"] = round(len(audio) / SAMPLE_RATE, 2)
                 result["elapsed"] = round(time.time() - started, 2)
                 print("[whisper] %.1fs audio -> %.2fs: %s" % (result["duration"], result["elapsed"], result["text"]), flush=True)

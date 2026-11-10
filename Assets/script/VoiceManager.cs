@@ -19,19 +19,30 @@ public class VoiceManager : MonoBehaviour
     public enum CommandInput { Voice, Gesture, AskAtStart, VoiceAndGesture }
     [Header("Command input")]
     [Tooltip("Ask At Start: the user study (UserStudy): a menu in front of the user chooses Voice, Gesture or Voice And " +
-        "Gesture (touch a button, click it, or press 1 / 2 / 3) and counts the commands of each condition. Voice: say " +
-        "Leon + command. Gesture: point at a toy, then at a box, holding the finger still (hand tracking, no microphone). " +
+        "Gesture (touch a button, click it, or press 1 / 2 / 3) and counts the commands of each condition. Voice: hold a " +
+        "trigger and speak (see Push To Talk). Gesture: point at a toy, then at a box, holding the finger still (hand " +
+        "tracking, no microphone). " +
         "Voice And Gesture: both, and what the finger shows while the user speaks stands for \"this\" and \"there\". " +
         "Typing and the Space test work in every mode. Can be switched in Play mode.")]
     [SerializeField] private CommandInput commandInput = CommandInput.AskAtStart;
     [Tooltip("Reads the hands: gestures in the gesture modes, and fingertips pressing the study's buttons in every mode; " +
         "added at runtime when empty.")]
     [SerializeField] private HandGestureInput handGestures;
-    private UserStudy study;
+    // The running study (Ask At Start), which decides when commands count; and the scene's UserStudy, wherever it is,
+    // whose strategies (microphone always open, view captured at release) apply in every mode.
+    private UserStudy study, strategies;
+    private bool strategiesSearched;
     private CommandInput activeInput;
     private bool dictationTurnedOff;
     // Commands, ignored speech and the like, for the study's log.
     public event System.Action<string, string> InteractionLogged;
+    // A press of the trigger found the microphone silent (true), or a later one brought sound again (false): over Link
+    // the headset microphone at times sends only silence after the headset slept, until it is taken off and put on again.
+    public event System.Action<bool> MicrophoneTrouble;
+    private bool microphoneTrouble;
+    // The microphone is reopened then (realtime), and why: the headset was put on, or a press brought no sound.
+    private float reopenMicrophoneAt = -1f;
+    private string reopenReason = string.Empty;
 
     private enum SpeechEngine { Whisper, WitAi }
     [Header("Speech recognition")]
@@ -45,26 +56,46 @@ public class VoiceManager : MonoBehaviour
     private int whisperSegmentsToDiscard;
 
     [Header("Push to talk")]
-    [Tooltip("The right controller's trigger (F8 on the keyboard) opens a spoken command without the name: what the user " +
-        "says next, beginning within this many seconds or while the trigger is held, is taken as a command, as after \"Leon\".")]
+    [Tooltip("Hold the trigger of either controller (F8 on the keyboard) while speaking and let go when done: only what " +
+        "is said meanwhile is heard, as a command or an answer, without the name. A trigger pressed while its ray is on " +
+        "a panel's button presses the button instead. Off: the microphone always listens and a command starts with " +
+        "\"Leon\"; the right trigger then opens one command without the name.")]
+    [SerializeField] private bool holdToTalk = true;
+    [Tooltip("Without Hold To Talk: after the right trigger (F8), what the user says next, beginning within this many " +
+        "seconds or while the trigger is held, is taken as a command, as after \"Leon\".")]
     [SerializeField] private float triggerListenSeconds = 8f;
-    private float triggerUntil = -1f, buzzUntil = -1f;
-    private bool speechByTrigger;
+    private float triggerUntil = -1f, buzzUntil = -1f, talkStartedAt, talkSeconds;
+    // talkRefused: the trigger was pressed while the drone does not listen (the correction study's "correct afterwards");
+    // that press stays unheard until it is let go.
+    private bool speechByTrigger, talkHeld, talkRefused;
+    private OVRInput.Controller talkControllers, buzzing;
+    private PanelPointers pointers;
+    private static readonly OVRInput.Controller[] TalkControllers = { OVRInput.Controller.LTouch, OVRInput.Controller.RTouch };
+    // Why the next utterance needs no name: "trigger", or "Leon" said on its own.
+    private string listenReason = "trigger";
 
+    [Header("Wit.ai dictation (Speech Engine: Wit Ai)")]
+    [Tooltip("Pause before the microphone listens again after a phrase or an error, in seconds.")]
     [SerializeField] private float restartDelay = 1.0f;
     [Tooltip("Silence after the last recognised words before the command is sent. Too short splits a sentence at a " +
         "thinking pause; the second half then has no wake word and is ignored.")]
     [SerializeField] private float commandSilenceDelay = 1.2f;
+    [Tooltip("How long the microphone and Wit may take to get ready, in seconds.")]
     [SerializeField] private float initializationTimeout = 15f;
+    [Tooltip("A Wit request gives up after this long; with either engine, so does speech whose words never arrive, in seconds.")]
     [SerializeField] private float requestTimeoutSeconds = 30f;
+    [Tooltip("After a Wit timeout, wait this long before listening again, in seconds.")]
     [SerializeField] private float timeoutRetryDelay = 5f;
+    [Tooltip("How often \"Listening...\" is written to the Console while Wit listens, in seconds.")]
+    [SerializeField] private float listeningLogInterval = 5f;
+
     [Header("Voice feedback")]
+    [Tooltip("The status panel (microphone, what was heard, the task) on the wall in the headset, top left on a flat screen.")]
     [SerializeField] private bool showVoiceUI = true;
     [Tooltip("In the headset the panel is pinned here by its top centre; panel pixels are 1 mm times the anchor's " +
         "scale. Found by name when empty; without it the panel follows the headset.")]
     [SerializeField] private Transform headsetAnchor;
     private const string HeadsetAnchorName = "Voice Panel Anchor";
-    [SerializeField] private float listeningLogInterval = 5f;
     private const string SimulatedCommand = "Put the bear into the box number 2";
     private const int MaxConsecutiveErrors = 3;
     private const float PanelWidth = 700f;
@@ -75,9 +106,11 @@ public class VoiceManager : MonoBehaviour
     private const float TaskTextHeight = 152f, TaskTextHeightClarifying = 262f;
     private static readonly Vector2 PanelScreenOffset = new Vector2(20f, -20f);
     // Match an addressed name, not words such as "Leonard" or "Napoleon". Speech recognition often writes
-    // "Leon" as Léon, Lyon, Lion, Leo, Lean or "Lee on"; accept those at the start of an utterance too.
+    // "Leon" as Léon, Leone, Lyon, Lion, Leo, Lean, Lian or "Lee on"; accept those at the start of an utterance too,
+    // also after a greeting or a filler ("um, Leon, ...").
     private static readonly Regex WakeWordPattern = new Regex(
-        @"^\s*(?:(?:hey|hi|hello|okay|ok|你好|嗨)[\s,，.!！:：-]+)*(?:Leon|Léon|Lyon|Lion|Leo|Lean|Lee\s+on)(?![a-z0-9_])[\s,，.!！?？:：;；-]*(.*)$",
+        @"^\s*(?:(?:hey|hi|hello|okay|ok|um+|uh+|erm?|ah+|oh|so|and|well|你好|嗨|嗯|呃)[\s,，.!！:：…-]+)*" +
+        @"(?:Leon|Léon|Leone|Lyon|Lion|Leo|Lean|Lian|Lee\s+on)(?![a-z0-9_])[\s,，.!！?？:：;；-]*(.*)$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline);
 
     private bool ready;
@@ -96,6 +129,8 @@ public class VoiceManager : MonoBehaviour
     private bool awaitingFinalTranscription;
     private bool speechContextCaptured;
     private bool speechBeganDuringClarification;
+    // The sentence being spoken stopped the drone as it began ("stop, ..."): its final text is what follows the stop.
+    private bool stoppedWhileSpeaking;
     private float lastSpeechTextTime;
     private AudioBuffer audioBuffer;
     private AppDictationExperience registeredDictation;
@@ -109,7 +144,7 @@ public class VoiceManager : MonoBehaviour
     private Text inputText;
     private Image inputBackground;
     private string voiceStatus = "Initializing microphone...";
-    private string taskFeedback = "Task: waiting for Leon + command\nObject: -\nDestination: -";
+    private string taskFeedback = "Task: waiting for a command\nObject: -\nDestination: -";
     private bool showingListening;
     private bool uiInHeadset;
     private float nextListeningLogTime;
@@ -134,8 +169,13 @@ public class VoiceManager : MonoBehaviour
     {
         if (Application.isPlaying)
         {
+            OVRManager.HMDMounted -= OnHeadsetPutOn;
+            OVRManager.HMDMounted += OnHeadsetPutOn;
             CreateVoiceUI();
             activeInput = commandInput;
+            // The drone's hints say how to talk.
+            if (sceneVision != null)
+                sceneVision.HoldToTalk = holdToTalk;
             if (commandInput == CommandInput.AskAtStart)
             {
                 RegisterTaskFeedback();
@@ -150,6 +190,8 @@ public class VoiceManager : MonoBehaviour
             EnableHandGestures();
             bool gestures = commandInput != CommandInput.Voice;
             handGestures.PointerAlwaysShown = gestures;
+            // Where the finger's beam chooses toys, the controllers' beams show only on the panels.
+            pointers.ControllerRayOnPanelsOnly = gestures;
             if (gestures)
                 SetupGestures(commandInput == CommandInput.VoiceAndGesture);
             if (commandInput == CommandInput.Gesture)
@@ -158,22 +200,121 @@ public class VoiceManager : MonoBehaviour
                 SetupWhisper();
             else
                 SetupVoice();
+            if (commandInput == CommandInput.Voice)
+                SetCommandText(holdToTalk ? "Hold a trigger and say your command; let go when you are done."
+                    : "Say Leon + your command, or press the right trigger and speak.");
         }
+    }
+
+    private string TalkHint => holdToTalk ? "Hold a trigger and say the command" : "Say Leon + command";
+
+    private UserStudy Strategies
+    {
+        get
+        {
+            if (strategies == null && (study != null || !strategiesSearched))
+            {
+                strategiesSearched = true;
+                strategies = study != null ? study : FindStudy(false);
+            }
+            return strategies;
+        }
+    }
+
+    // The study's strategy: the microphone opens at the start and stays open, muted except while a trigger is held
+    // (Whisper with hold to talk only).
+    private bool MicrophoneAlwaysOpen => holdToTalk && speechEngine == SpeechEngine.Whisper && Strategies != null &&
+        Strategies.microphoneAlwaysOpen;
+
+    // The study's strategy: the view is captured when the trigger is let go, for the command those words become.
+    private bool CaptureViewOnRelease => Strategies != null && Strategies.captureViewOnRelease;
+
+    // This object's UserStudy, else the scene's; with add, a new one when there is none.
+    private UserStudy FindStudy(bool add)
+    {
+        UserStudy found = GetComponent<UserStudy>();
+        if (found == null)
+            found = FindFirstObjectByType<UserStudy>();
+        if (found == null && add)
+            found = gameObject.AddComponent<UserStudy>();
+        return found;
+    }
+
+    // Quieter than this all through a press of a second or more: the microphone gives no sound at all, not soft speech
+    // (speech reaches 0.01 and more; a dead Link headset microphone stays near 0.00001).
+    private const float SilentMicrophoneLevel = .002f;
+
+    // After a press without words: whether the microphone heard anything at all. Over Link the headset microphone sends
+    // only silence at times once the headset has slept (taken off for a while), even with the microphone opened anew;
+    // taking the headset off for a second and putting it on again brings the sound back (seen in the logs every time).
+    // The microphone is reopened as well, and the study shows the participant what to do.
+    private string NoWordsHeard()
+    {
+        if (whisper == null || talkSeconds < 1f || whisper.TalkPeak >= SilentMicrophoneLevel)
+            return "No words heard. " + TalkHint + ".";
+        string microphone = ShortDeviceName(whisper.MicrophoneInUse);
+        Log("microphone_silent", microphone + ", peak " + whisper.TalkPeak.ToString("0.00000", System.Globalization.CultureInfo.InvariantCulture) +
+            ", idle " + whisper.IdleLevel.ToString("0.00000", System.Globalization.CultureInfo.InvariantCulture));
+        ScheduleMicrophoneReopen("no sound in a press", 0f);
+        SetMicrophoneTrouble(true);
+        return "No sound from the " + microphone + ": lift the headset off your face for a second, put it back on, then try again.";
+    }
+
+    // The headset was put on (again): its microphone over Link may have gone silent while it slept, so it is opened anew
+    // once the headset is awake (the study's strategy Reopen Microphone When Put On; on without a study).
+    private void OnHeadsetPutOn()
+    {
+        if (Strategies == null || Strategies.reopenMicrophoneWhenPutOn)
+            ScheduleMicrophoneReopen("headset put on", 1.5f);
+    }
+
+    private void ScheduleMicrophoneReopen(string reason, float delay)
+    {
+        reopenReason = reason;
+        reopenMicrophoneAt = Time.realtimeSinceStartup + delay;
+    }
+
+    // Not while a trigger is held: that would cut the words being said.
+    private void UpdateMicrophoneReopen()
+    {
+        if (reopenMicrophoneAt < 0f || Time.realtimeSinceStartup < reopenMicrophoneAt || talkHeld)
+            return;
+        reopenMicrophoneAt = -1f;
+        if (speechEngine != SpeechEngine.Whisper || whisper == null || !whisper.isActiveAndEnabled || !whisper.IsListening)
+            return;
+        whisper.ReopenMicrophone();
+        Debug.Log("[VoiceManager] Microphone opened anew: " + reopenReason);
+        Log("microphone_reopened", reopenReason);
+    }
+
+    private void SetMicrophoneTrouble(bool trouble)
+    {
+        if (microphoneTrouble == trouble)
+            return;
+        microphoneTrouble = trouble;
+        if (!trouble && whisper != null)
+            Log("microphone_ok", ShortDeviceName(whisper.MicrophoneInUse) + ", peak " +
+                whisper.TalkPeak.ToString("0.00000", System.Globalization.CultureInfo.InvariantCulture) + ", idle " +
+                whisper.IdleLevel.ToString("0.00000", System.Globalization.CultureInfo.InvariantCulture));
+        try { MicrophoneTrouble?.Invoke(trouble); }
+        catch (System.Exception exception) { Debug.LogException(exception, this); }
     }
 
     // Before a condition is chosen: neither the microphone nor gestures give commands. The hands only press the
     // study's buttons.
     private void ShowStudyMenu()
     {
+        if (study == null)
+            study = FindStudy(true);
+        strategies = study;
         TurnOffSpeech();
         EnableHandGestures();
         handGestures.PointerAlwaysShown = false;
-        if (study == null)
-            study = GetComponent<UserStudy>();
-        if (study == null)
-            study = gameObject.AddComponent<UserStudy>();
-        study.ShowMenu(this, sceneVision, handGestures);
-        SetCommandText("Choose a condition on the panel in front of you (keys 1 / 2 / 3).");
+        pointers.ControllerRayOnPanelsOnly = false;
+        // A failing menu must not leave this component half set up.
+        try { study.ShowMenu(this, sceneVision, handGestures); }
+        catch (System.Exception exception) { Debug.LogException(exception, this); }
+        SetCommandText("Choose Debug or Experiment on the panel (keys 1 / 2).");
     }
 
     // Update restarts this component in the new mode.
@@ -189,6 +330,8 @@ public class VoiceManager : MonoBehaviour
         catch (System.Exception exception) { Debug.LogException(exception, this); }
     }
 
+    // No commands by voice (the menu, the gesture condition). With the microphone always open it stays open, muted, so
+    // the next condition with voice needs no reconnecting; otherwise it closes.
     private void TurnOffSpeech()
     {
         if (dictation != null && dictation.enabled)
@@ -196,20 +339,65 @@ public class VoiceManager : MonoBehaviour
             dictation.enabled = false;
             dictationTurnedOff = true;
         }
+        if (MicrophoneAlwaysOpen)
+        {
+            KeepMicrophoneOpen();
+            return;
+        }
         if (whisper == null)
             whisper = GetComponent<WhisperSpeechInput>();
         if (whisper != null)
             whisper.enabled = false;
     }
 
+    // Opens the microphone once (Whisper, muted until a trigger is held); later calls change nothing.
+    private void KeepMicrophoneOpen()
+    {
+        if (whisper == null)
+            whisper = GetComponent<WhisperSpeechInput>();
+        if (whisper == null)
+            whisper = gameObject.AddComponent<WhisperSpeechInput>();
+        whisper.PushToTalk = true;
+        whisper.MuteUnlessTalking = true;
+        if (!talkHeld)
+            whisper.Talking = false;
+        if (!whisper.enabled)
+            whisper.enabled = true;
+    }
+
+    // The microphone strategy as set now, also when switched in Play mode: kept open (and muted) in every mode, or
+    // closed where nothing is said, as before.
+    private void UpdateMicrophone()
+    {
+        if (speechEngine != SpeechEngine.Whisper)
+            return;
+        bool alwaysOpen = MicrophoneAlwaysOpen;
+        if (whisper != null)
+            whisper.MuteUnlessTalking = alwaysOpen;
+        bool speaking = activeInput == CommandInput.Voice || activeInput == CommandInput.VoiceAndGesture;
+        if (alwaysOpen && (whisper == null || !whisper.enabled))
+            KeepMicrophoneOpen();
+        else if (!alwaysOpen && !speaking && whisper != null && whisper.enabled)
+            whisper.enabled = false;
+    }
+
+    // The hands, and the rays of the controllers and hands that press the study's panels from afar.
     private void EnableHandGestures()
     {
         if (handGestures == null)
             handGestures = GetComponent<HandGestureInput>();
         if (handGestures == null)
             handGestures = gameObject.AddComponent<HandGestureInput>();
+        handGestures.TrackingStatusChanged -= OnTrackingStatusChanged;
+        handGestures.TrackingStatusChanged += OnTrackingStatusChanged;
         handGestures.enabled = true;
+        if (pointers == null)
+            pointers = FindFirstObjectByType<PanelPointers>();
+        if (pointers == null)
+            pointers = gameObject.AddComponent<PanelPointers>();
     }
+
+    private void OnTrackingStatusChanged(string detail) => Log("mixed_input_status", detail);
 
     // The gesture modes: HandGestureInput reads the hands and SceneVision runs the same task flow; without speech, no
     // microphone at all.
@@ -221,8 +409,11 @@ public class VoiceManager : MonoBehaviour
             sceneVision.SetGestureInput(handGestures, withSpeech);
         else
             Debug.LogError("[VoiceManager] SceneVision is not assigned; gestures cannot give commands.");
-        SetCommandText(withSpeech ? "Say Leon + command and point while you speak, or point at a toy, then at a box."
-            : "Point at a toy and hold, then at a box and hold.");
+        // With the ray only (the study's Point With Ray Only), pointing goes with the words and chooses nothing itself.
+        bool rayOnly = sceneVision != null && sceneVision.RayOnly;
+        SetCommandText(!withSpeech ? "Point at a toy and hold, then at a box and hold."
+            : holdToTalk ? (rayOnly ? "Hold a trigger and talk while you point." : "Hold a trigger and talk while you point, or point at a toy, then at a box.")
+            : rayOnly ? "Say Leon + command and point while you speak." : "Say Leon + command and point while you speak, or point at a toy, then at a box.");
         Debug.Log("[VoiceManager] Command input: " + (withSpeech ? "voice and hand gestures." : "hand gestures (no microphone)."));
     }
 
@@ -243,10 +434,17 @@ public class VoiceManager : MonoBehaviour
             whisper = gameObject.AddComponent<WhisperSpeechInput>();
         whisper.SpeechStarted -= OnWhisperSpeechStarted;
         whisper.Transcribed -= OnWhisperTranscribed;
+        whisper.PartialTranscribed -= OnWhisperPartial;
         whisper.SpeechStarted += OnWhisperSpeechStarted;
         whisper.Transcribed += OnWhisperTranscribed;
+        whisper.PartialTranscribed += OnWhisperPartial;
+        stoppedWhileSpeaking = false;
         CancelPendingSpeech();
         whisperSegmentsInFlight = whisperSegmentsToDiscard = 0;
+        whisper.PushToTalk = holdToTalk;
+        whisper.MuteUnlessTalking = MicrophoneAlwaysOpen;
+        whisper.Talking = false;
+        // Already open (microphone always open): it stays as it is, with nothing to reconnect.
         whisper.enabled = true;
         ready = true;
     }
@@ -258,6 +456,24 @@ public class VoiceManager : MonoBehaviour
         awaitingFinalTranscription = true;
         lastSpeechTextTime = Time.realtimeSinceStartup;
         SetCommandText(string.IsNullOrEmpty(pendingVoiceCommand) ? "Hearing..." : "Hearing: " + pendingVoiceCommand + " ...");
+    }
+
+    // Whisper's quick guess at the words so far, while the user still speaks: shown at once, and a "stop" at its start
+    // stops the drone at once, instead of after the whole sentence is transcribed (seconds later).
+    private void OnWhisperPartial(string text)
+    {
+        if (!ready || !isActiveAndEnabled || whisperSegmentsToDiscard > 0)
+            return;
+        text = text.Trim();
+        SetCommandText("Hearing: " + MergeTranscription(pendingVoiceCommand, text));
+        if (stoppedWhileSpeaking || sceneVision == null || !sceneVision.StopsWhileSpeaking(text))
+            return;
+        stoppedWhileSpeaking = true;
+        int discard = whisperSegmentsToDiscard;
+        ForwardCommand("stop", "Voice stop (heard while speaking: \"" + text + "\")");
+        // The stop's question drops speech begun before it; this sentence may go on to say what to change, so keep it.
+        whisperSegmentsToDiscard = discard;
+        SetCommandText("Hearing: " + text);
     }
 
     // Whisper returns a whole utterance at once; treat it like Wit's final transcription.
@@ -274,7 +490,16 @@ public class VoiceManager : MonoBehaviour
         {
             awaitingFinalTranscription = whisperSegmentsInFlight > 0;
             if (!awaitingFinalTranscription && string.IsNullOrEmpty(pendingVoiceCommand) && commandFlushRoutine == null)
+            {
+                stoppedWhileSpeaking = false;
                 ClearSpeechBuffer();
+                // A press of the trigger with no words in it: say so, rather than leave "Listening" up.
+                if (holdToTalk)
+                    SetCommandText(NoWordsHeard());
+                // A drone stopped to listen to that press carries on.
+                if (sceneVision != null)
+                    sceneVision.NoteNoWords();
+            }
             return;
         }
         OnFullTranscription(text);
@@ -291,6 +516,8 @@ public class VoiceManager : MonoBehaviour
             enabled = true;
             return;
         }
+        UpdateMicrophone();
+        UpdateMicrophoneReopen();
         // Until a condition is chosen, keys 1 / 2 / 3 belong to the study's menu and nothing gives commands.
         if (activeInput == CommandInput.AskAtStart)
         {
@@ -327,30 +554,125 @@ public class VoiceManager : MonoBehaviour
         RefreshVoiceFeedback();
     }
 
-    // The right trigger (F8) opens a command without the name; held, it keeps listening. A short buzz answers it.
+    // Hold to talk: the microphone hears while either trigger (F8) is held, unless the press went to a panel's button
+    // (PanelPointers). Without it, the right trigger (F8) opens a command without the name; held, it keeps listening.
+    // A short buzz answers the press, and a lighter one the release.
     private void UpdatePushToTalk()
     {
         float now = Time.realtimeSinceStartup;
         Keyboard keys = Keyboard.current;
-        if (OVRInput.GetDown(OVRInput.RawButton.RIndexTrigger) || (keys != null && keys.f8Key.wasPressedThisFrame))
+        if (whisper != null)
+            whisper.PushToTalk = holdToTalk;
+        if (holdToTalk)
+        {
+            OVRInput.Controller held = OVRInput.Controller.None;
+            foreach (OVRInput.Controller controller in TalkControllers)
+                if (OVRInput.Get(OVRInput.Button.PrimaryIndexTrigger, controller) &&
+                    (pointers == null || !pointers.PressesButton(controller)))
+                    held |= controller;
+            bool pressed = held != OVRInput.Controller.None || (keys != null && keys.f8Key.isPressed);
+            // Correct afterwards (correction study): a press while the drone works is not heard at all, no buzz, nothing
+            // recorded, also once it listens again, until the trigger is let go.
+            if (pressed && (talkRefused || (!talkHeld && sceneVision != null && !sceneVision.ListensNow)))
+            {
+                if (!talkRefused)
+                {
+                    talkRefused = true;
+                    SetCommandText("Not listening while the drone works: wait until it is done.");
+                    Log("talk_ignored", "pressed while the drone works");
+                }
+                pressed = false;
+                held = OVRInput.Controller.None;
+            }
+            else if (!pressed)
+                talkRefused = false;
+            SetTalking(pressed, held);
+            // Wit's microphone cannot wait for the trigger: speech that begins while it is held, or just after, counts.
+            if (talkHeld)
+                triggerUntil = now + .5f;
+        }
+        else if (OVRInput.GetDown(OVRInput.RawButton.RIndexTrigger) || (keys != null && keys.f8Key.wasPressedThisFrame))
             ListenWithoutName();
         else if (triggerUntil >= now && (OVRInput.Get(OVRInput.RawButton.RIndexTrigger) || (keys != null && keys.f8Key.isPressed)))
             triggerUntil = Mathf.Max(triggerUntil, now + 1f);
         if (buzzUntil >= 0f && now >= buzzUntil)
-        {
-            buzzUntil = -1f;
-            OVRInput.SetControllerVibration(0f, 0f, OVRInput.Controller.RTouch);
-        }
+            StopBuzz();
     }
 
-    // What the user says next is a command without "Leon" (the right trigger, F8, or a test).
+    // Starts or ends talking (hold to talk), with the trigger(s) held; also for tests.
+    public void SetTalking(bool talking, OVRInput.Controller held = OVRInput.Controller.None)
+    {
+        if (talking && !talkHeld)
+        {
+            talkStartedAt = Time.realtimeSinceStartup;
+            Buzz(held, .5f);
+            SetCommandText("Listening: speak, then let go of the trigger.");
+            Log("push_to_talk", held == OVRInput.Controller.None ? "key" : held.ToString());
+            if (handGestures != null)
+                Log("mixed_input_state", "talk pressed; " + handGestures.TrackingSummary);
+            // Stop To Listen (correction study): the press itself stops the working drone, which turns to the user.
+            if (sceneVision != null && activeInput != CommandInput.Gesture)
+                sceneVision.NoteTalkPressed();
+        }
+        else if (!talking && talkHeld)
+        {
+            Buzz(talkControllers, .25f);
+            talkSeconds = Time.realtimeSinceStartup - talkStartedAt;
+            Log("talk_released", talkSeconds.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s");
+            if (handGestures != null)
+                Log("mixed_input_state", "talk released; " + handGestures.TrackingSummary);
+            // Sound again after a silent microphone: the study takes its notice down.
+            if (microphoneTrouble && whisper != null && whisper.TalkPeak >= SilentMicrophoneLevel)
+                SetMicrophoneTrouble(false);
+            // What the user looks at as they finish speaking: kept, and sent with the words if they become a command
+            // for the vision model, so a head turned while Whisper transcribes changes nothing.
+            if (CaptureViewOnRelease && sceneVision != null && activeInput != CommandInput.Gesture)
+                sceneVision.HoldViewForSpeech();
+            // A press too short for any sound to be recorded.
+            if (!SpeechInProgress)
+                SetCommandText(NoWordsHeard());
+            if (sceneVision != null && activeInput != CommandInput.Gesture)
+                sceneVision.NoteTalkReleased(SpeechInProgress);
+        }
+        talkHeld = talking;
+        talkControllers = talking ? held : OVRInput.Controller.None;
+        if (whisper != null)
+            whisper.Talking = talking;
+    }
+
+    // What the user says next is a command without "Leon" (without hold to talk: the right trigger, F8, or a test).
     public void ListenWithoutName()
     {
+        OpenListening("trigger");
+        Buzz(OVRInput.Controller.RTouch, .4f);
+    }
+
+    private void Buzz(OVRInput.Controller controllers, float amplitude)
+    {
+        StopBuzz();
+        foreach (OVRInput.Controller controller in TalkControllers)
+            if ((controllers & controller) != 0)
+                OVRInput.SetControllerVibration(.5f, amplitude, controller);
+        buzzing = controllers;
+        buzzUntil = controllers == OVRInput.Controller.None ? -1f : Time.realtimeSinceStartup + .12f;
+    }
+
+    private void StopBuzz()
+    {
+        foreach (OVRInput.Controller controller in TalkControllers)
+            if ((buzzing & controller) != 0)
+                OVRInput.SetControllerVibration(0f, 0f, controller);
+        buzzing = OVRInput.Controller.None;
+        buzzUntil = -1f;
+    }
+
+    // The next utterance, beginning within triggerListenSeconds, is a command as after "Leon".
+    private void OpenListening(string reason)
+    {
+        listenReason = reason;
         triggerUntil = Time.realtimeSinceStartup + Mathf.Max(1f, triggerListenSeconds);
         SetCommandText("Listening: say your command (no need to say Leon).");
-        Log("push_to_talk", string.Empty);
-        OVRInput.SetControllerVibration(.5f, .4f, OVRInput.Controller.RTouch);
-        buzzUntil = Time.realtimeSinceStartup + .12f;
+        Log(reason == "trigger" ? "push_to_talk" : "name_only", string.Empty);
     }
 
     private void PauseDictation()
@@ -660,23 +982,38 @@ public class VoiceManager : MonoBehaviour
             if (Time.realtimeSinceStartup - lastSpeechTextTime >= Mathf.Max(1f, requestTimeoutSeconds))
             {
                 ClearSpeechBuffer();
-                SetCommandText("Ignored incomplete speech. Say Leon + command.");
+                SetCommandText("Ignored incomplete speech. " + TalkHint + ".");
                 commandFlushRoutine = null;
                 yield break;
             }
             yield return new WaitForSecondsRealtime(0.1f);
         }
         string transcription = pendingVoiceCommand.Trim();
+        // The drone stopped as this sentence began: what follows "stop" is the correction, if anything ("no, not this"
+        // stopped it and is the correction itself).
+        if (stoppedWhileSpeaking)
+        {
+            stoppedWhileSpeaking = false;
+            transcription = SceneVision.AfterStop(transcription);
+        }
         bool clarificationReply = speechBeganDuringClarification &&
             sceneVision != null && sceneVision.AwaitsReply;
-        // The right trigger stands in for the name (pressed before or while speaking); so does "stop" while the drone
-        // works, as a stare or a raised palm needs no name either.
-        bool byTrigger = speechByTrigger || Time.realtimeSinceStartup <= triggerUntil;
+        // The trigger stands in for the name: held while speaking (hold to talk; Whisper then hears nothing else), or
+        // pressed before or while speaking. So does "stop" while the drone works, as a stare or a raised palm needs no
+        // name either, except with hold to talk, where all speech needs the trigger.
+        bool byTrigger = speechByTrigger || Time.realtimeSinceStartup <= triggerUntil ||
+            (holdToTalk && speechEngine == SpeechEngine.Whisper);
         bool stop = sceneVision != null && sceneVision.Stoppable && SceneVision.IsStopRequest(transcription);
         ClearSpeechBuffer();
         commandFlushRoutine = null;
         if (string.IsNullOrWhiteSpace(transcription))
             yield break;
+        if (holdToTalk && !byTrigger)
+        {
+            SetCommandText("Ignored (hold a trigger while you speak): " + transcription);
+            Log("speech_ignored", transcription);
+            yield break;
+        }
         if (!TryResolveSpokenCommand(transcription, clarificationReply || byTrigger || stop, out string command))
         {
             SetCommandText("Ignored (say Leon first): " + transcription);
@@ -687,13 +1024,25 @@ public class VoiceManager : MonoBehaviour
         }
         if (string.IsNullOrWhiteSpace(command))
         {
-            SetCommandText(byTrigger ? "Listening: say your command." : "Leon heard. Say Leon followed by a command.");
+            if (holdToTalk)
+            {
+                SetCommandText("Heard only the name: hold a trigger and say the command.");
+                Log("speech_ignored", transcription);
+                yield break;
+            }
+            // The name on its own, as people call a voice assistant and wait: listen for the command that follows,
+            // and the drone shows that it heard.
+            OpenListening("Leon");
+            if (sceneVision != null)
+                sceneVision.AnswerName(triggerListenSeconds);
             yield break;
         }
         if (byTrigger)
             triggerUntil = -1f;
         ForwardCommand(command, stop ? "Voice stop" : clarificationReply ? "Voice clarification"
-            : byTrigger && !TryExtractWakeCommand(transcription, out _) ? "Voice (trigger)" : "Voice (Leon)");
+            : holdToTalk ? "Voice (trigger held)"
+            : byTrigger && !TryExtractWakeCommand(transcription, out _) ? "Voice (after " + listenReason + ")" : "Voice (Leon)",
+            true);
     }
 
     // The words after the name; withoutName (a reply, the trigger, or "stop"): all the words when the name is missing.
@@ -844,7 +1193,8 @@ public class VoiceManager : MonoBehaviour
         ForwardCommand(SimulatedCommand, "Space simulation");
     }
 
-    private void ForwardCommand(string text, string source)
+    // spoken: the words of a whole utterance, which may go to the vision model with the view held at its release.
+    private void ForwardCommand(string text, string source, bool spoken = false)
     {
         if (registeredSceneVision != sceneVision)
             RegisterTaskFeedback();
@@ -860,7 +1210,7 @@ public class VoiceManager : MonoBehaviour
         Debug.Log("[VoiceManager] " + source + ": " + text);
         Log("command", source + ": " + text);
         if (sceneVision != null)
-            sceneVision.FindObject(text);
+            sceneVision.FindObject(text, spoken);
         else
         {
             SetTaskFeedback("Task cannot start: SceneVision is not assigned.\nObject: unresolved\nDestination: unresolved");
@@ -1010,7 +1360,7 @@ public class VoiceManager : MonoBehaviour
         ConfigureVoiceUI();
         if (activeInput == CommandInput.AskAtStart)
         {
-            SetVoiceStatus("Choose a condition to begin");
+            SetVoiceStatus("Choose Debug or Experiment to begin");
             return;
         }
         // With voice as well, the line shows the microphone, except while the drone waits for a box to be shown.
@@ -1028,6 +1378,11 @@ public class VoiceManager : MonoBehaviour
             SetVoiceStatus("Waiting for clarification - type or speak your answer");
             return;
         }
+        if (sceneVision != null && !sceneVision.ListensNow && !talkHeld)
+        {
+            SetVoiceStatus("Not listening while the drone works");
+            return;
+        }
         if (speechEngine == SpeechEngine.Whisper)
         {
             if (whisper == null)
@@ -1035,9 +1390,13 @@ public class VoiceManager : MonoBehaviour
             if (!whisper.IsListening)
                 SetVoiceStatus(whisper.Status);
             else if (whisper.IsSpeaking)
-                SetVoiceStatus("Hearing...", true);
+                SetVoiceStatus(holdToTalk ? "Hearing... let go of the trigger when done " + LevelMeter(whisper.InputLevel,
+                    whisper.SpeechLevel) : "Hearing...", true);
             else if (whisper.IsTranscribing)
                 SetVoiceStatus("Transcribing (Whisper)...");
+            else if (holdToTalk)
+                SetVoiceStatus("Hold a trigger to talk (" + ShortDeviceName(whisper.MicrophoneInUse) + ") " +
+                    LevelMeter(whisper.InputLevel, whisper.SpeechLevel));
             else if (Time.realtimeSinceStartup <= triggerUntil)
                 SetVoiceStatus("Speak now (no need to say Leon) " + LevelMeter(whisper.InputLevel, whisper.SpeechLevel), true);
             else
@@ -1058,7 +1417,8 @@ public class VoiceManager : MonoBehaviour
              audioBuffer.MicInput.IsRecording));
         if (listening)
         {
-            SetVoiceStatus("Listening... Say Leon + command", true);
+            SetVoiceStatus(!holdToTalk ? "Listening... Say Leon + command" : talkHeld ? "Listening... let go of the trigger when done"
+                : "Hold a trigger to talk", !holdToTalk || talkHeld);
             if (Time.realtimeSinceStartup >= nextListeningLogTime)
             {
                 Debug.Log("[VoiceManager] Listening... (microphone active)");
@@ -1069,6 +1429,16 @@ public class VoiceManager : MonoBehaviour
         {
             SetVoiceStatus(dictation.IsRequestActive ? "Processing speech..." : "Waiting to listen...");
         }
+    }
+
+    // The voice status / task diagnostics only. The drone's dialogue bubble is owned by DroneDialogUI and is not changed here.
+    public void SetDebugUI(bool visible)
+    {
+        showVoiceUI = visible;
+        if (visible)
+            RefreshVoiceFeedback();
+        else
+            ConfigureVoiceUI();
     }
 
     // "Headset Microphone (Oculus Virtual Audio Device)" -> "Headset Microphone".
@@ -1137,7 +1507,7 @@ public class VoiceManager : MonoBehaviour
         Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         statusText = CreateFeedbackText("Status", font, 26, new Vector2(16f, -12f), new Vector2(TaskTextWidth, 38f));
         commandText = CreateFeedbackText("Command", font, 23, new Vector2(16f, -54f), new Vector2(TaskTextWidth, 84f));
-        commandText.text = "Say Leon + command, or type it below.";
+        commandText.text = TalkHint + ", or type it below.";
         taskText = CreateFeedbackText("Task", font, 20, new Vector2(16f, -146f), new Vector2(TaskTextWidth, TaskTextHeight));
         taskText.text = taskFeedback;
 
@@ -1254,6 +1624,7 @@ public class VoiceManager : MonoBehaviour
 
     private void OnDisable()
     {
+        OVRManager.HMDMounted -= OnHeadsetPutOn;
         if (textKeyboard != null)
             textKeyboard.onTextInput -= OnTextInput;
         textKeyboard = null;
@@ -1263,6 +1634,7 @@ public class VoiceManager : MonoBehaviour
         if (handGestures != null)
         {
             handGestures.Recognized -= OnGestureRecognized;
+            handGestures.TrackingStatusChanged -= OnTrackingStatusChanged;
             handGestures.PointerAlwaysShown = false;
             handGestures.enabled = false;
         }
@@ -1272,9 +1644,11 @@ public class VoiceManager : MonoBehaviour
             sceneVision.UserSpeaking = false;
         }
         triggerUntil = -1f;
-        if (buzzUntil >= 0f)
-            OVRInput.SetControllerVibration(0f, 0f, OVRInput.Controller.RTouch);
-        buzzUntil = -1f;
+        StopBuzz();
+        talkHeld = talkRefused = false;
+        talkControllers = OVRInput.Controller.None;
+        if (pointers != null)
+            pointers.ControllerRayOnPanelsOnly = false;
         // Hand the dictation back as the menu or gesture mode found it, for a switch to voice.
         if (dictationTurnedOff && dictation != null)
             dictation.enabled = true;
@@ -1283,7 +1657,11 @@ public class VoiceManager : MonoBehaviour
         {
             whisper.SpeechStarted -= OnWhisperSpeechStarted;
             whisper.Transcribed -= OnWhisperTranscribed;
-            whisper.enabled = false;
+            whisper.PartialTranscribed -= OnWhisperPartial;
+            whisper.Talking = false;
+            // With the microphone always open it stays open (muted) through a switch of mode.
+            if (!MicrophoneAlwaysOpen || !Application.isPlaying)
+                whisper.enabled = false;
         }
         whisperSegmentsInFlight = whisperSegmentsToDiscard = 0;
         StopAllCoroutines();

@@ -47,8 +47,6 @@ public class ClawDrone : MonoBehaviour
     public float CableLength => actualCable;
     public float GripperOpening => actualGrip;
     public Vector3 Velocity => velocity;
-    public bool IsFlying => hasFlightTarget;
-    public Vector3 FlightTarget => flightTarget;
     public bool Arrived => !hasFlightTarget || ((flightTarget - transform.position).sqrMagnitude < .0001f && velocity.sqrMagnitude < .0004f);
     public bool CableSettled => Mathf.Abs(actualCable - TargetCable) < .004f;
     public float TargetCable => Mathf.Clamp(cableLength, minCableLength, maxCableLength);

@@ -1,0 +1,23 @@
+--- SceneVisionCorrections.before.cs
++++ Assets/script/SceneVisionCorrections.cs
+@@ -678,7 +678,8 @@
+               "interior surface of that object, not its geometric centre if another toy covers it. Also return supportPoints " +
+               "at TWO other distinct visible interior points on the SAME object. Avoid silhouettes, gaps and foreground objects. " +
+               "supportPoints entries use " + (GeminiCoordinates ? "[y, x]" : "[x, y]") + " with 0-1000 coordinates. ";
+-        return "A user gives commands to a flying drone that moves toys into numbered boxes. " + doing +
++        return "A user gives commands to a flying drone that moves toys into numbered boxes. " +
++            (droneNote.Length > 0 ? droneNote + " " : string.Empty) + doing +
+             "Earlier task dialogue: " + taskHistory + ". Correction utterances in order: " +
+             string.Join(" | ", correctionInstructions) + ". Treat these as one continuing request. Preserve unchanged object " +
+             "category, color, relative position and destination; the newest explicit correction replaces superseded details. " +
+@@ -689,8 +690,8 @@
+             "spoken constraints and pointing, without replacing it with whichever foreground object is closest to the circle centre. " +
+             "Return JSON with found=true and the primary point as " + PointWording + ". If no matching surface is visible or " +
+             "the correction still cannot identify a target, return found=false rather than another object. " +
+-            "Ignore text overlays and the flying drone itself; toy robots remain valid targets when the user asks for a robot." +
+-            (droneNote.Length > 0 ? " " + droneNote : string.Empty) + (pointingNote.Length > 0 ? " " + pointingNote : string.Empty);
++            "Ignore text overlays as physical targets. Use the flying drone as a spatial reference only; toy robots remain " +
++            "valid targets when the user asks for a robot." + (pointingNote.Length > 0 ? " " + pointingNote : string.Empty);
+     }
+ 
+     JObject CorrectionToySchema()

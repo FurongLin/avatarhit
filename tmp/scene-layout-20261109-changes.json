@@ -1,0 +1,127 @@
+[
+  {
+    "target": 7238111807244731579,
+    "property": "m_LocalPosition.z",
+    "value": "-6.05"
+  },
+  {
+    "target": 2828536548566126309,
+    "property": "m_LocalPosition.z",
+    "value": "-6.05"
+  },
+  {
+    "target": 716308424987397335,
+    "property": "m_LocalPosition.z",
+    "value": "-6.05"
+  },
+  {
+    "target": 3912878814799341040,
+    "property": "m_LocalPosition.z",
+    "value": "-6.05"
+  },
+  {
+    "target": 1108961200063614616,
+    "property": "m_LocalPosition.z",
+    "value": "-5.99"
+  },
+  {
+    "target": 3671996918673091416,
+    "property": "m_LocalPosition.z",
+    "value": "-1"
+  },
+  {
+    "target": 3671996918673091416,
+    "property": "m_LocalScale.z",
+    "value": "10"
+  },
+  {
+    "target": 7862818089180241697,
+    "property": "m_LocalPosition.z",
+    "value": "-1"
+  },
+  {
+    "target": 7862818089180241697,
+    "property": "m_LocalScale.z",
+    "value": "10"
+  },
+  {
+    "target": 3622426593899647705,
+    "property": "m_LocalPosition.z",
+    "value": "-1"
+  },
+  {
+    "target": 3622426593899647705,
+    "property": "m_LocalScale.z",
+    "value": "10"
+  },
+  {
+    "target": 8548805125518653547,
+    "property": "m_LocalPosition.z",
+    "value": "-1"
+  },
+  {
+    "target": 8548805125518653547,
+    "property": "m_LocalScale.z",
+    "value": "10"
+  },
+  {
+    "target": 7621715536709747895,
+    "property": "m_LocalPosition.z",
+    "value": "-1"
+  },
+  {
+    "target": 7621715536709747895,
+    "property": "m_LocalScale.z",
+    "value": "10"
+  },
+  {
+    "target": 7031116599522005338,
+    "property": "m_LocalPosition.z",
+    "value": "-1"
+  },
+  {
+    "target": 7031116599522005338,
+    "property": "m_LocalScale.z",
+    "value": "10"
+  },
+  {
+    "target": 8064189385463999704,
+    "property": "m_LocalPosition.z",
+    "value": "-1"
+  },
+  {
+    "target": 8064189385463999704,
+    "property": "m_LocalScale.z",
+    "value": "10"
+  },
+  {
+    "target": 4949664927117058690,
+    "property": "m_LocalPosition.z",
+    "value": "-1"
+  },
+  {
+    "target": 4949664927117058690,
+    "property": "m_LocalScale.z",
+    "value": "10"
+  },
+  {
+    "target": 4184157620540211535,
+    "property": "m_LocalPosition.z",
+    "value": "-1"
+  },
+  {
+    "target": 4184157620540211535,
+    "property": "m_LocalScale.z",
+    "value": "10"
+  },
+  {
+    "target": 3996070877517283558,
+    "property": "m_LocalPosition.z",
+    "value": "-1.01"
+  },
+  {
+    "target": 3996070877517283558,
+    "property": "m_LocalScale.y",
+    "value": "10"
+  }
+]

@@ -1,0 +1,9 @@
+TryResolveCorrectionToy: Assets\script\SceneVisionCorrections.cs sha256=f58b883d00beab698f9d1d3490ff5499d4a4e88091a1cfd6aaacf7ac61281343
+ToyKindConflicts: Assets\script\SceneVisionCorrections.cs sha256=e2a54b9256a4ed38725ef4afe17b5b0554ef041da179276045941bdf7bdda512
+CorrectionToySchema: Assets\script\SceneVisionCorrections.cs sha256=7d827be43a25918ff8006dd1160e9bf4784217a61f0f7e5115158e237af2f30a
+BoxNumberIsSourceLocation: Assets\script\SceneVisionCorrections.cs sha256=0d934396ac1573928a879f56525606d0abf967a7bede863c9c9b66616a0e3ff4
+TryExplicitCorrectionDestination: Assets\script\SceneVisionCorrections.cs sha256=576fc5caf90a5f371c3c163bae5232a1539574a38be97a6403197da77dd68ebd
+TryReadPoint: Assets\script\SceneVisionModel.cs sha256=54c42f6d3edbcbfb9ab11e1e8c8cb964c2da5f566fe8dfc5260a792e0d414e16
+PointSchema: Assets\script\SceneVisionModel.cs sha256=8aed447e032ca233ed6c7fe57559984635cc275fcf8a7217000ec4d1f7abce6c
+NumberArray: Assets\script\SceneVisionModel.cs sha256=37751584e0dccb37e0767e403c474fe53b25b19229e2ca81851f12f20f28aabe
+Caller guard: answer != null && answer.Value<bool?>("found") == true && TryReadPoint(answer, out x, out y)

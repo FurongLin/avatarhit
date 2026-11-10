@@ -6,9 +6,12 @@ using UnityEngine.UI;
 using UnityEngine.XR;
 
 // A panel of the user study: a title, a few lines of text and up to four buttons. In the headset it floats where it
-// was placed (relative to the eyes when shown, within reach) and a button is pressed by touching it with a fingertip,
-// or with a controller's tip; on a flat screen it is clicked with the mouse. A button can also have a key, for the
-// experimenter. It sits on the UI layer, which VLM captures and target raycasts skip.
+// was placed (relative to the eyes when shown, within reach) and stays there. A button is pressed by touching it with a
+// fingertip, or with a controller's tip, or from afar with a ray (PanelPointers: a controller's trigger, a hand's
+// pinch); on a flat screen it is clicked with the mouse. A button can also have a key,
+// for the experimenter. New buttons are dimmed and cannot be pressed for pressDelaySeconds, so the touch that pressed
+// the previous panel's button does not press the next one too. It sits on the UI layer, which VLM captures and target
+// raycasts skip.
 [DisallowMultipleComponent]
 public class StudyPanel : MonoBehaviour
 {
@@ -38,6 +41,9 @@ public class StudyPanel : MonoBehaviour
     public Vector2 screenAnchor = new Vector2(.5f, .5f);
     public Vector2 screenOffset;
     public float screenScale = 1.4f;
+    [Tooltip("Seconds after new buttons show (or the panel is placed in front of the user) before they can be pressed, " +
+        "by touch, click or key; they are dimmed until then. A finger still on a button by then has to leave it first.")]
+    public float pressDelaySeconds = .6f;
 
     // Pixels; metres for touching: how near the surface a fingertip touches (front) or presses through (behind).
     const float ButtonHeight = 96f, TouchFront = .02f, TouchBehind = .05f, HoverFront = .1f;
@@ -46,7 +52,7 @@ public class StudyPanel : MonoBehaviour
     const float PressShowSeconds = .3f;
     static readonly Color PanelColor = new Color(.03f, .05f, .08f, .92f), DetailColor = new Color(.75f, .9f, 1f);
     static readonly Color ButtonColor = new Color(.16f, .3f, .48f), HoverColor = new Color(.3f, .5f, .78f);
-    static readonly Color PressedColor = new Color(1f, .82f, .2f);
+    static readonly Color PressedColor = new Color(1f, .82f, .2f), WaitingColor = new Color(.09f, .15f, .23f);
 
     Transform eye;
     HandGestureInput hands;
@@ -60,10 +66,16 @@ public class StudyPanel : MonoBehaviour
     readonly List<Vector3> tips = new List<Vector3>();
     Button[] specs = new Button[0];
     bool inHeadset, placed, armed;
-    int touchedButton = -1, touchFrames, pressedButton = -1;
-    float pressedAt = -1f;
+    int touchedButton = -1, touchFrames, pressedButton = -1, rayButton = -1, rayFrame = -1;
+    float pressedAt = -1f, shownAt;
+    // Where the eyes were and looked (level) when placed, and the placement the panel stands at from there.
+    Vector3 placedEye, placedForward, placedAt;
+    static readonly List<StudyPanel> all = new List<StudyPanel>();
 
     static bool Headset => XRSettings.enabled && XRSettings.isDeviceActive;
+
+    // New buttons can be pressed once they have shown for pressDelaySeconds.
+    bool Ready => Time.unscaledTime - shownAt >= pressDelaySeconds;
 
     public bool Visible => canvas != null && canvas.gameObject.activeSelf;
 
@@ -91,9 +103,15 @@ public class StudyPanel : MonoBehaviour
         pressedAt = -1f;
         pressedButton = touchedButton = -1;
         touchFrames = 0;
-        // A finger already on a button when it appears has to leave it before it can press.
-        armed = false;
+        Disarm();
         Paint(-1);
+    }
+
+    // The buttons wait pressDelaySeconds from now, and a finger already on one has to leave it before it can press.
+    void Disarm()
+    {
+        shownAt = Time.unscaledTime;
+        armed = false;
     }
 
     public void Hide()
@@ -102,14 +120,67 @@ public class StudyPanel : MonoBehaviour
             canvas.gameObject.SetActive(false);
     }
 
-    // Presses a button as a touch does (also for automated tests).
-    public void Press(int index)
+    // Presses a button as a touch does (also for automated tests); not while the buttons still wait.
+    public bool Press(int index)
     {
-        if (index < 0 || index >= specs.Length || pressedAt >= 0f)
-            return;
+        if (index < 0 || index >= specs.Length || pressedAt >= 0f || !Ready)
+            return false;
         pressedButton = index;
         pressedAt = Time.unscaledTime;
         Paint(-1);
+        return true;
+    }
+
+    // The panel nearest along the ray that it falls on in the headset, from the front, and the button there (-1: none).
+    public static bool Raycast(Ray ray, out StudyPanel hit, out int button, out float distance)
+    {
+        hit = null;
+        button = -1;
+        distance = float.MaxValue;
+        foreach (StudyPanel candidate in all)
+            if (candidate && candidate.Hit(ray, out int under, out float along) && along < distance)
+            {
+                hit = candidate;
+                button = under;
+                distance = along;
+            }
+        return hit != null;
+    }
+
+    // The way the panel faces the user, for a ray's cursor.
+    public Vector3 Facing => -panel.forward;
+
+    // A ray is on this button this frame (PanelPointers runs before the panels): it shows as hovered.
+    public void PointAt(int button)
+    {
+        rayButton = button;
+        rayFrame = Time.frameCount;
+    }
+
+    bool Hit(Ray ray, out int button, out float distance)
+    {
+        button = -1;
+        distance = 0f;
+        if (!inHeadset || !placed || !Visible)
+            return false;
+        // The user's side is -z: a ray from there goes along +z.
+        float along = Vector3.Dot(ray.direction, panel.forward);
+        if (along <= 1e-4f)
+            return false;
+        distance = Vector3.Dot(panel.position - ray.origin, panel.forward) / along;
+        if (distance <= 0f)
+            return false;
+        Vector3 point = ray.GetPoint(distance);
+        Vector3 local = panel.InverseTransformPoint(point);
+        if (!panel.rect.Contains(new Vector2(local.x, local.y)))
+            return false;
+        for (int i = 0; i < specs.Length; i++)
+        {
+            local = buttons[i].InverseTransformPoint(point);
+            if (buttons[i].rect.Contains(new Vector2(local.x, local.y)))
+                button = i;
+        }
+        return true;
     }
 
     void Update()
@@ -139,6 +210,8 @@ public class StudyPanel : MonoBehaviour
                 hands.GetIndexTips(tips);
                 FindTouch(out hovered, out touched);
             }
+            if (hovered < 0 && rayFrame == Time.frameCount)
+                hovered = rayButton;
         }
         else if (Mouse.current != null)
         {
@@ -153,16 +226,16 @@ public class StudyPanel : MonoBehaviour
         }
         if (touched < 0)
             armed = true;
+        // A touch while the buttons wait does not count, nor when it is still there once they are ready.
+        else if (!Ready)
+            armed = false;
         // A touch counts when it holds for two frames, so a tracking jump does not press.
         touchFrames = touched >= 0 && touched == touchedButton ? touchFrames + 1 : touched >= 0 ? 1 : 0;
         touchedButton = touched;
         Keyboard keys = Keyboard.current;
         for (int i = 0; i < specs.Length; i++)
-            if (keys != null && specs[i].key != Key.None && keys[specs[i].key].wasPressedThisFrame)
-            {
-                Press(i);
+            if (keys != null && specs[i].key != Key.None && keys[specs[i].key].wasPressedThisFrame && Press(i))
                 return;
-            }
         if (touched >= 0 && armed && (!inHeadset || touchFrames >= 2))
             Press(touched);
         else
@@ -171,7 +244,7 @@ public class StudyPanel : MonoBehaviour
 
     // Where placement puts it once the headset is tracked. It stays there rather than following the head; taking the
     // headset off and putting it on again places it anew. Until the headset is tracked the eye sits at the rig's origin,
-    // and nothing floats there or at the desk.
+    // and nothing floats there. Placement changed in Play mode moves it at once, from where the eyes were when placed.
     void Place()
     {
         if (eye == null)
@@ -180,16 +253,27 @@ public class StudyPanel : MonoBehaviour
             placed = false;
         else if (!placed && eye.localPosition.sqrMagnitude > 1e-6f)
         {
-            Vector3 forward = eye.forward;
-            forward.y = 0f;
-            forward = forward.sqrMagnitude > 1e-4f ? forward.normalized : Vector3.forward;
-            Vector3 right = Vector3.Cross(Vector3.up, forward);
-            Vector3 position = eye.position + right * placement.x + Vector3.up * placement.y + forward * placement.z;
-            canvas.transform.SetPositionAndRotation(position, Quaternion.LookRotation(position - eye.position, Vector3.up));
+            placedEye = eye.position;
+            placedForward = eye.forward;
+            placedForward.y = 0f;
+            placedForward = placedForward.sqrMagnitude > 1e-4f ? placedForward.normalized : Vector3.forward;
+            StandAtPlacement();
             placed = true;
+            // The user sees the buttons only now.
+            Disarm();
         }
+        else if (placed && placement != placedAt)
+            StandAtPlacement();
         if (panel.gameObject.activeSelf != placed)
             panel.gameObject.SetActive(placed);
+    }
+
+    void StandAtPlacement()
+    {
+        Vector3 right = Vector3.Cross(Vector3.up, placedForward);
+        Vector3 position = placedEye + right * placement.x + Vector3.up * placement.y + placedForward * placement.z;
+        canvas.transform.SetPositionAndRotation(position, Quaternion.LookRotation(position - placedEye, Vector3.up));
+        placedAt = placement;
     }
 
     // A fingertip over a button and at its surface touches it; a little in front of it, hovers over it.
@@ -213,8 +297,10 @@ public class StudyPanel : MonoBehaviour
 
     void Paint(int hovered)
     {
+        bool ready = Ready;
         for (int i = 0; i < backgrounds.Count; i++)
-            backgrounds[i].color = i == pressedButton ? PressedColor : i == hovered ? HoverColor : ButtonColor;
+            backgrounds[i].color = i == pressedButton ? PressedColor : !ready ? WaitingColor
+                : i == hovered ? HoverColor : ButtonColor;
     }
 
     void ApplyMode(bool headset)
@@ -248,6 +334,7 @@ public class StudyPanel : MonoBehaviour
 
     void Build()
     {
+        all.Add(this);
         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         // A scene root, so its size in the headset does not depend on the scale of whatever holds this component.
         GameObject canvasObject = new GameObject(name + " Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
@@ -358,6 +445,7 @@ public class StudyPanel : MonoBehaviour
 
     void OnDestroy()
     {
+        all.Remove(this);
         if (canvas != null)
             Destroy(canvas.gameObject);
     }

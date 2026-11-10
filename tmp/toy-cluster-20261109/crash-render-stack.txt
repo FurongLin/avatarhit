@@ -1,0 +1,78 @@
+Original crash directory: C:\Users\65679\AppData\Local\Temp\Unity\Editor\Crashes\Crash_2026-11-09_153138949
+
+0x00007FFC71139774 (Unity) (function-name not available)
+  ERROR: SymGetSymFromAddr64, GetLastError: '试图访问无效的地址。
+' (Address: 00007FFC71140633)
+0x00007FFC71140633 (Unity) (function-name not available)
+  ERROR: SymGetSymFromAddr64, GetLastError: '试图访问无效的地址。
+' (Address: 00007FFC7113BBD5)
+0x00007FFC7113BBD5 (Unity) (function-name not available)
+  ERROR: SymGetSymFromAddr64, GetLastError: '试图访问无效的地址。
+' (Address: 00007FFC706197AB)
+0x00007FFC706197AB (Unity) (function-name not available)
+  ERROR: SymGetSymFromAddr64, GetLastError: '试图访问无效的地址。
+' (Address: 00007FFC71005A28)
+0x00007FFC71005A28 (Unity) (function-name not available)
+0x00007FFC7189461E (Unity) UnityMain
+0x00007FFC71E05AAE (Unity) udnSetPath
+  ERROR: SymGetSymFromAddr64, GetLastError: '试图访问无效的地址。
+' (Address: 00007FFC713D5101)
+0x00007FFC713D5101 (Unity) (function-name not available)
+0x000001A5414AE4EA (Mono JIT Code) (wrapper managed-to-native) UnityEditor.EditorGUIUtility:RenderPlayModeViewCamerasInternal_Injected (intptr,int,UnityEngine.Vector2&,bool,bool)
+0x000001A5414AE403 (Mono JIT Code) UnityEditor.EditorGUIUtility:RenderPlayModeViewCamerasInternal (UnityEngine.RenderTexture,int,UnityEngine.Vector2,bool,bool)
+0x000001A5414ACDD3 (Mono JIT Code) UnityEditor.PlayModeView:RenderView (UnityEngine.Vector2,bool)
+0x000001A42A4C2EEB (Mono JIT Code) UnityEditor.GameView:OnGUI ()
+0x000001A42A4C022A (Mono JIT Code) UnityEditor.HostView:InvokeOnGUI (UnityEngine.Rect)
+0x000001A426087533 (Mono JIT Code) UnityEditor.MaximizedHostView:OldOnGUI ()
+0x000001A424EEA42F (Mono JIT Code) UnityEngine.UIElements.IMGUIContainer:DoOnGUI (UnityEngine.Event,UnityEngine.Matrix4x4,UnityEngine.Rect,bool,UnityEngine.Rect,System.Action,bool)
+0x000001A424EE93BB (Mono JIT Code) UnityEngine.UIElements.IMGUIContainer:HandleIMGUIEvent (UnityEngine.Event,UnityEngine.Matrix4x4,UnityEngine.Rect,System.Action,bool)
+0x000001A54148C583 (Mono JIT Code) UnityEngine.UIElements.IMGUIContainer:DoIMGUIRepaint ()
+0x000001A54148AB74 (Mono JIT Code) UnityEngine.UIElements.UIR.RenderChainCommand:ExecuteNonDrawMesh (UnityEngine.UIElements.UIR.DrawParams,single,System.Exception&)
+0x000001A54148782B (Mono JIT Code) UnityEngine.UIElements.UIR.UIRenderDevice:EvaluateChain (UnityEngine.UIElements.UIR.RenderChainCommand,UnityEngine.Material,UnityEngine.Texture,UnityEngine.Texture,System.Nullable`1<UnityEngine.Rect>,single,bool,UnityEngine.UIElements.TextureSlotCount,bool,System.Exception&)
+0x000001A5414855FB (Mono JIT Code) UnityEngine.UIElements.UIR.RenderTreeManager:RenderSingleTree (UnityEngine.UIElements.UIR.RenderTree,UnityEngine.RenderTexture,UnityEngine.RectInt,UnityEngine.Rect)
+0x000001A5414845FB (Mono JIT Code) UnityEngine.UIElements.UIR.RenderTreeManager:RenderRootTree ()
+0x000001A54148432B (Mono JIT Code) UnityEngine.UIElements.UIRRepaintUpdater:Render ()
+0x000001A5414842A6 (Mono JIT Code) UnityEngine.UIElements.BaseVisualElementPanel:Render ()
+0x000001A54148412B (Mono JIT Code) UnityEngine.UIElements.Panel:Render ()
+0x000001A41FAF9923 (Mono JIT Code) UnityEngine.UIElements.UIElementsUtility:DoDispatch (UnityEngine.UIElements.BaseVisualElementPanel)
+0x000001A41FAF96BB (Mono JIT Code) UnityEngine.UIElements.UIElementsUtility:UnityEngine.UIElements.IUIElementsUtility.ProcessEvent (int,intptr,bool&)
+0x000001A41FAF939F (Mono JIT Code) UnityEngine.UIElements.UIEventRegistration:ProcessEvent (int,intptr)
+0x000001A41FAF92BB (Mono JIT Code) UnityEngine.UIElements.UIEventRegistration/<>c:<.cctor>b__1_2 (int,intptr)
+0x000001A41FAF81CA (Mono JIT Code) UnityEngine.GUIUtility:ProcessEvent (int,intptr,bool&)
+0x000001A41FAF8386 (Mono JIT Code) (wrapper runtime-invoke) <Module>:runtime_invoke_void_int_intptr_intptr& (object,intptr,intptr,intptr)
+0x00007FFDB3336BFE (mono-2.0-bdwgc) mono_jit_set_domain
+0x00007FFDB3278984 (mono-2.0-bdwgc) mono_object_get_virtual_method
+0x00007FFDB3278A70 (mono-2.0-bdwgc) mono_runtime_invoke
+  ERROR: SymGetSymFromAddr64, GetLastError: '试图访问无效的地址。
+' (Address: 00007FFC71139774)
+0x00007FFC71139774 (Unity) (function-name not available)
+  ERROR: SymGetSymFromAddr64, GetLastError: '试图访问无效的地址。
+' (Address: 00007FFC71140633)
+0x00007FFC71140633 (Unity) (function-name not available)
+  ERROR: SymGetSymFromAddr64, GetLastError: '试图访问无效的地址。
+' (Address: 00007FFC7113BBD5)
+0x00007FFC7113BBD5 (Unity) (function-name not available)
+0x00007FFC720CD24D (Unity) udnSetPath
+0x00007FFC71E8DE14 (Unity) udnSetPath
+0x00007FFC71794AA9 (Unity) UnityMain
+0x00007FFC71E8DD43 (Unity) udnSetPath
+0x00007FFC71E8DBD1 (Unity) udnSetPath
+0x00007FFC71790961 (Unity) UnityMain
+0x00007FFC71E8516A (Unity) udnSetPath
+0x00007FFC71976C63 (Unity) UnityMain
+0x00007FFC7197897F (Unity) UnityMain
+0x00007FFC7197283D (Unity) UnityMain
+  ERROR: SymGetSymFromAddr64, GetLastError: '试图访问无效的地址。
+' (Address: 00007FFC717551DC)
+0x00007FFC717551DC (Unity) (function-name not available)
+0x00007FFC7175CC72 (Unity) UnityMain
+  ERROR: SymGetSymFromAddr64, GetLastError: '试图访问无效的地址。
+' (Address: 00007FF76F472F2A)
+0x00007FF76F472F2A (Unity) (function-name not available)
+0x00007FFE3953DDA7 (KERNEL32) BaseThreadInitThunk
+0x00007FFE3B55EE4C (ntdll) RtlUserThreadStart
+
+========== END OF STACKTRACE ===========
+
+A crash has been intercepted by the crash handler. For call stack and other details, see the latest crash report generated in:
+ * C:/Users/65679/AppData/Local/Temp/Unity/Editor/Crashes

@@ -1,0 +1,15 @@
+C:\Users\65679\rotate avatar\tmp\teddy4-20261109\bin\Debug\net9.0\Teddy4Regression.exe
+C:\Users\65679\rotate avatar\tmp\teddy4-20261109\bin\Debug\net9.0\Teddy4Regression.deps.json
+C:\Users\65679\rotate avatar\tmp\teddy4-20261109\bin\Debug\net9.0\Teddy4Regression.runtimeconfig.json
+C:\Users\65679\rotate avatar\tmp\teddy4-20261109\bin\Debug\net9.0\Teddy4Regression.dll
+C:\Users\65679\rotate avatar\tmp\teddy4-20261109\bin\Debug\net9.0\Teddy4Regression.pdb
+C:\Users\65679\rotate avatar\tmp\teddy4-20261109\obj\Debug\net9.0\Teddy4Regression.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\65679\rotate avatar\tmp\teddy4-20261109\obj\Debug\net9.0\Teddy4Regression.AssemblyInfoInputs.cache
+C:\Users\65679\rotate avatar\tmp\teddy4-20261109\obj\Debug\net9.0\Teddy4Regression.AssemblyInfo.cs
+C:\Users\65679\rotate avatar\tmp\teddy4-20261109\obj\Debug\net9.0\Teddy4Regression.csproj.CoreCompileInputs.cache
+C:\Users\65679\rotate avatar\tmp\teddy4-20261109\obj\Debug\net9.0\Teddy4Regression.sourcelink.json
+C:\Users\65679\rotate avatar\tmp\teddy4-20261109\obj\Debug\net9.0\Teddy4Regression.dll
+C:\Users\65679\rotate avatar\tmp\teddy4-20261109\obj\Debug\net9.0\refint\Teddy4Regression.dll
+C:\Users\65679\rotate avatar\tmp\teddy4-20261109\obj\Debug\net9.0\Teddy4Regression.pdb
+C:\Users\65679\rotate avatar\tmp\teddy4-20261109\obj\Debug\net9.0\Teddy4Regression.genruntimeconfig.cache
+C:\Users\65679\rotate avatar\tmp\teddy4-20261109\obj\Debug\net9.0\ref\Teddy4Regression.dll

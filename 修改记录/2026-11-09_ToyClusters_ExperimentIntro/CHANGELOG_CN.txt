@@ -1,0 +1,51 @@
+2026-11-09：同类玩具分组与 Experiment 操作介绍精简
+
+用户要求
+移动 toys，让默认 15° 圈内尽量有两到三个相同物体，特别是棕色熊；Experiment 只留三种情况的操作介绍。
+
+场景布局
+在 Assets/Scenes/1.unity 中应用按类型及主材质颜色分组的布局，保持物体尺寸、旋转、名称及引用。
+实际 Unity 中共收集 380 个松散玩具单位（包含场景实例及原 prefab 内的玩具），377 个有同类型同色副本。
+重新布局后：373/377 个重复玩具在保守眼位的 15° 圈内至少有 2 个同类候选，287 个至少有 3 个。原布局分别为 111 和 43。
+全部 20 只熊至少有 2 个同色候选；其中 10 只深棕／浅棕熊均为 2–3 个同色候选。原布局全部熊均只有自己。
+熊的完整足迹限制在中央区域 X[-2.30,2.30]、Z[-1.90,1.70]，减少侧面和后方箱体的遮挡。
+几何足迹重叠从原来的 3 对降到 0。少数很近的圈或稀少配色未完全达到多候选，报告中如实保留。
+
+统计口径
+圈心取每个物体 renderer 包围框中心的地面投影，半径使用现有距离乘 tan(15°) 的公式，候选数包含被指向物本身。
+保守眼位取保存的 Camera Rig 根位置 (0,1.515,-4.284)，另有根位置加 1.65 米的眼高结果。
+这是布局几何指标，不是实际 VLM 错误率或每一种指向角度的保证。具体候选见 tmp/toy-cluster-20261109/final-layout.json。
+
+布局工具
+新增 Assets/Editor/ToyClusterLayout.cs，复用 ToyArranger 的房间和玩具足迹检测。
+Tools/Toys/Group Similar Toys for Study：先规划完整无重叠布局，成功后一次性应用，支持 Undo。
+Tools/Toys/Check Similar Toy Regions：检查当前布局并输出每件物体的候选数量。
+原随机散布功能保留；若重新执行 mixed scatter，会再次把同类物体分散。
+
+Experiment 操作介绍
+开场改成一页英文 How to operate，共同操作一句，然后按实验顺序列出三种操作：
+1. Correct afterwards：完成后按住扳机纠正；正确时确认。
+2. Correct on the way：移动中按住扳机纠正，机器人继续移动且不回复。
+3. Stop and correct：按住扳机停止，说话及指向纠正，松开后继续。
+Begin 直接开始第一试次，不再重复首条件介绍。自动切换条件仍给出当前情况的简短操作提醒。
+Debug 保留原调试菜单、详细介绍和教程。UI 新文案全部英文。
+
+保留的配置
+15° 大圈和后续精确纠正逻辑不变；没有通过缩小圈或人为随机选错来增加失误。
+Camera Rig、TrackingSpace、CenterEyeAnchor、InteractionRig 的序列化数据与本次修改前完全相同，User 自动落地修复和手柄／手势配置保留。
+
+验证
+Runtime 与 Editor 两个工程均编译通过，0 警告、0 错误。
+Unity 实际运行了布局规划与覆盖检查，确认上述候选数量和足迹重叠为 0。
+运行中已观察到单页三种操作介绍。最大化 Game View 的验证中发生 Unity 原生渲染崩溃，堆栈含 RenderPlayModeViewCamerasInternal_Injected，与此前 12:50 崩溃路径相同；不能据此断言具体根因。
+已重启 Unity 并保留恢复备份；普通 Game 窗口复测通过：选择 Experiment 后显示一页三种操作说明，点击 Begin 后直接进入第一试次，介绍消失且 End experiment 按钮出现。测试后正常退出 Play，回到已保存主场景 1。没有声称 Unity 原生渲染崩溃已修复。
+详细复测结果见同目录 verification.json 的 runtime_ui_check。P01_20261109_153137_231 为中断的 UI 检查会话，复测日志名见该 JSON；这些测试会话应与正式实验数据区分。
+没有佩戴头显验证实际语音／手势任务，也没有测量 VLM 的失误率。
+
+备份与日志
+修改前场景：tmp/toy-cluster-20261109/scene-before-layout.unity。
+原布局指标：tmp/toy-cluster-20261109/before.json、before.txt。
+最终布局指标：tmp/toy-cluster-20261109/final-layout.json。
+编译输出：tmp/toy-cluster-20261109/runtime-build.log、editor-build.log。
+崩溃证据：tmp/toy-cluster-20261109/crash-render-stack.txt、crash-153138.dmp。
+项目根目录日志：ToyClusters_ExperimentIntro_2026-11-09.log。

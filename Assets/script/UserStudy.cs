@@ -7,19 +7,37 @@ using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// The user study: three conditions - voice only, gestures only (pointing), and voice and gestures together - with
-// commandsPerCondition commands each that the participant gives the drone. A menu in front of the participant chooses
-// the condition and shows which are done; an introduction comes first (for the conditions with gestures, a hands-on
-// pointing tutorial in which nothing moves); after each task the drone finishes, "Command n of 5 done" waits until the
-// participant continues; a Menu button beside them leads back at any time. A condition that starts afresh puts every toy
-// back where it was when Play mode started. Pointing can be shown (beam, tags) or not; a command can name the toy and
-// box meant, so that wrong choices by pointing are counted. Every step goes to CSV logs in StudyLogs/. VoiceManager
-// (Command Input: Ask At Start) starts it. Experimenter keys: 1 / 2 / 3 in the menu, F6 / F7 for a panel's buttons, F9
-// twice for the menu.
+// The user study. Experiment shows one page of operating instructions, then follows Condition Order automatically. Debug's
+// menu lets the experimenter choose conditions freely. The conditions are done one after the
+// other: by default the three correction conditions, each with voice and pointing together, which differ in when and
+// how the participant corrects the drone: afterwards (it does not listen while it works; told what is wrong, it does
+// the task again), on the way without feedback (it listens while it works but neither stops nor turns nor answers), and
+// on the way with feedback (the trigger stops it at once, it turns to the participant, and carries on toward the
+// corrected target once the trigger is let go). The earlier input conditions (voice only, gestures only, voice and
+// gestures) are still here, only off the menu unless put back into the order. Each condition has commandsPerCondition
+// trials; Debug offers the full introductions and pointing tutorial. After each trial a ready panel gives the
+// next instruction without trial counts, and after a condition's last trial a break panel leads on to the next condition in the
+// order. Experiment switches directly to the next condition's operating instructions; its End Experiment button
+// requires confirmation. Debug's Menu button leads back at any time. A condition that starts afresh puts every toy
+// back where it was when Play mode started. A trial can
+// name the toy and box meant (wrong choices by pointing are then counted) and plan a mistake the drone makes on its
+// first task (another toy or box), so there is something to correct. Pointing can be shown (beam, highlight, tags) or
+// not. Strategies the experimenter can switch at any time, also in Play mode: a pointing assist (none by default), the
+// microphone kept open but muted until a trigger is held, the view captured the moment the trigger is let go, and (with
+// voice and gestures) the finger showing nothing but its ray, what it rests on going with the words and the vision
+// model's answer instead of being chosen by resting it, and the participant's hand and pointing ray shown to the vision
+// model in its picture.
+// Events and 10 Hz room-state samples go to CSV logs in the project root (or the build's persistent data folder).
+// VoiceManager (Command Input: Ask At Start) starts it; it finds this
+// component anywhere in the scene. Experimenter keys: 1 / 2 / 3 in the menu, F6 / F7 for a panel's buttons (F6 also for
+// Right while a result is checked), F9 twice for the menu. What the panels say, and how long new buttons wait before
+// they can be pressed (so that one touch does not press two panels), are set on the Study UI Settings object
+// (StudyUISettings).
 [DisallowMultipleComponent]
 public class UserStudy : MonoBehaviour
 {
-    public enum Condition { Voice, Gesture, VoiceAndGesture }
+    // The correction conditions use voice and pointing together; the input conditions before them are kept for later.
+    public enum Condition { Voice, Gesture, VoiceAndGesture, PostHoc, DuringNoFeedback, DuringWithFeedback }
 
     [Serializable]
     public class StudyTask
@@ -31,43 +49,131 @@ public class UserStudy : MonoBehaviour
         public Transform toy;
         [Tooltip("Optional: the box meant, likewise.")]
         public Transform box;
+        [Tooltip("Optional planned mistake: on the trial's first task the drone takes this toy instead of the one it was " +
+            "given (by pointing or in words), so that the participant has something to correct.")]
+        public Transform wrongToy;
+        [Tooltip("Optional planned mistake, likewise: the box the drone takes the toy to instead.")]
+        public Transform wrongBox;
     }
 
-    [Tooltip("Written into the log file names and every row, e.g. P01. Its number also picks the suggested order of " +
-        "the conditions (all six orders in turn).")]
+    [Tooltip("Written into the log file names and every row, e.g. P01. With Condition Order empty, its number also picks " +
+        "the order of the conditions (all six orders in turn).")]
     public string participantId = "P01";
-    [Tooltip("Tasks the drone has to finish in each condition.")]
+    [Tooltip("The conditions Experiment follows automatically, in order; set before starting. One operations page " +
+        "covers them first; condition changes show a brief reminder. Empty: the three correction conditions rotate " +
+        "with the participant number. The earlier input conditions (Voice, Gesture, Voice And Gesture) can be put back " +
+        "here. Debug's selection menu shows at most four conditions.")]
+    public Condition[] conditionOrder = { Condition.PostHoc, Condition.DuringNoFeedback, Condition.DuringWithFeedback };
+    [Tooltip("Trials (tasks the drone has to finish) in each condition.")]
     [Range(1, 20)] public int commandsPerCondition = 5;
+    [Tooltip("Minimum rest between conditions. Experiment shows the next condition's instructions automatically and " +
+        "keeps Start dimmed for this long; Debug's break panel keeps Continue dimmed (0: when ready).")]
+    [Range(0f, 600f)] public float breakSeconds;
     [Tooltip("When a condition starts afresh, put every toy back where it was when Play mode started, so each condition " +
         "begins with the same room.")]
     public bool resetToysForEachCondition = true;
-    [Tooltip("Optional, per command of a condition: the instruction shown to the participant, and the toy and box meant " +
-        "(drag them from the scene).")]
+    [Tooltip("Optional, per trial of a correction condition: the instruction shown to the participant, the toy and box " +
+        "meant (drag them from the scene), and a planned mistake of the drone (Wrong Toy / Wrong Box).")]
+    public StudyTask[] postHocTasks = new StudyTask[0], duringNoFeedbackTasks = new StudyTask[0],
+        duringWithFeedbackTasks = new StudyTask[0];
+    [Tooltip("Optional, per command of the earlier input conditions, likewise.")]
     public StudyTask[] voiceTasks = new StudyTask[0], gestureTasks = new StudyTask[0], voiceAndGestureTasks = new StudyTask[0];
 
     [Header("Pointing")]
-    [Tooltip("Show the beam from the fingertip along the finger. Off: participants point without seeing where; the toy " +
-        "or box nearest the finger's direction (SceneVision guessToleranceDegrees) is taken as meant, so a rough point " +
-        "still chooses something, wrong choices happen, and they can be corrected.")]
+    [Tooltip("Show the beam from the fingertip along the finger. Off: participants point without seeing where (with " +
+        "Pointing Assist Guess, a rough point still chooses the nearest toy or box).")]
     public bool showPointingRay = true;
     [Tooltip("Show which toy or box the finger rests on (? or ↓ with a filling bar) before it is chosen. Off: " +
-        "participants learn what was chosen only when the drone says so.")]
+        "participants learn what was chosen only when the drone says so. Not with voice and gestures while Point With Ray " +
+        "Only is on: nothing is chosen by the finger then.")]
     public bool showPointingTarget = true;
 
-    [Tooltip("Folder for the CSV logs: beside Assets in the Editor, in the persistent data path in a build.")]
-    public string logFolder = "StudyLogs";
+    [Header("Strategies (switch at any time, also in Play mode)")]
+    [Tooltip("How a pointing finger chooses a toy or box. None: only what the finger's ray hits (the first version). " +
+        "Near Miss: also one the ray passes within a few degrees of (SceneVision Point Tolerance Degrees for toys, Box " +
+        "Snap Degrees for boxes). Guess: the toy or box nearest the finger's direction within SceneVision Guess Tolerance " +
+        "Degrees, meant for pointing without the beam: a rough point still chooses something, wrong choices happen and " +
+        "can be corrected.")]
+    public SceneVision.PointingAssist pointingAssist = SceneVision.PointingAssist.None;
+    [Tooltip("On: the microphone opens once at the start and stays open, muted (volume 0) except while a trigger is " +
+        "held, so neither noise nor other people are heard and a press needs no reconnecting. Off: the microphone opens " +
+        "when a condition with voice starts and closes in the menu and the gesture condition. Needs Hold To Talk " +
+        "(VoiceManager) and Whisper.")]
+    public bool microphoneAlwaysOpen = true;
+    [Tooltip("On: the view is captured the moment the trigger is let go and kept; only if the words turn out to be a " +
+        "command for the vision model does it go to the model with them, so turning the head while Whisper transcribes " +
+        "loses nothing. Off: the view is captured when the transcribed command reaches the model.")]
+    public bool captureViewOnRelease = true;
+    [Tooltip("Open the microphone anew 1.5 s after the headset is put on (and after a press of the trigger that brought no " +
+        "sound): over Link the headset microphone at times sends only silence after the headset was taken off for a " +
+        "while. If presses stay silent, the participant takes the headset off for a second and puts it on again (the Menu " +
+        "panel says so). Off: the microphone is only reopened after a silent press.")]
+    public bool reopenMicrophoneWhenPutOn = true;
+    [Tooltip("With voice and gestures together: the finger shows nothing but its ray. Resting it on a toy or box chooses " +
+        "nothing by itself (no √, no tags or bar, no highlight; the beam stays white and goes straight), the drone does not " +
+        "ask for a toy by itself, and no pointing tutorial comes before the condition: the participant holds a trigger and " +
+        "talks, pointing at what they mean. What the ray rests on goes with the words and the vision model: \"this\" and " +
+        "\"there\" mean it, as does a word for what it is (\"the flashlight\" with the ray on a flashlight; with a box number " +
+        "as well, the model is not needed). With other words the model decides, told what the ray hits: its point on or " +
+        "close beside that toy or box (SceneVision Ray Agrees Degrees) means that one, a point clearly elsewhere stands, and " +
+        "if it asks, the drone shows that toy first. Off: resting the finger on a toy or box chooses it (√), after the " +
+        "pointing tutorial.")]
+    public bool pointWithRayOnly = true;
+    [Header("VLM pointing region")]
+    [Tooltip("With voice and gesture ray-only pointing, hide the visible ray and show a circle at its landing point. " +
+        "The model must select a matching toy inside this region; the exact Unity ray hit does not decide the object.")]
+    public bool usePointingSelectionRegion = true;
+    [Tooltip("Half-angle of the broad pointing region, shared by initial commands and corrections. Precision comes " +
+        "from spoken constraints and verified target hits, not from shrinking this region.")]
+    [Range(1f, 30f)] public float selectionRegionHalfAngleDegrees = 15f;
+    [Tooltip("For the first command inside the broad pointing region, choose the most plausible matching toy when " +
+        "the destination is clear. This allows naturally ambiguous initial choices; later corrections are resolved precisely.")]
+    public bool allowInitialRegionGuess = true;
+    [Tooltip("When a transfer has a known destination but the model misses its source, execute a best available " +
+        "movable toy inside the broad pointing region. Record this as an uncertain estimate for the study.")]
+    public bool executeBestRegionCandidateOnMiss = true;
+    [Tooltip("World-space height of the floor plane used to centre the visible ring. The KidsRoom floor top is at 0.03 m.")]
+    public float selectionFloorHeight = 0.03f;
 
-    enum Stage { Menu, Intro, Tutorial, Command, CommandDone }
-    static readonly string[] Names = { "Voice", "Gesture", "Voice + Gesture" };
-    static readonly Condition[][] Orders =
+    [Header("Trial display")]
+    [Tooltip("Hide study progress and status text while a trial is running. Menu and result confirmation buttons remain visible.")]
+    public bool hideTrialStatusText = true;
+    [Tooltip("With voice and gestures together: the picture sent to the vision model shows the participant's hand and, " +
+        "when the selection region is enabled, a green circle at the ray's landing point without the ray. Otherwise the " +
+        "ray is shown thin and magenta. The model is told what the hand or circle means. As " +
+        "people point at what they mean while they speak, a picture is taken whenever the finger rests on a toy or box " +
+        "while the trigger is held, and the words go with that one. Off: the picture shows the room only, as before; " +
+        "what the ray rests on still goes with the words where they lean on it.")]
+    public bool handAndRayInView = true;
+    [Tooltip("With Hand And Ray In View: also tell the model in words where in the picture the ray ends.")]
+    public bool rayEndInWords = true;
+
+    [Header("Panels")]
+    [Tooltip("Where the menu and the other study panels appear in the headset: metres to the right, up and forward of " +
+        "the eyes when shown. They stay there; changed in Play mode, they move at once.")]
+    public Vector3 panelPlacement = new Vector3(0f, -.1f, .5f);
+    [Tooltip("Where the Menu button appears during a condition: well to the left of the panels ahead (about 45°) and a " +
+        "little below the eyes, within reach of the left hand. Its panel is 32 cm wide; the main one 42 cm.")]
+    public Vector3 menuButtonPlacement = new Vector3(-.4f, -.15f, .38f);
+
+    [Tooltip("Folder for CSV logs. '.' writes to the project root in the Editor and the persistent data folder in a build.")]
+    public string logFolder = ".";
+
+    [Tooltip("The object with the panels' texts and button delay (Study UI Settings). Empty: the first in the scene, " +
+        "or the defaults.")]
+    public StudyUISettings uiSettings;
+
+    enum Stage { ModeSelect, Menu, ExperimentIntro, Intro, Tutorial, Command, CommandDone, Transition, Break, Completed }
+    enum InterfaceMode { Debug, Experiment }
+    // The conditions' names in the logs, by Condition.
+    static readonly string[] Names = { "Voice", "Gesture", "Voice + Gesture", "Post-hoc", "During (no feedback)", "During (feedback)" };
+    static readonly Condition[] CorrectionConditions = { Condition.PostHoc, Condition.DuringNoFeedback, Condition.DuringWithFeedback };
+    // All six orders of three conditions, one per participant number in turn.
+    static readonly int[][] Orders =
     {
-        new[] { Condition.Voice, Condition.Gesture, Condition.VoiceAndGesture },
-        new[] { Condition.Gesture, Condition.VoiceAndGesture, Condition.Voice },
-        new[] { Condition.VoiceAndGesture, Condition.Voice, Condition.Gesture },
-        new[] { Condition.Voice, Condition.VoiceAndGesture, Condition.Gesture },
-        new[] { Condition.Gesture, Condition.Voice, Condition.VoiceAndGesture },
-        new[] { Condition.VoiceAndGesture, Condition.Gesture, Condition.Voice }
+        new[] { 0, 1, 2 }, new[] { 1, 2, 0 }, new[] { 2, 0, 1 }, new[] { 0, 2, 1 }, new[] { 1, 0, 2 }, new[] { 2, 1, 0 }
     };
+    const int MaxMenuConditions = 4;
     // The Menu button asks again; without an answer it goes back to normal after this long.
     const float ConfirmSeconds = 6f;
     // A pointing hand held this long passes the tutorial's first step.
@@ -82,27 +188,69 @@ public class UserStudy : MonoBehaviour
         public Quaternion rotation;
     }
 
+    [Serializable]
+    sealed class ToySample
+    {
+        public string name;
+        public float[] position;
+        public float[] rotation;
+    }
+
+    [Serializable]
+    sealed class ToySampleSet
+    {
+        public ToySample[] toys;
+    }
+
     VoiceManager voice;
     SceneVision vision;
     HandGestureInput hands;
     StudyPanel main, hud;
-    Stage stage = Stage.Menu;
-    Condition condition;
-    readonly int[] done = new int[3], runs = new int[3];
+    Stage stage = Stage.ModeSelect;
+    InterfaceMode interfaceMode = InterfaceMode.Experiment;
+    Condition condition, nextCondition;
+    Condition[] experimentOrder = Array.Empty<Condition>();
+    int transitionFrame;
+    bool experimentTransition;
+    readonly int[] done = new int[Names.Length], runs = new int[Names.Length];
     int tutorialStep;
     bool confirmingExit, handsSeenShown;
-    float confirmAt, pointingSince = -1f, commandStartedAt;
+    // The pointing tutorial ran (or was skipped) in this session: later conditions with pointing show their introduction.
+    bool pointingPracticed;
+    // Correct afterwards: the drone has finished and waits for the participant's check (Right √ beside Menu).
+    bool reviewing;
+    // A press of the trigger brought no sound: the Menu button panel says what to do until one brings sound again.
+    bool microphoneNotice;
+    float confirmAt, pointingSince = -1f;
+    // The strategies as last applied, so a change during a condition is logged.
+    bool strategiesApplied, appliedMicrophone, appliedCapture, appliedHandAndRay, appliedRayEnd, appliedReopen, appliedRayOnly;
+    bool appliedSelectionRegion, appliedInitialRegionGuess, appliedRegionExecutionFallback;
+    float appliedSelectionRegionAngle, appliedSelectionFloorHeight;
+    SceneVision.PointingAssist appliedAssist;
     DateTime commandStartedClock;
     // For the command in progress: utterances and gesture commands given; toys and boxes chosen by pointing, how many
     // of them were not the ones meant, and how far the finger passed beside them; choices changed by pointing again or
     // saying no; ...
     int inputs, pointings, pointingErrors, changes, clarifications, failures, cancels, stops;
     float offsetSum;
+    // ... and in the correction conditions: corrections made, too late, not understood; the seconds from the trial's
+    // first task to its first correction; the drone's planned mistake.
+    int corrections, lateCorrections, unclearCorrections;
+    float firstCorrectionSeconds = -1f;
+    bool taskStarted;
+    Transform initialSource, initialDestination;
+    DateTime firstTaskClock;
+    string plannedError = string.Empty;
+    string logSessionId = string.Empty;
+    int eventNumber;
+    float nextStateSampleAt;
+    const float StateSampleSeconds = .1f;
     readonly List<ToyPose> startPoses = new List<ToyPose>();
-    StreamWriter events, trials;
+    StreamWriter events, trials, eventsChinese, trialsChinese;
 
     // Spoken and typed commands count only while the participant is on a command, not on a panel.
     public bool AcceptsCommands => stage == Stage.Command;
+    public bool IsDebugMode => interfaceMode == InterfaceMode.Debug;
 
     Transform Eye => vision != null && vision.captureCamera != null ? vision.captureCamera.transform
         : Camera.main != null ? Camera.main.transform : null;
@@ -110,8 +258,17 @@ public class UserStudy : MonoBehaviour
 
     void Awake()
     {
-        main = CreatePanel("Study Panel", new Vector3(0f, -.1f, .5f), 420f, new Vector2(.5f, .5f), Vector2.zero, 1.4f);
-        hud = CreatePanel("Study Menu Button", new Vector3(-.3f, -.38f, .34f), 250f, Vector2.zero, new Vector2(20f, 20f), 1.1f);
+        EnsurePanels();
+    }
+
+    // The panels, made on first use: VoiceManager may show the menu from its OnEnable before this component's Awake.
+    // The Menu button sits away to the left, apart from the panel ahead, within reach of the left hand.
+    void EnsurePanels()
+    {
+        if (main != null)
+            return;
+        main = CreatePanel("Study Panel", panelPlacement, 420f, new Vector2(.5f, .5f), Vector2.zero, 1.4f);
+        hud = CreatePanel("Study Menu Button", menuButtonPlacement, 320f, Vector2.zero, new Vector2(20f, 20f), 1.1f);
         main.Pressed += OnMainPressed;
         hud.Pressed += OnHudPressed;
     }
@@ -126,18 +283,43 @@ public class UserStudy : MonoBehaviour
         panel.screenAnchor = anchor;
         panel.screenOffset = offset;
         panel.screenScale = scale;
+        panel.pressDelaySeconds = Settings.buttonDelaySeconds;
         return panel;
     }
+
+    // The texts and the button delay: uiSettings, else the first in the scene, else the defaults on this object.
+    StudyUISettings Settings
+    {
+        get
+        {
+            if (uiSettings == null)
+                uiSettings = FindFirstObjectByType<StudyUISettings>();
+            if (uiSettings == null)
+                uiSettings = gameObject.AddComponent<StudyUISettings>();
+            return uiSettings;
+        }
+    }
+
+    StudyUISettings.Texts Texts => Settings.texts;
 
     // VoiceManager in Ask At Start: at the start of Play mode, and again after Menu or a finished condition.
     public void ShowMenu(VoiceManager manager, SceneVision sceneVision, HandGestureInput handInput)
     {
+        EnsurePanels();
         hands = handInput;
         if (voice != manager)
         {
-            if (voice != null) voice.InteractionLogged -= OnInteraction;
+            if (voice != null)
+            {
+                voice.InteractionLogged -= OnInteraction;
+                voice.MicrophoneTrouble -= OnMicrophoneTrouble;
+            }
             voice = manager;
-            if (voice != null) voice.InteractionLogged += OnInteraction;
+            if (voice != null)
+            {
+                voice.InteractionLogged += OnInteraction;
+                voice.MicrophoneTrouble += OnMicrophoneTrouble;
+            }
         }
         if (vision != sceneVision)
         {
@@ -146,6 +328,7 @@ public class UserStudy : MonoBehaviour
             if (vision != null)
             {
                 vision.CommandFinished += OnCommandFinished;
+                vision.ResultConfirmed += OnResultConfirmed;
                 vision.InteractionLogged += OnInteraction;
                 vision.PracticeToyChosen += OnPracticeToy;
                 vision.PracticeBoxChosen += OnPracticeBox;
@@ -154,32 +337,141 @@ public class UserStudy : MonoBehaviour
         }
         if (startPoses.Count == 0)
             RememberToys();
-        stage = Stage.Menu;
-        confirmingExit = false;
+        confirmingExit = reviewing = false;
         PauseGestures(true, false);
         ApplyPointing();
+        ApplyStrategies();
         hud.Hide();
-        Condition[] order = SuggestedOrder();
-        main.Show(Eye, hands, "Choose a condition",
-            "Participant " + participantId + ". Suggested order: " +
-            string.Join(" → ", Array.ConvertAll(order, chosen => Names[(int)chosen])) + ".",
-            MenuButton(Condition.Voice, "Say \"Leon\" + command", Key.Digit1),
-            MenuButton(Condition.Gesture, "Point at a toy, then a box", Key.Digit2),
-            MenuButton(Condition.VoiceAndGesture, "Talk and point", Key.Digit3));
+        ShowModeSelector();
     }
 
-    StudyPanel.Button MenuButton(Condition shown, string how, Key key)
+    void ShowModeSelector()
     {
-        int count = done[(int)shown];
-        string progress = count >= commandsPerCondition ? "done √"
-            : count > 0 ? count + " / " + commandsPerCondition + " done" : "not started";
-        return new StudyPanel.Button(Names[(int)shown], how + "\n" + progress + "  (" + ((int)shown + 1) + ")", key);
+        stage = Stage.ModeSelect;
+        SetInterfaceMode(InterfaceMode.Experiment);
+        PauseGestures(true, false);
+        hud.Hide();
+        main.Show(Eye, hands, "Choose a mode",
+            "Debug: choose conditions freely with voice and vision diagnostics.\nExperiment: read the controls, then follow the conditions in order.",
+            new StudyPanel.Button("Debug", "Show voice and vision diagnostics (1)", Key.Digit1),
+            new StudyPanel.Button("Experiment", "Guided experiment in a fixed order (2)", Key.Digit2));
     }
 
-    void Choose(Condition chosen)
+    void ShowConditionMenu()
+    {
+        stage = Stage.Menu;
+        Condition[] shown = MenuConditions();
+        var buttons = new StudyPanel.Button[shown.Length + 1];
+        for (int i = 0; i < shown.Length; i++)
+            buttons[i] = MenuButton(shown[i], i);
+        if (shown.Length < MaxMenuConditions)
+            buttons[shown.Length] = new StudyPanel.Button("Change mode",
+                "Return to mode selection (F7)", Key.F7);
+        else
+            Array.Resize(ref buttons, shown.Length);
+        string modeName = interfaceMode == InterfaceMode.Debug ? "Debug" : "Experiment";
+        main.Show(Eye, hands, Fill(Texts.menuTitle) + " — " + modeName, Fill(Texts.menuText), buttons);
+    }
+
+    // One operations page covers the conditions before the first trial, without activating them or moving toys.
+    void StartExperimentIntroduction()
+    {
+        experimentOrder = StudyConditions();
+        foreach (Condition entry in experimentOrder)
+            done[(int)entry] = 0;
+        pointingPracticed = false;
+        experimentTransition = false;
+        stage = Stage.ExperimentIntro;
+        OpenLogs();
+        Log("experiment_introduction", "order=" + string.Join(" -> ", Array.ConvertAll(experimentOrder, entry => Names[(int)entry])));
+        ShowExperimentIntroduction();
+    }
+
+    void ShowExperimentIntroduction()
+    {
+        stage = Stage.ExperimentIntro;
+        PauseGestures(true, false);
+        hud.Hide();
+        main.pressDelaySeconds = Settings.buttonDelaySeconds;
+        var text = new StringBuilder(Fill(Texts.experimentCommandControlsText));
+        for (int i = 0; i < experimentOrder.Length; i++)
+        {
+            Condition about = experimentOrder[i];
+            text.Append("\n\n").Append(i + 1).Append(". ").Append(DisplayName(about)).Append('\n')
+                .Append(Fill(ExperimentOperationText(about), about));
+        }
+        main.Show(Eye, hands, Fill(Texts.experimentOperationsTitle), text.ToString(),
+            Button(Texts.experimentBeginButton, Texts.experimentBeginButtonDetail, Key.F6));
+    }
+
+    void SetInterfaceMode(InterfaceMode mode)
+    {
+        interfaceMode = mode;
+        bool debug = mode == InterfaceMode.Debug;
+        // This only toggles the experimenter's voice/VLM diagnostics. DroneDialogUI belongs to the drone
+        // and stays independent, so hiding study status text never removes the robot's dialogue bubble.
+        if (voice != null)
+            voice.SetDebugUI(debug);
+        if (vision != null)
+            vision.SetDebugDisplay(debug);
+        hideTrialStatusText = !debug;
+        ApplyPointing();
+        ApplyStrategies();
+    }
+
+    // A condition's button on the menu, with the key of its place in the order (1, 2, 3...).
+    StudyPanel.Button MenuButton(Condition shown, int position)
+    {
+        string text = ButtonText(shown).Replace("{key}", (position + 1).ToString(CultureInfo.InvariantCulture));
+        return new StudyPanel.Button(DisplayName(shown), Fill(text, shown), (Key)((int)Key.Digit1 + position));
+    }
+
+    // The full study order is independent of the debug menu's four-button limit.
+    Condition[] StudyConditions()
+    {
+        var shown = new List<Condition>();
+        if (conditionOrder != null)
+            foreach (Condition entry in conditionOrder)
+                if ((int)entry >= 0 && (int)entry < Names.Length && !shown.Contains(entry))
+                    shown.Add(entry);
+        if (shown.Count > 0)
+            return shown.ToArray();
+        Match number = Regex.Match(participantId ?? string.Empty, @"\d+");
+        int index = number.Success && int.TryParse(number.Value, out int value) ? Mathf.Max(0, value - 1) % Orders.Length : 0;
+        return Array.ConvertAll(Orders[index], position => CorrectionConditions[position]);
+    }
+
+    Condition[] MenuConditions()
+    {
+        Condition[] shown = StudyConditions();
+        if (shown.Length > MaxMenuConditions)
+            Array.Resize(ref shown, MaxMenuConditions);
+        return shown;
+    }
+
+    Condition[] ActiveConditions() => IsDebugMode ? MenuConditions()
+        : experimentOrder.Length > 0 ? experimentOrder : StudyConditions();
+
+    // The first condition after the current one in the order (going round) that is not finished; false when all are.
+    bool TryNextCondition(out Condition next)
+    {
+        Condition[] order = ActiveConditions();
+        int at = Array.IndexOf(order, condition);
+        for (int i = 1; i <= order.Length; i++)
+        {
+            next = order[(at + i + order.Length) % order.Length];
+            if (next != condition && done[(int)next] < commandsPerCondition)
+                return true;
+        }
+        next = condition;
+        return false;
+    }
+
+    void Choose(Condition chosen, bool automaticTransition = false, bool startImmediately = false)
     {
         OpenLogs();
         condition = chosen;
+        experimentTransition = !IsDebugMode && automaticTransition;
         // A finished condition chosen again starts again.
         if (done[Index] >= commandsPerCondition)
             done[Index] = 0;
@@ -187,14 +479,27 @@ public class UserStudy : MonoBehaviour
         if (fresh)
             runs[Index]++;
         stage = Stage.Intro;
+        reviewing = false;
         Log("condition_start", (fresh ? "from the first command" : "continuing at command " + (done[Index] + 1)) +
-            "; pointing ray " + (showPointingRay ? "shown" : "hidden") + ", pointed target " + (showPointingTarget ? "shown" : "hidden"));
+            "; " + DescribeCorrections(chosen) +
+            "; pointing ray " + (showPointingRay ? "shown" : "hidden") + ", pointed target " + (showPointingTarget ? "shown" : "hidden") +
+            "; " + DescribeStrategies());
         if (fresh && resetToysForEachCondition)
             ResetToys();
         ApplyPointing();
-        voice.SetCommandInput(chosen == Condition.Voice ? VoiceManager.CommandInput.Voice
-            : chosen == Condition.Gesture ? VoiceManager.CommandInput.Gesture : VoiceManager.CommandInput.VoiceAndGesture);
-        if (chosen == Condition.Voice)
+        if (vision != null)
+            vision.Corrections = CorrectionsOf(chosen);
+        voice.SetCommandInput(InputOf(chosen));
+        // Begin on the single operations page goes straight to the first trial; do not repeat its introduction.
+        if (startImmediately)
+        {
+            BeginCommand();
+            return;
+        }
+        // Pointing is practised once per session; the voice condition has no pointing, and where the finger only shows its
+        // ray there is no choosing by pointing to practise.
+        // Later Experiment conditions show a brief operation reminder; the full tutorial is only offered in Debug.
+        if (!IsDebugMode || !NeedsPointingTutorial())
             ShowIntro();
         else
         {
@@ -204,13 +509,113 @@ public class UserStudy : MonoBehaviour
         ShowHud();
     }
 
+    bool NeedsPointingTutorial() => condition != Condition.Voice && !RayOnly(condition) && !pointingPracticed;
+
+    static bool IsCorrection(Condition shown) =>
+        shown == Condition.PostHoc || shown == Condition.DuringNoFeedback || shown == Condition.DuringWithFeedback;
+
+    // Voice and gestures together with the finger only showing its ray (Point With Ray Only).
+    bool RayOnly(Condition shown) => pointWithRayOnly && InputOf(shown) == VoiceManager.CommandInput.VoiceAndGesture;
+
+    static VoiceManager.CommandInput InputOf(Condition shown) =>
+        shown == Condition.Voice ? VoiceManager.CommandInput.Voice
+        : shown == Condition.Gesture ? VoiceManager.CommandInput.Gesture : VoiceManager.CommandInput.VoiceAndGesture;
+
+    // How the drone takes corrections in a condition (SceneVisionCorrections).
+    static SceneVision.CorrectionMode CorrectionsOf(Condition shown) =>
+        shown == Condition.PostHoc ? SceneVision.CorrectionMode.AfterTask
+        : shown == Condition.DuringNoFeedback ? SceneVision.CorrectionMode.WhileWorking
+        : shown == Condition.DuringWithFeedback ? SceneVision.CorrectionMode.StopToListen : SceneVision.CorrectionMode.Default;
+
+    static string DescribeCorrections(Condition shown)
+    {
+        switch (CorrectionsOf(shown))
+        {
+            case SceneVision.CorrectionMode.AfterTask:
+                return "corrections after the task (not heard while the drone works; it then does the task again)";
+            case SceneVision.CorrectionMode.WhileWorking:
+                return "corrections while the drone works (heard; it neither stops nor turns nor answers)";
+            case SceneVision.CorrectionMode.StopToListen:
+                return "corrections while the drone works (the trigger stops it, it turns to the participant and carries on when let go)";
+            default:
+                return "corrections by stop, a raised palm or a stare";
+        }
+    }
+
     // The experimenter's choice of what the participant sees of their pointing.
     void ApplyPointing()
     {
+        bool region = pointWithRayOnly && usePointingSelectionRegion && handAndRayInView;
         if (hands != null)
-            hands.showPointer = showPointingRay;
+        {
+            hands.showPointer = showPointingRay && !region;
+            hands.ConfigureSelectionRegion(region, selectionRegionHalfAngleDegrees, selectionFloorHeight);
+        }
         if (vision != null)
             vision.ShowPointingFeedback = showPointingTarget;
+    }
+
+    // The pointing assist goes to SceneVision; VoiceManager reads the microphone and capture strategies from here
+    // itself. A change during a condition is logged.
+    void ApplyStrategies()
+    {
+        bool regionInUse = pointWithRayOnly && usePointingSelectionRegion && handAndRayInView;
+        if (vision != null)
+        {
+            vision.PointingHelp = pointingAssist;
+            vision.RayOnly = pointWithRayOnly;
+            vision.UsePointingSelectionRegion = regionInUse;
+            vision.PointingSelectionRegionHalfAngleDegrees = selectionRegionHalfAngleDegrees;
+            vision.AllowInitialRegionGuess = allowInitialRegionGuess;
+            vision.ExecuteBestRegionCandidateOnMiss = executeBestRegionCandidateOnMiss;
+            vision.HandAndRayInView = handAndRayInView;
+            vision.RayEndInWords = rayEndInWords;
+        }
+        if (hands != null)
+        {
+            hands.showPointer = showPointingRay && !regionInUse;
+            hands.ConfigureSelectionRegion(regionInUse, selectionRegionHalfAngleDegrees, selectionFloorHeight);
+        }
+        if (strategiesApplied && pointingAssist == appliedAssist && microphoneAlwaysOpen == appliedMicrophone &&
+            captureViewOnRelease == appliedCapture && handAndRayInView == appliedHandAndRay && rayEndInWords == appliedRayEnd &&
+            reopenMicrophoneWhenPutOn == appliedReopen && pointWithRayOnly == appliedRayOnly &&
+            usePointingSelectionRegion == appliedSelectionRegion &&
+            allowInitialRegionGuess == appliedInitialRegionGuess &&
+            executeBestRegionCandidateOnMiss == appliedRegionExecutionFallback &&
+            Mathf.Approximately(selectionRegionHalfAngleDegrees, appliedSelectionRegionAngle) &&
+            Mathf.Approximately(selectionFloorHeight, appliedSelectionFloorHeight))
+            return;
+        if (strategiesApplied && stage != Stage.Menu)
+            Log("strategies_changed", DescribeStrategies());
+        strategiesApplied = true;
+        appliedAssist = pointingAssist;
+        appliedMicrophone = microphoneAlwaysOpen;
+        appliedCapture = captureViewOnRelease;
+        appliedHandAndRay = handAndRayInView;
+        appliedRayEnd = rayEndInWords;
+        appliedReopen = reopenMicrophoneWhenPutOn;
+        appliedRayOnly = pointWithRayOnly;
+        appliedSelectionRegion = usePointingSelectionRegion;
+        appliedInitialRegionGuess = allowInitialRegionGuess;
+        appliedRegionExecutionFallback = executeBestRegionCandidateOnMiss;
+        appliedSelectionRegionAngle = selectionRegionHalfAngleDegrees;
+        appliedSelectionFloorHeight = selectionFloorHeight;
+    }
+
+    string DescribeStrategies()
+    {
+        bool regionInUse = pointWithRayOnly && usePointingSelectionRegion && handAndRayInView;
+        return "voice and pointing " + (pointWithRayOnly ? "with the ray only (no √; " +
+                (regionInUse ? "VLM selects inside a " + selectionRegionHalfAngleDegrees.ToString("0.0", CultureInfo.InvariantCulture) +
+                    "° region centred on the floor projection; initial ambiguous choice " + (allowInitialRegionGuess ? "allowed" : "clarified")
+                    + "; execute uncertain region candidate on miss " + executeBestRegionCandidateOnMiss
+                    : "ray hit goes with the words and model") + ")"
+                : "chooses by resting the finger (√)") +
+            ", pointing assist " + pointingAssist + ", microphone " + (microphoneAlwaysOpen ? "always open (muted until a trigger is held)"
+            : "opened per condition") + ", view captured " + (captureViewOnRelease ? "at trigger release" : "when the command reaches the model") +
+            ", hand and ray " + (handAndRayInView ? "in the model's picture" + (rayEndInWords ? " (ray end also in words)" : string.Empty)
+                : "not in the model's picture") + ", microphone " + (reopenMicrophoneWhenPutOn ? "reopened when the headset is put on"
+                : "kept when the headset is put on");
     }
 
     // ---------- Before the commands ----------
@@ -219,11 +624,42 @@ public class UserStudy : MonoBehaviour
     {
         stage = Stage.Intro;
         PauseGestures(true, false);
-        main.Show(Eye, hands, "Voice",
-            "Talk to the drone. Start each command with its name, \"Leon\", or press the right trigger and then speak. " +
-            "For example: \"Leon, put the pink bear into box 2.\" If it asks you something, just answer. If it does " +
-            "something wrong, say \"stop\" and tell it what to change.\nYou will give " + commandsPerCondition + " commands." + NextTask(),
-            new StudyPanel.Button("Start", "touch to begin  (F6)", Key.F6));
+        main.pressDelaySeconds = experimentTransition ? Mathf.Max(Settings.buttonDelaySeconds, breakSeconds) : Settings.buttonDelaySeconds;
+        string text = Fill(IsDebugMode ? IntroText()
+            : Texts.experimentCommandControlsText + "\n\n" + ExperimentOperationText(condition));
+        main.Show(Eye, hands, Fill(Texts.introTitle), text,
+            Button(Texts.startButton, Texts.startButtonDetail, Key.F6));
+    }
+
+    // What the participant reads before the condition's trials (also on the pointing tutorial's last page); with the ray
+    // only, the versions without choosing by pointing.
+    string IntroText() => IntroText(condition);
+
+    // Experiment's opening page and automatic condition changes use operations only. Debug keeps the full tutorials.
+    string ExperimentOperationText(Condition about)
+    {
+        switch (about)
+        {
+            case Condition.PostHoc: return Texts.experimentPostHocControlsText;
+            case Condition.DuringNoFeedback: return Texts.experimentDuringNoFeedbackControlsText;
+            case Condition.DuringWithFeedback: return Texts.experimentDuringWithFeedbackControlsText;
+            // Retain the optional earlier input conditions if an experimenter puts them back into Condition Order.
+            default: return IntroText(about).Replace("{next}", string.Empty);
+        }
+    }
+
+    string IntroText(Condition about)
+    {
+        bool rayOnly = RayOnly(about);
+        switch (about)
+        {
+            case Condition.Voice: return Texts.introText;
+            case Condition.Gesture: return Texts.gestureReadyText;
+            case Condition.VoiceAndGesture: return rayOnly ? Texts.voiceAndGestureRayText : Texts.voiceAndGestureReadyText;
+            case Condition.PostHoc: return rayOnly ? Texts.postHocRayIntroText : Texts.postHocIntroText;
+            case Condition.DuringNoFeedback: return rayOnly ? Texts.duringNoFeedbackRayIntroText : Texts.duringNoFeedbackIntroText;
+            default: return rayOnly ? Texts.duringWithFeedbackRayIntroText : Texts.duringWithFeedbackIntroText;
+        }
     }
 
     // A hands-on tutorial in practice mode: the drone asks as in the study, but a toy and box pointed at only pass the
@@ -232,52 +668,36 @@ public class UserStudy : MonoBehaviour
     {
         stage = Stage.Tutorial;
         PauseGestures(false, true);
-        StudyPanel.Button skip = new StudyPanel.Button("Skip tutorial", "(F7)", Key.F7);
         string title, text;
-        StudyPanel.Button[] buttons = { skip };
-        string hold = showPointingTarget
-            ? "The bar above it fills up; when it is full, it is chosen."
-            : "Keep pointing for about a second; the drone then tells you what it understood.";
+        StudyPanel.Button[] buttons = { Button(Texts.skipButton, Texts.skipButtonDetail, Key.F7) };
         switch (tutorialStep)
         {
             case 0:
-                title = "Tutorial 1 / 3: point";
-                text = "Hold up one hand. Stretch your index finger and curl the other fingers into your palm, as when " +
-                    "you point at something. " + (showPointingRay
-                        ? "A thin ray comes out of your fingertip, along your finger."
-                        : "You will not see where you point: aim with your finger as you naturally would.") +
-                    (handsSeenShown ? string.Empty : "\n(No hand seen yet: hold your hand up in front of you.)");
+                title = Texts.pointTitle;
+                text = Texts.pointText + (handsSeenShown ? string.Empty : Line(Texts.noHandSeen));
                 break;
             case 1:
-                title = "Tutorial 2 / 3: choose a toy";
-                text = "The drone asks \"Which one do you want?\" Point at any toy and keep your finger still. " + hold;
+                title = Texts.toyTitle;
+                text = Texts.toyText;
                 break;
             case 2:
-                title = "Tutorial 3 / 3: choose a box";
-                text = "Now it asks \"Where should I put it?\" Point at one of the numbered boxes and keep still. " + hold +
-                    " This is practice: the drone will not move.";
+                title = Texts.boxTitle;
+                text = Texts.boxText;
                 break;
             default:
-                title = "Ready!";
-                text = "In the study, point at the toy, then at the box. If the drone took the wrong toy, point at the " +
-                    "right one before you choose a box. If it goes to the wrong box, " +
-                    (condition == Condition.VoiceAndGesture ? "say \"stop\", raise your palm" : "raise your palm") +
-                    " or look at it, and point at the right box. When it asks you something: thumbs up = yes / continue, " +
-                    "thumbs down = no / cancel." + (condition == Condition.VoiceAndGesture
-                        ? "\nYou can also talk (say \"Leon\" first, or press the right trigger): \"Leon, put this into box " +
-                          "3\" while pointing at a toy, or \"Leon, put the bear there\" while pointing at a box."
-                        : string.Empty) + "\nYou will give " + commandsPerCondition + " commands." + NextTask();
+                title = Texts.readyTitle;
+                text = IntroText();
                 buttons = new[]
                 {
-                    new StudyPanel.Button("Start", "touch to begin  (F6)", Key.F6),
-                    new StudyPanel.Button("Practice again", "(F7)", Key.F7)
+                    Button(Texts.startButton, Texts.startButtonDetail, Key.F6),
+                    Button(Texts.practiceAgainButton, Texts.practiceAgainButtonDetail, Key.F7)
                 };
                 break;
         }
         if (place)
-            main.Show(Eye, hands, title, text, buttons);
+            main.Show(Eye, hands, Fill(title), Fill(text), buttons);
         else
-            main.SetContent(title, text, buttons);
+            main.SetContent(Fill(title), Fill(text), buttons);
     }
 
     void OnPracticeToy(Transform toy)
@@ -309,33 +729,94 @@ public class UserStudy : MonoBehaviour
     void BeginCommand()
     {
         stage = Stage.Command;
+        experimentTransition = false;
+        reviewing = false;
         PauseGestures(false, false);
         main.Hide();
-        commandStartedAt = Time.time;
         commandStartedClock = DateTime.Now;
+        nextStateSampleAt = Time.unscaledTime;
         inputs = pointings = pointingErrors = changes = clarifications = failures = cancels = stops = 0;
+        corrections = lateCorrections = unclearCorrections = 0;
+        firstCorrectionSeconds = -1f;
+        taskStarted = false;
+        initialSource = initialDestination = null;
+        plannedError = string.Empty;
         offsetSum = 0f;
         StudyTask task = TaskFor(done[Index] + 1);
+        // The drone forgets the last trial's corrections and plans this one's mistake, if any.
+        if (vision != null)
+            vision.BeginTrial(task?.wrongToy, task?.wrongBox);
         Log("command_start", task != null ? Describe(task) : string.Empty);
-        UpdateHud();
+        ShowHud();
     }
 
+    // The drone reports its task done. Correct afterwards: the trial ends only once the participant has checked the
+    // result and said it is right (OnResultConfirmed); a correction makes the drone do it again first.
     void OnCommandFinished(bool succeeded, string detail)
     {
-        if (stage != Stage.Command || !succeeded)
+        if (stage != Stage.Command || !succeeded || condition == Condition.PostHoc)
             return;
+        FinishTrial();
+    }
+
+    void OnResultConfirmed()
+    {
+        if (stage != Stage.Command || condition != Condition.PostHoc)
+            return;
+        reviewing = false;
+        FinishTrial();
+    }
+
+    // A trial done: "n of 5 done" and Continue; after the condition's last, a break before the next condition in the
+    // order, or the end when all are done.
+    void FinishTrial()
+    {
         done[Index]++;
         WriteTrial("completed");
         stage = Stage.CommandDone;
         Log("command_done", done[Index] + " / " + commandsPerCondition);
         PauseGestures(true, false);
-        bool last = done[Index] >= commandsPerCondition;
-        if (last)
+        if (done[Index] < commandsPerCondition)
+            main.Show(Eye, hands, Fill(Texts.commandDoneTitle), Fill(Texts.commandDoneText),
+                Button(Texts.continueButton, Texts.continueButtonDetail, Key.F6));
+        else
+        {
             Log("condition_done", Names[Index]);
-        main.Show(Eye, hands,
-            last ? "All " + commandsPerCondition + " commands done √" : "Command " + done[Index] + " of " + commandsPerCondition + " done √",
-            last ? "This condition is complete. Thank you!" : "Well done! Touch Continue when you are ready." + NextTask(),
-            new StudyPanel.Button(last ? "Back to menu" : "Continue", "(F6)", Key.F6));
+            if (TryNextCondition(out nextCondition))
+            {
+                if (!IsDebugMode)
+                {
+                    // Completion callbacks may still speak or clean up using the old correction mode after returning.
+                    // Keep that condition active until its call stack has unwound, then switch on the next frame.
+                    stage = Stage.Transition;
+                    transitionFrame = Time.frameCount;
+                    Log("condition_transition", "next: " + Names[(int)nextCondition]);
+                    main.Hide();
+                    hud.Hide();
+                    return;
+                }
+                stage = Stage.Break;
+                Log("break", "next: " + Names[(int)nextCondition]);
+                main.Show(Eye, hands, Fill(Texts.breakTitle), Fill(Texts.breakText),
+                    Button(Texts.continueButton, Texts.continueButtonDetail, Key.F6));
+            }
+            else
+            {
+                if (!IsDebugMode)
+                {
+                    stage = Stage.Completed;
+                    Log("experiment_complete", "all conditions completed");
+                    hud.Hide();
+                    main.Show(Eye, hands, Fill(Texts.experimentCompleteTitle), Fill(Texts.experimentCompleteText),
+                        Button(Texts.experimentFinishButton, Texts.experimentFinishButtonDetail, Key.F6));
+                    return;
+                }
+                bool several = MenuConditions().Length > 1;
+                main.Show(Eye, hands, Fill(several ? Texts.allConditionsDoneTitle : Texts.conditionDoneTitle),
+                    Fill(several ? Texts.allConditionsDoneText : Texts.conditionDoneText),
+                    Button(Texts.backToMenuButton, Texts.backToMenuButtonDetail, Key.F6));
+            }
+        }
         UpdateHud();
     }
 
@@ -358,11 +839,36 @@ public class UserStudy : MonoBehaviour
     {
         switch (stage)
         {
+            case Stage.ModeSelect:
+                if (button == 0)
+                {
+                    SetInterfaceMode(InterfaceMode.Debug);
+                    ShowConditionMenu();
+                }
+                else if (button == 1)
+                {
+                    SetInterfaceMode(InterfaceMode.Experiment);
+                    StartExperimentIntroduction();
+                }
+                else
+                    return;
+                break;
+            case Stage.ExperimentIntro:
+                Log("experiment_start", "operation instructions completed");
+                Choose(experimentOrder[0], startImmediately: true);
+                break;
             case Stage.Menu:
-                Choose((Condition)button);
+                Condition[] shown = MenuConditions();
+                if (button >= 0 && button < shown.Length)
+                    Choose(shown[button]);
+                else if (button == shown.Length)
+                    ShowModeSelector();
                 break;
             case Stage.Intro:
                 BeginCommand();
+                break;
+            case Stage.Break:
+                Choose(nextCondition);
                 break;
             case Stage.Tutorial:
                 if (tutorialStep < TutorialSteps)
@@ -374,6 +880,7 @@ public class UserStudy : MonoBehaviour
                 else if (button == 0)
                 {
                     Log("tutorial_done", string.Empty);
+                    pointingPracticed = true;
                     BeginCommand();
                 }
                 else
@@ -388,6 +895,9 @@ public class UserStudy : MonoBehaviour
                 else
                     BeginCommand();
                 break;
+            case Stage.Completed:
+                ExitToMenu();
+                break;
         }
     }
 
@@ -396,44 +906,70 @@ public class UserStudy : MonoBehaviour
     void ShowHud()
     {
         confirmingExit = false;
-        hud.Show(Eye, hands, HudTitle(), HudText(), HudButton());
+        bool hideText = hideTrialStatusText && stage == Stage.Command;
+        // Keep the HUD canvas and its Menu / result buttons visible; only blank its title and body during a trial.
+        hud.Show(Eye, hands, hideText ? string.Empty : HudTitle(), hideText ? string.Empty : HudText(), HudButtons());
     }
 
     void UpdateHud()
     {
         confirmingExit = false;
-        hud.SetContent(HudTitle(), HudText(), HudButton());
+        bool hideText = hideTrialStatusText && stage == Stage.Command;
+        // SetContent keeps the panel active and updates buttons even when the study text is blank.
+        hud.SetContent(hideText ? string.Empty : HudTitle(), hideText ? string.Empty : HudText(), HudButtons());
     }
 
+    // The microphone gave no sound: the small panel says what to do (it shows in every stage of a condition).
+    void OnMicrophoneTrouble(bool trouble)
+    {
+        microphoneNotice = trouble;
+        if (stage == Stage.Intro || stage == Stage.Tutorial || stage == Stage.Command ||
+            stage == Stage.CommandDone || stage == Stage.Break)
+            UpdateHud();
+    }
+
+    // Short enough for one line of the small panel; the condition and the instruction go below it.
     string HudTitle()
     {
-        string where = stage == Stage.Command ? "Command " + (done[Index] + 1) + " of " + commandsPerCondition
-            : stage == Stage.CommandDone ? done[Index] + " of " + commandsPerCondition + " done"
-            : stage == Stage.Tutorial ? "Tutorial" : "Introduction";
-        return Names[Index] + "  ·  " + where;
+        if (microphoneNotice)
+            return Fill(Texts.microphoneTroubleTitle);
+        return Fill(stage == Stage.Command ? (reviewing ? Texts.hudReviewTitle : Texts.hudCommandTitle)
+            : stage == Stage.CommandDone || stage == Stage.Break ? Texts.hudDoneTitle
+            : stage == Stage.Tutorial ? Texts.hudTutorialTitle : Texts.hudIntroTitle);
     }
 
     string HudText()
     {
-        if (stage != Stage.Command)
-            return null;
-        string instruction = TaskFor(done[Index] + 1)?.instruction;
-        return string.IsNullOrWhiteSpace(instruction) ? "Give the drone your next command." : instruction.Trim();
+        if (microphoneNotice)
+            return Fill(Texts.microphoneTroubleText);
+        return Fill(stage == Stage.Command ? Texts.hudCommandText : Texts.hudText);
     }
 
-    static StudyPanel.Button HudButton()
+    // Menu; while the participant checks the drone's result (Correct afterwards), Right √ before it.
+    StudyPanel.Button[] HudButtons()
     {
-        return new StudyPanel.Button("Menu", "back to the menu  (F9)", Key.F9);
+        StudyPanel.Button menu = IsDebugMode ? Button(Texts.menuButton, Texts.menuButtonDetail, Key.F9)
+            : Button(Texts.experimentExitButton, Texts.experimentExitButtonDetail, Key.F9);
+        return reviewing ? new[] { Button(Texts.rightButton, Texts.rightButtonDetail, Key.F6), menu } : new[] { menu };
     }
 
     void OnHudPressed(int button)
     {
+        if (!confirmingExit && reviewing && button == 0)
+        {
+            // Right: the drone got it right, as a spoken yes or a thumbs up says.
+            if (vision != null)
+                vision.ConfirmResult("the Right button");
+            return;
+        }
         if (!confirmingExit)
         {
             confirmingExit = true;
             confirmAt = Time.unscaledTime;
-            hud.SetContent("Back to the menu?", "This condition stops here; the finished commands are kept.",
-                new StudyPanel.Button("Yes, menu", "(F9)", Key.F9), new StudyPanel.Button("No", "(F7)", Key.F7));
+            hud.SetContent(Fill(IsDebugMode ? Texts.confirmTitle : Texts.experimentExitTitle),
+                Fill(IsDebugMode ? Texts.confirmText : Texts.experimentExitText),
+                Button(IsDebugMode ? Texts.yesButton : Texts.experimentConfirmExitButton, Texts.yesButtonDetail, Key.F9),
+                Button(IsDebugMode ? Texts.noButton : Texts.experimentKeepGoingButton, Texts.noButtonDetail, Key.F7));
             return;
         }
         if (button == 0)
@@ -447,10 +983,14 @@ public class UserStudy : MonoBehaviour
     {
         if (stage == Stage.Command)
             WriteTrial("abandoned");
-        Log("exit_to_menu", done[Index] + " / " + commandsPerCondition + " done");
+        Log(IsDebugMode ? "exit_to_menu" : "experiment_exit", done[Index] + " / " + commandsPerCondition + " done in " + Names[Index]);
         stage = Stage.Menu;
+        reviewing = false;
         if (vision != null)
+        {
             vision.AbortInteraction();
+            vision.Corrections = SceneVision.CorrectionMode.Default;
+        }
         PauseGestures(true, false);
         main.Hide();
         hud.Hide();
@@ -459,6 +999,41 @@ public class UserStudy : MonoBehaviour
 
     void Update()
     {
+        // The delay, placements and strategies as set now, also when changed during Play mode. The break between
+        // conditions lasts at least breakSeconds.
+        if (main != null)
+        {
+            hud.pressDelaySeconds = Settings.buttonDelaySeconds;
+            main.pressDelaySeconds = stage == Stage.Break || (stage == Stage.Intro && experimentTransition)
+                ? Mathf.Max(Settings.buttonDelaySeconds, breakSeconds) : Settings.buttonDelaySeconds;
+            main.placement = panelPlacement;
+            hud.placement = menuButtonPlacement;
+        }
+        if (stage == Stage.Transition && Time.frameCount > transitionFrame)
+        {
+            Choose(nextCondition, true);
+            return;
+        }
+        // The menu has room for four condition buttons; when all four slots are used, F7 still opens mode selection.
+        if (stage == Stage.Menu && MenuConditions().Length >= MaxMenuConditions && Keyboard.current != null &&
+            Keyboard.current.f7Key.wasPressedThisFrame)
+        {
+            ShowModeSelector();
+            return;
+        }
+        ApplyStrategies();
+        if (stage == Stage.Command && Time.unscaledTime >= nextStateSampleAt)
+        {
+            nextStateSampleAt = Time.unscaledTime + StateSampleSeconds;
+            Log("state_sample", string.Empty);
+        }
+        // Correct afterwards: Right √ shows while the drone waits for the check, not while it does the task again.
+        bool review = stage == Stage.Command && vision != null && vision.AwaitingReview;
+        if (review != reviewing)
+        {
+            reviewing = review;
+            UpdateHud();
+        }
         if (confirmingExit && Time.unscaledTime - confirmAt > ConfirmSeconds)
             UpdateHud();
         if (stage != Stage.Tutorial || tutorialStep != 0 || hands == null)
@@ -489,35 +1064,102 @@ public class UserStudy : MonoBehaviour
         vision.GesturesPaused = paused;
     }
 
-    // The experimenter's task for a command of the current condition, if any.
-    StudyTask TaskFor(int number)
+    // The experimenter's task for a trial of the current condition, if any.
+    StudyTask TaskFor(int number) => TaskFor(condition, number);
+
+    StudyTask TaskFor(Condition about, int number)
     {
-        StudyTask[] tasks = condition == Condition.Voice ? voiceTasks : condition == Condition.Gesture ? gestureTasks : voiceAndGestureTasks;
+        StudyTask[] tasks;
+        switch (about)
+        {
+            case Condition.Voice: tasks = voiceTasks; break;
+            case Condition.Gesture: tasks = gestureTasks; break;
+            case Condition.VoiceAndGesture: tasks = voiceAndGestureTasks; break;
+            case Condition.PostHoc: tasks = postHocTasks; break;
+            case Condition.DuringNoFeedback: tasks = duringNoFeedbackTasks; break;
+            default: tasks = duringWithFeedbackTasks; break;
+        }
         return tasks != null && number >= 1 && number <= tasks.Length ? tasks[number - 1] : null;
     }
 
-    string NextTask()
+    // ---------- The texts ----------
+
+    // A text of the panels with its placeholders filled in, for the current condition or the one given (the menu).
+    string Fill(string text) => Fill(text, condition);
+
+    string Fill(string text, Condition about)
     {
-        string instruction = TaskFor(done[Index] + 1)?.instruction;
-        return string.IsNullOrWhiteSpace(instruction) ? string.Empty : "\nNext: " + instruction.Trim();
+        int count = done[(int)about];
+        string instruction = TaskFor(about, count + 1)?.instruction?.Trim();
+        bool hasTask = !string.IsNullOrEmpty(instruction);
+        // First the placeholders that bring in other texts, then those these may contain.
+        return (text ?? string.Empty)
+            .Replace("{progress}", count >= commandsPerCondition ? Texts.allDone : count > 0 ? Texts.partlyDone : Texts.notStarted)
+            .Replace("{ray}", showPointingRay ? Texts.rayShown : Texts.rayHidden)
+            .Replace("{hold}", showPointingTarget ? Texts.holdWithBar : Texts.holdWithoutBar)
+            .Replace("{next}", hasTask ? Line(Texts.nextTask) : string.Empty)
+            .Replace("{task}", hasTask ? instruction : Texts.anyTask)
+            .Replace("{total}", commandsPerCondition.ToString(CultureInfo.InvariantCulture))
+            .Replace("{done}", count.ToString(CultureInfo.InvariantCulture))
+            .Replace("{n}", (count + 1).ToString(CultureInfo.InvariantCulture))
+            .Replace("{condition}", DisplayName(about))
+            .Replace("{nextCondition}", DisplayName(nextCondition))
+            .Replace("{participant}", participantId)
+            .Replace("{order}", string.Join(" → ", Array.ConvertAll(ActiveConditions(), DisplayName)));
+    }
+
+    // The name shown on the panels; the logs keep Names.
+    string DisplayName(Condition shown)
+    {
+        switch (shown)
+        {
+            case Condition.Voice: return Texts.voiceName;
+            case Condition.Gesture: return Texts.gestureName;
+            case Condition.VoiceAndGesture: return Texts.voiceAndGestureName;
+            case Condition.PostHoc: return Texts.postHocName;
+            case Condition.DuringNoFeedback: return Texts.duringNoFeedbackName;
+            default: return Texts.duringWithFeedbackName;
+        }
+    }
+
+    // Below the name on the condition's menu button.
+    string ButtonText(Condition shown)
+    {
+        switch (shown)
+        {
+            case Condition.Voice: return Texts.voiceButtonText;
+            case Condition.Gesture: return Texts.gestureButtonText;
+            case Condition.VoiceAndGesture: return Texts.voiceAndGestureButtonText;
+            case Condition.PostHoc: return Texts.postHocButtonText;
+            case Condition.DuringNoFeedback: return Texts.duringNoFeedbackButtonText;
+            default: return Texts.duringWithFeedbackButtonText;
+        }
+    }
+
+    StudyPanel.Button Button(string label, string detail, Key key)
+    {
+        return new StudyPanel.Button(Fill(label), Fill(detail), key);
+    }
+
+    // The text on a new line; nothing when it is empty.
+    static string Line(string text)
+    {
+        return string.IsNullOrEmpty(text) ? string.Empty : "\n" + text;
     }
 
     static string Describe(StudyTask task)
     {
         return (task.instruction ?? string.Empty).Trim() +
-            (task.toy != null || task.box != null ? " [" + Meant(task) + "]" : string.Empty);
+            (task.toy != null || task.box != null ? " [" + Meant(task) + "]" : string.Empty) +
+            (task.wrongToy != null || task.wrongBox != null
+                ? " {planned error: " + (task.wrongToy != null ? task.wrongToy.name : "-") + " / " +
+                  (task.wrongBox != null ? task.wrongBox.name : "-") + "}"
+                : string.Empty);
     }
 
     static string Meant(StudyTask task)
     {
         return (task.toy != null ? task.toy.name : "any toy") + " -> " + (task.box != null ? task.box.name : "any box");
-    }
-
-    Condition[] SuggestedOrder()
-    {
-        Match number = Regex.Match(participantId ?? string.Empty, @"\d+");
-        int index = number.Success && int.TryParse(number.Value, out int value) ? Mathf.Max(0, value - 1) % Orders.Length : 0;
-        return Orders[index];
     }
 
     // ---------- The room ----------
@@ -578,8 +1220,68 @@ public class UserStudy : MonoBehaviour
                 case "cannot_execute": case "task_failed": failures++; break;
                 case "cancelled": cancels++; break;
                 case "stopped": stops++; break;
+                case "task_started":
+                    if (!taskStarted)
+                    {
+                        taskStarted = true;
+                        initialSource = vision != null ? vision.TaskSource : null;
+                        initialDestination = vision != null ? vision.TaskDestination : null;
+                        firstTaskClock = DateTime.Now;
+                        Log("initial_selection", "source=" + (initialSource != null ? initialSource.name : "unknown") +
+                            "; destination=" + (initialDestination != null ? initialDestination.name : "unknown"));
+                    }
+                    break;
+                case "corrected":
+                    corrections++;
+                    if (firstCorrectionSeconds < 0f && taskStarted)
+                        firstCorrectionSeconds = (float)(DateTime.Now - firstTaskClock).TotalSeconds;
+                    break;
+                case "correction_too_late": lateCorrections++; break;
+                case "correction_unclear": case "correction_failed": unclearCorrections++; break;
+                case "planned_error": plannedError = detail; break;
             }
         Log(kind, detail);
+    }
+
+    static readonly Dictionary<string, string> CsvHeaderNames = new Dictionary<string, string>
+    {
+        ["participant"] = "参与者编号", ["session_id"] = "会话编号", ["condition"] = "实验条件",
+        ["run"] = "该条件第几轮", ["trial"] = "试次编号", ["event_id"] = "事件序号",
+        ["time_utc"] = "事件时间（UTC）", ["trial_elapsed_s"] = "试次开始后秒数", ["event"] = "事件类型",
+        ["detail"] = "事件详情", ["utterance"] = "语音转写内容",
+        ["user_position_x"] = "用户位置X（米）", ["user_position_y"] = "用户位置Y（米）", ["user_position_z"] = "用户位置Z（米）",
+        ["user_rotation_x"] = "用户朝向四元数X", ["user_rotation_y"] = "用户朝向四元数Y", ["user_rotation_z"] = "用户朝向四元数Z", ["user_rotation_w"] = "用户朝向四元数W",
+        ["drone_position_x"] = "无人机位置X（米）", ["drone_position_y"] = "无人机位置Y（米）", ["drone_position_z"] = "无人机位置Z（米）",
+        ["drone_rotation_x"] = "无人机朝向四元数X", ["drone_rotation_y"] = "无人机朝向四元数Y", ["drone_rotation_z"] = "无人机朝向四元数Z", ["drone_rotation_w"] = "无人机朝向四元数W",
+        ["drone_busy"] = "无人机是否正在执行任务（1是）", ["drone_awaiting_correction"] = "无人机是否等待纠正（1是）",
+        ["source_name"] = "任务物体名称", ["source_position_x"] = "任务物体位置X（米）", ["source_position_y"] = "任务物体位置Y（米）", ["source_position_z"] = "任务物体位置Z（米）",
+        ["source_rotation_x"] = "任务物体朝向四元数X", ["source_rotation_y"] = "任务物体朝向四元数Y", ["source_rotation_z"] = "任务物体朝向四元数Z", ["source_rotation_w"] = "任务物体朝向四元数W",
+        ["destination_name"] = "目的地名称", ["destination_position_x"] = "目的地位置X（米）", ["destination_position_y"] = "目的地位置Y（米）", ["destination_position_z"] = "目的地位置Z（米）",
+        ["destination_rotation_x"] = "目的地朝向四元数X", ["destination_rotation_y"] = "目的地朝向四元数Y", ["destination_rotation_z"] = "目的地朝向四元数Z", ["destination_rotation_w"] = "目的地朝向四元数W",
+        ["ray_origin_x"] = "指向射线起点X（米）", ["ray_origin_y"] = "指向射线起点Y（米）", ["ray_origin_z"] = "指向射线起点Z（米）",
+        ["ray_direction_x"] = "指向方向X", ["ray_direction_y"] = "指向方向Y", ["ray_direction_z"] = "指向方向Z",
+        ["ray_hit_name"] = "射线命中的物体", ["ray_hit_x"] = "射线落点X（米）", ["ray_hit_y"] = "射线落点Y（米）", ["ray_hit_z"] = "射线落点Z（米）",
+        ["selection_region_active"] = "本事件是否启用指向选区（1是）", ["selection_region_center_x"] = "选区中心X（米）", ["selection_region_center_y"] = "选区中心Y（米）", ["selection_region_center_z"] = "选区中心Z（米）",
+        ["selection_region_half_angle_deg"] = "选区半角（度）", ["selection_region_radius_m"] = "选区半径（米）",
+        ["model_name"] = "视觉模型名称", ["model_latency_ms"] = "模型请求耗时（毫秒）", ["model_object_label"] = "模型识别的物体描述",
+        ["model_object_x"] = "模型物体点X（图像0至1000）", ["model_object_y"] = "模型物体点Y（图像0至1000）", ["model_destination_label"] = "模型识别的目的地描述",
+        ["model_destination_x"] = "模型目的地点X（图像0至1000）", ["model_destination_y"] = "模型目的地点Y（图像0至1000）", ["toy_state_json"] = "场景内所有玩具位姿（JSON；每0.1秒采样）",
+        ["command"] = "试次编号", ["started_utc"] = "试次开始时间（UTC）", ["seconds"] = "试次总耗时（秒）", ["result"] = "试次结果",
+        ["inputs"] = "命令输入次数", ["pointings"] = "指向选择次数", ["pointing_errors"] = "错误指向次数", ["mean_pointing_offset_deg"] = "指向平均偏角（度）",
+        ["changes"] = "目标更改次数", ["clarifications"] = "澄清次数", ["failures"] = "失败次数", ["cancels"] = "取消次数", ["stops"] = "停止次数",
+        ["instruction"] = "给参与者的任务指令", ["meant"] = "预期物体与目的地", ["moved"] = "实际移动结果", ["toy_correct"] = "物体是否正确（yes/no）", ["box_correct"] = "目的地是否正确（yes/no）",
+        ["planned_error"] = "预设错误", ["corrections"] = "纠正成功次数", ["late_corrections"] = "过晚到达的纠正次数", ["unclear_corrections"] = "未理解的纠正次数", ["first_correction_s"] = "首次纠正距任务开始秒数",
+        ["initial_source_name"] = "首次执行选择的物体", ["initial_destination_name"] = "首次执行选择的目的地",
+        ["initial_toy_correct"] = "首次选择物体是否正确（yes/no）", ["initial_box_correct"] = "首次选择目的地是否正确（yes/no）",
+        ["initial_selection_error"] = "首次选择是否有错误（yes/no）"
+    };
+
+    static string TranslateCsvHeader(string header)
+    {
+        string[] fields = header.Split(',');
+        for (int i = 0; i < fields.Length; i++)
+            fields[i] = (CsvHeaderNames.TryGetValue(fields[i], out string chinese) ? chinese : "其他字段") + "（" + fields[i] + "）";
+        return string.Join(",", fields);
     }
 
     void OpenLogs()
@@ -592,12 +1294,32 @@ public class UserStudy : MonoBehaviour
             string folder = Path.Combine(root, logFolder);
             Directory.CreateDirectory(folder);
             string id = Regex.Replace(participantId ?? string.Empty, @"[^\w-]", "_");
-            string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture);
+            string stamp = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff", CultureInfo.InvariantCulture);
+            logSessionId = id + "_" + stamp;
+            eventNumber = 0;
+            string eventHeader = "participant,session_id,condition,run,trial,event_id,time_utc,trial_elapsed_s,event,detail,utterance," +
+                "user_position_x,user_position_y,user_position_z,user_rotation_x,user_rotation_y,user_rotation_z,user_rotation_w," +
+                "drone_position_x,drone_position_y,drone_position_z,drone_rotation_x,drone_rotation_y,drone_rotation_z,drone_rotation_w," +
+                "drone_busy,drone_awaiting_correction,source_name,source_position_x,source_position_y,source_position_z," +
+                "source_rotation_x,source_rotation_y,source_rotation_z,source_rotation_w,destination_name,destination_position_x," +
+                "destination_position_y,destination_position_z,destination_rotation_x,destination_rotation_y,destination_rotation_z," +
+                "destination_rotation_w,ray_origin_x,ray_origin_y,ray_origin_z,ray_direction_x,ray_direction_y,ray_direction_z," +
+                "ray_hit_name,ray_hit_x,ray_hit_y,ray_hit_z,selection_region_active,selection_region_center_x," +
+                "selection_region_center_y,selection_region_center_z,selection_region_half_angle_deg," +
+                "selection_region_radius_m,model_name,model_latency_ms,model_object_label,model_object_x,model_object_y," +
+                "model_destination_label,model_destination_x,model_destination_y,toy_state_json";
+            string trialHeader = "participant,session_id,condition,run,command,started_utc,seconds,result,inputs,pointings,pointing_errors," +
+                "mean_pointing_offset_deg,changes,clarifications,failures,cancels,stops,instruction,meant,moved,toy_correct,box_correct," +
+                "planned_error,corrections,late_corrections,unclear_corrections,first_correction_s," +
+                "initial_source_name,initial_destination_name,initial_toy_correct,initial_box_correct,initial_selection_error";
             events = new StreamWriter(Path.Combine(folder, id + "_" + stamp + "_events.csv"), false, new UTF8Encoding(true)) { AutoFlush = true };
-            events.WriteLine("participant,condition,run,command,time,seconds,event,detail");
             trials = new StreamWriter(Path.Combine(folder, id + "_" + stamp + "_commands.csv"), false, new UTF8Encoding(true)) { AutoFlush = true };
-            trials.WriteLine("participant,condition,run,command,started,seconds,result,inputs,pointings,pointing_errors," +
-                "mean_pointing_offset_deg,changes,clarifications,failures,cancels,stops,instruction,meant,moved,toy_correct,box_correct");
+            events.WriteLine(eventHeader);
+            trials.WriteLine(trialHeader);
+            eventsChinese = new StreamWriter(Path.Combine(folder, id + "_" + stamp + "_events_中文注释.csv"), false, new UTF8Encoding(true)) { AutoFlush = true };
+            trialsChinese = new StreamWriter(Path.Combine(folder, id + "_" + stamp + "_commands_中文注释.csv"), false, new UTF8Encoding(true)) { AutoFlush = true };
+            eventsChinese.WriteLine(TranslateCsvHeader(eventHeader));
+            trialsChinese.WriteLine(TranslateCsvHeader(trialHeader));
             Debug.Log("[UserStudy] Logging to " + folder);
         }
         catch (Exception exception)
@@ -612,18 +1334,115 @@ public class UserStudy : MonoBehaviour
     {
         if (events == null)
             return;
-        bool inCondition = stage != Stage.Menu || kind == "condition_start" || kind == "exit_to_menu";
-        bool inCommand = stage == Stage.Command;
-        events.WriteLine(string.Join(",",
-            Csv(participantId),
-            Csv(inCondition ? Names[Index] : string.Empty),
+        bool inCondition = stage == Stage.Intro || stage == Stage.Tutorial || stage == Stage.Command ||
+            stage == Stage.CommandDone || stage == Stage.Transition || stage == Stage.Break;
+        bool completedEvent = kind == "command_done";
+        bool inCommand = stage == Stage.Command || completedEvent;
+        int trial = completedEvent ? done[Index] : done[Index] + 1;
+        var columns = new List<string>
+        {
+            Csv(participantId), Csv(logSessionId), Csv(inCondition ? Names[Index] : string.Empty),
             inCondition ? runs[Index].ToString(CultureInfo.InvariantCulture) : string.Empty,
-            inCommand ? (done[Index] + 1).ToString(CultureInfo.InvariantCulture) : string.Empty,
-            DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture),
-            inCommand ? (Time.time - commandStartedAt).ToString("0.00", CultureInfo.InvariantCulture) : string.Empty,
-            Csv(kind),
-            Csv(detail)));
+            inCommand ? trial.ToString(CultureInfo.InvariantCulture) : string.Empty,
+            (++eventNumber).ToString(CultureInfo.InvariantCulture),
+            DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture),
+            inCommand ? CommandSeconds : string.Empty, Csv(kind), Csv(detail), Csv(IsUtteranceEvent(kind) ? detail : string.Empty)
+        };
+
+        AddTransform(columns, Eye);
+        Transform drone = vision != null && vision.robotMove != null ? vision.robotMove.transform : null;
+        AddTransform(columns, drone);
+        columns.Add(drone != null && vision.robotMove.IsBusy ? "1" : "0");
+        columns.Add(drone != null && vision.robotMove.IsAwaitingCorrection ? "1" : "0");
+        AddTransform(columns, vision != null ? vision.TaskSource : null, includeName: true);
+        AddTransform(columns, vision != null ? vision.TaskDestination : null, includeName: true);
+
+        Ray pointingRay = default;
+        bool hasRay = hands != null && hands.TryGetPointingRay(out pointingRay);
+        AddVector(columns, hasRay ? pointingRay.origin : (Vector3?)null);
+        AddVector(columns, hasRay ? pointingRay.direction : (Vector3?)null);
+        if (hasRay && Physics.Raycast(pointingRay, out RaycastHit pointingHit, 20f))
+        {
+            columns.Add(Csv(pointingHit.collider ? pointingHit.collider.transform.root.name : string.Empty));
+            AddVector(columns, pointingHit.point);
+        }
+        else
+        {
+            columns.Add(string.Empty);
+            AddVector(columns, null);
+        }
+
+        columns.Add(vision != null && vision.SelectionRegionActive ? "1" : "0");
+        AddVector(columns, vision != null && vision.SelectionRegionActive ? (Vector3?)vision.SelectionRegionCenter : null);
+        columns.Add(vision != null && vision.SelectionRegionActive ? Number(vision.SelectionRegionHalfAngleDegrees) : string.Empty);
+        columns.Add(vision != null && vision.SelectionRegionActive ? Number(vision.SelectionRegionRadiusMeters) : string.Empty);
+        columns.Add(Csv(vision != null ? vision.LastModelName : string.Empty));
+        columns.Add(vision != null && vision.LastModelLatencyMs >= 0f ? Number(vision.LastModelLatencyMs) : string.Empty);
+        columns.Add(Csv(vision != null ? vision.LastModelObjectLabel : string.Empty));
+        columns.Add(vision != null ? NumberOrEmpty(vision.LastModelObjectX) : string.Empty);
+        columns.Add(vision != null ? NumberOrEmpty(vision.LastModelObjectY) : string.Empty);
+        columns.Add(Csv(vision != null ? vision.LastModelDestinationLabel : string.Empty));
+        columns.Add(vision != null ? NumberOrEmpty(vision.LastModelDestinationX) : string.Empty);
+        columns.Add(vision != null ? NumberOrEmpty(vision.LastModelDestinationY) : string.Empty);
+        columns.Add(kind == "state_sample" ? Csv(ToyStateJson()) : string.Empty);
+        string row = string.Join(",", columns.ToArray());
+        events.WriteLine(row);
+        eventsChinese?.WriteLine(row);
     }
+
+    static bool IsUtteranceEvent(string kind)
+    {
+        return kind == "command" || kind == "spoken_and_pointed" || kind == "correction" || kind == "corrected" ||
+            kind.StartsWith("correction_", StringComparison.OrdinalIgnoreCase);
+    }
+
+    static string Number(float value) => value.ToString("0.######", CultureInfo.InvariantCulture);
+    static string NumberOrEmpty(float value) => float.IsNaN(value) || float.IsInfinity(value) ? string.Empty : Number(value);
+
+    static void AddVector(List<string> columns, Vector3? value)
+    {
+        columns.Add(value.HasValue ? Number(value.Value.x) : string.Empty);
+        columns.Add(value.HasValue ? Number(value.Value.y) : string.Empty);
+        columns.Add(value.HasValue ? Number(value.Value.z) : string.Empty);
+    }
+
+    static void AddTransform(List<string> columns, Transform target, bool includeName = false)
+    {
+        if (includeName)
+            columns.Add(Csv(target ? target.name : string.Empty));
+        if (!target)
+        {
+            for (int i = 0; i < 7; i++) columns.Add(string.Empty);
+            return;
+        }
+        AddVector(columns, target.position);
+        Quaternion rotation = target.rotation;
+        columns.Add(Number(rotation.x)); columns.Add(Number(rotation.y));
+        columns.Add(Number(rotation.z)); columns.Add(Number(rotation.w));
+    }
+
+    string ToyStateJson()
+    {
+        var snapshots = new List<ToySample>();
+        foreach (ToyPose pose in startPoses)
+        {
+            if (!pose.body) continue;
+            Transform target = pose.body.transform;
+            Vector3 position = target.position;
+            Quaternion rotation = target.rotation;
+            snapshots.Add(new ToySample
+            {
+                name = target.name,
+                position = new[] { position.x, position.y, position.z },
+                rotation = new[] { rotation.x, rotation.y, rotation.z, rotation.w }
+            });
+        }
+        return JsonUtility.ToJson(new ToySampleSet { toys = snapshots.ToArray() });
+    }
+
+    // Seconds since the command began, by the clock: Time.time lags behind it over long frames (a capture for the model)
+    // and is reset when Play mode stops, when the last command is written as abandoned.
+    string CommandSeconds => (DateTime.Now - commandStartedClock).TotalSeconds.ToString("0.00", CultureInfo.InvariantCulture);
 
     // One row per command: how long it took, what it needed, and (for a finished one) what was moved where.
     void WriteTrial(string result)
@@ -635,13 +1454,19 @@ public class UserStudy : MonoBehaviour
         StudyTask task = TaskFor(number);
         Transform movedToy = completed && vision != null ? vision.TaskSource : null;
         Transform movedBox = completed && vision != null ? vision.TaskDestination : null;
-        trials.WriteLine(string.Join(",",
+        string initialToyCorrect = Correct(task?.toy, initialSource, taskStarted);
+        string initialBoxCorrect = Correct(task?.box, initialDestination, taskStarted);
+        string initialError = initialToyCorrect == "no" || initialBoxCorrect == "no" ? "yes"
+            : initialToyCorrect == "yes" || initialBoxCorrect == "yes" ? "no" : string.Empty;
+        string row = string.Join(",", new[]
+        {
             Csv(participantId),
+            Csv(logSessionId),
             Csv(Names[Index]),
             runs[Index].ToString(CultureInfo.InvariantCulture),
             number.ToString(CultureInfo.InvariantCulture),
-            commandStartedClock.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
-            (Time.time - commandStartedAt).ToString("0.00", CultureInfo.InvariantCulture),
+            commandStartedClock.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture),
+            CommandSeconds,
             result,
             inputs.ToString(CultureInfo.InvariantCulture),
             pointings.ToString(CultureInfo.InvariantCulture),
@@ -656,7 +1481,18 @@ public class UserStudy : MonoBehaviour
             Csv(task != null && (task.toy != null || task.box != null) ? Meant(task) : string.Empty),
             Csv(completed ? (movedToy != null ? movedToy.name : "?") + " -> " + (movedBox != null ? movedBox.name : "?") : string.Empty),
             Correct(task?.toy, movedToy, completed),
-            Correct(task?.box, movedBox, completed)));
+            Correct(task?.box, movedBox, completed),
+            Csv(plannedError),
+            corrections.ToString(CultureInfo.InvariantCulture),
+            lateCorrections.ToString(CultureInfo.InvariantCulture),
+            unclearCorrections.ToString(CultureInfo.InvariantCulture),
+            firstCorrectionSeconds >= 0f ? firstCorrectionSeconds.ToString("0.00", CultureInfo.InvariantCulture) : string.Empty,
+            Csv(initialSource != null ? initialSource.name : string.Empty),
+            Csv(initialDestination != null ? initialDestination.name : string.Empty),
+            initialToyCorrect, initialBoxCorrect, initialError
+        });
+        trials.WriteLine(row);
+        trialsChinese?.WriteLine(row);
     }
 
     // "yes" / "no" when the experimenter named what was meant and the command finished; empty otherwise.
@@ -675,7 +1511,9 @@ public class UserStudy : MonoBehaviour
     {
         events?.Dispose();
         trials?.Dispose();
-        events = trials = null;
+        eventsChinese?.Dispose();
+        trialsChinese?.Dispose();
+        events = trials = eventsChinese = trialsChinese = null;
     }
 
     void Disconnect()
@@ -683,6 +1521,7 @@ public class UserStudy : MonoBehaviour
         if (vision == null)
             return;
         vision.CommandFinished -= OnCommandFinished;
+        vision.ResultConfirmed -= OnResultConfirmed;
         vision.InteractionLogged -= OnInteraction;
         vision.PracticeToyChosen -= OnPracticeToy;
         vision.PracticeBoxChosen -= OnPracticeBox;
@@ -695,7 +1534,10 @@ public class UserStudy : MonoBehaviour
             WriteTrial("abandoned");
         CloseLogs();
         if (voice != null)
+        {
             voice.InteractionLogged -= OnInteraction;
+            voice.MicrophoneTrouble -= OnMicrophoneTrouble;
+        }
         Disconnect();
     }
 }

@@ -22,8 +22,8 @@ public static class KidsRoomBuilder
     const string ScenePath = SceneDir + "/KidsRoom.unity";
     const string PrefabPath = Root + "/KidsRoom.prefab";
 
-    // 玩具是否带 Rigidbody (运行时可以被推倒/碰撞)
-    const bool PhysicsToys = true;
+    // 玩具是否带 Rigidbody (运行时可以被推倒/碰撞)；static readonly 而不是 const，关掉时的分支编译器不报"不可达"
+    static readonly bool PhysicsToys = true;
 
     static Dictionary<string, Material> matCache;
     static System.Random rng;
@@ -107,6 +107,10 @@ public static class KidsRoomBuilder
         // 天花板: 单面 Quad, 朝下, 不投影, 这样从上方看进房间不会被挡住
         var ceil = P(PT.Quad, "Ceiling", s, V(0, H, 0), V(W, D, 1), C("#FFFFFF"), V(-90, 0, 0), collider: false);
         NoShadow(ceil);
+        // 但要有碰撞体 (10 cm 厚, 在天花板上方): 无人机靠它量出天花板高度, 没有它会飞出房间
+        var ceilCollider = ceil.AddComponent<BoxCollider>();
+        ceilCollider.center = V(0, 0, 0.05f);
+        ceilCollider.size = V(1, 1, 0.1f);
 
         // 墙裙 (下半截蓝色)
         P(PT.Cube, "BandBack", s, V(0, 0.5f, D / 2 - 0.01f), V(W, 1f, 0.02f), band, collider: false);

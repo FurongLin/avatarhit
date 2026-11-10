@@ -17,6 +17,11 @@ public class DroneDialogUI : MonoBehaviour
     const int TitleSize = 44, DetailSize = 34, HintSize = 28, TagSize = 64;
     const float BubbleWidth = 560f, BubbleGap = .15f, MeterAbove = .45f, TagAbove = .08f;
     const float MinScale = .0004f, MaxScale = .004f, CurrentTagEmphasis = 1.35f;
+    // How often the bubble's place is checked against walls, in seconds; things this near the eyes (the user's own
+    // hands) do not hide it.
+    const float SpotCheckSeconds = .15f, NearEye = .4f;
+    // The centre and the four corners of the bubble, where a line from the eyes must reach it unhidden.
+    static readonly Vector2[] SightPoints = { Vector2.zero, new Vector2(1f, 1f), new Vector2(1f, -1f), new Vector2(-1f, 1f), new Vector2(-1f, -1f) };
     static readonly Color PanelColor = new Color(.03f, .05f, .08f, .92f);
     static readonly Color DetailColor = new Color(.6f, .9f, 1f), HintColor = new Color(1f, 1f, 1f, .7f);
     static readonly Color TagNormal = new Color(1f, 1f, 1f, .9f), TagCurrent = new Color(1f, .82f, .2f);
@@ -32,14 +37,20 @@ public class DroneDialogUI : MonoBehaviour
         public float emphasis = 1f;
     }
 
+    // Where the bubble stands by the drone, as the user sees it.
+    enum Spot { Right, Left, Above, Front }
+
     Transform root;
     Font font;
     ClawDrone drone;
-    RectTransform bubble, tail, meter, meterFill;
+    RectTransform bubble, panel, tail, meter, meterFill;
     Text title, detail, hint;
     readonly List<Tag> tags = new List<Tag>();
-    float clearAt = -1f;
+    float clearAt = -1f, nextSpotCheck;
+    Spot spot = Spot.Right;
     bool bubbleOnLeft;
+    readonly RaycastHit[] sightHits = new RaycastHit[16];
+    readonly Collider[] overlaps = new Collider[16];
 
     public void Say(string titleText, string detailText = null, string hintText = null)
     {
@@ -47,6 +58,8 @@ public class DroneDialogUI : MonoBehaviour
         clearAt = -1f;
         SetText(title, titleText); SetText(detail, detailText); SetText(hint, hintText);
         bubble.gameObject.SetActive(true);
+        // A new message is placed clear of walls from its first frame.
+        nextSpotCheck = 0f;
     }
 
     // A short acknowledgement that disappears by itself.
@@ -56,7 +69,14 @@ public class DroneDialogUI : MonoBehaviour
         clearAt = Time.time + seconds;
     }
 
-    // keepFlash leaves a running acknowledgement (e.g. "Sorry, I can't do that.") to time out by itself.
+    // Like Say, but closing the conversation (Clear(true)) leaves it: it stays until the drone says something else.
+    public void Notice(string titleText, string detailText = null, string hintText = null)
+    {
+        Say(titleText, detailText, hintText);
+        clearAt = float.PositiveInfinity;
+    }
+
+    // keepFlash leaves a running acknowledgement (e.g. "Sorry, I can't do that.") to time out by itself, and a notice.
     public void Clear(bool keepFlash = false)
     {
         if (keepFlash && clearAt >= 0f) return;
@@ -134,30 +154,127 @@ public class DroneDialogUI : MonoBehaviour
     }
 
     // Beside the drone at its own height: above it, a drone flying near the ceiling would push its words into it.
-    // The bubble keeps its side until a wall gets in the way and the other side is open.
+    // Where the bubble would cut into a wall (or anything solid), or something stands between it and the user's eyes,
+    // it goes to the drone's other side; with both sides hidden (a corner), above the drone, and failing that between
+    // the drone and the user. It keeps its place while that stays clear, and goes back beside the drone once a side is
+    // clear again.
     void PlaceBubble(Transform eye)
     {
         if (!drone) drone = GetComponent<ClawDrone>();
         Vector3 centre = drone ? transform.TransformPoint(drone.bodyCenter) : transform.position;
-        float radius = drone ? Mathf.Max(drone.bodyHalfExtents.x, drone.bodyHalfExtents.z) : .5f;
         Vector3 away = centre - eye.position;
         Vector3 right = Vector3.Cross(Vector3.up, away);
         right = right.sqrMagnitude > 1e-6f ? right.normalized : eye.right;
-        float width = BubbleWidth * ScaleAt(away.magnitude);
-        float reach = radius + BubbleGap + width;
-        Vector3 side = bubbleOnLeft ? -right : right;
-        if (Blocked(centre, side, reach) && !Blocked(centre, -side, reach)) bubbleOnLeft = !bubbleOnLeft;
-        Place(bubble, centre + (bubbleOnLeft ? -right : right) * (radius + BubbleGap + width * .5f), eye, 1f);
-        // The tail points back at the drone.
-        tail.anchoredPosition = new Vector2((bubbleOnLeft ? .5f : -.5f) * BubbleWidth, 0f);
+        if (Time.time >= nextSpotCheck)
+        {
+            nextSpotCheck = Time.time + SpotCheckSeconds;
+            spot = ClearestSpot(eye, centre, right);
+        }
+        Place(bubble, SpotPosition(spot, eye, centre, right, out _), eye, 1f);
+        // The tail points back at the drone; in front of it there is none.
+        tail.gameObject.SetActive(spot != Spot.Front);
+        tail.anchoredPosition = spot == Spot.Above ? new Vector2(0f, -.5f * PanelHeight)
+            : new Vector2((spot == Spot.Left ? .5f : -.5f) * BubbleWidth, 0f);
     }
 
-    bool Blocked(Vector3 from, Vector3 direction, float distance)
+    float PanelHeight => panel ? Mathf.Max(panel.rect.height, 60f) : 120f;
+
+    // The bubble's place now while nothing hides it there; otherwise the first clear one of: the side it was on, the
+    // other side, above, in front; with none clear, the one hidden least.
+    Spot ClearestSpot(Transform eye, Vector3 centre, Vector3 right)
     {
-        foreach (RaycastHit hit in Physics.RaycastAll(from, direction, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            if (!hit.collider.transform.IsChildOf(transform)) return true;
+        int now = Hidden(eye, spot, centre, right);
+        if (now == 0 && spot != Spot.Above && spot != Spot.Front)
+            return spot;
+        Spot best = spot;
+        int fewest = now;
+        for (int i = 0; i < 4; i++)
+        {
+            Spot option = i == 0 ? (bubbleOnLeft ? Spot.Left : Spot.Right) : i == 1 ? (bubbleOnLeft ? Spot.Right : Spot.Left)
+                : i == 2 ? Spot.Above : Spot.Front;
+            int hidden = option == spot ? now : Hidden(eye, option, centre, right);
+            if (hidden < fewest || hidden == 0)
+            {
+                best = option;
+                fewest = hidden;
+            }
+            if (fewest == 0)
+                break;
+        }
+        if (best == Spot.Left || best == Spot.Right)
+            bubbleOnLeft = best == Spot.Left;
+        return best;
+    }
+
+    // The bubble's centre at a spot, and its size there in metres.
+    Vector3 SpotPosition(Spot where, Transform eye, Vector3 centre, Vector3 right, out Vector2 size)
+    {
+        float radius = drone ? Mathf.Max(drone.bodyHalfExtents.x, drone.bodyHalfExtents.z) : .5f;
+        float distance = Vector3.Distance(eye.position, centre);
+        size = new Vector2(BubbleWidth, PanelHeight) * ScaleAt(distance);
+        switch (where)
+        {
+            case Spot.Left:
+            case Spot.Right:
+                return centre + (where == Spot.Left ? -right : right) * (radius + BubbleGap + size.x * .5f);
+            case Spot.Above:
+                return centre + Vector3.up * ((drone ? drone.bodyHalfExtents.y : .2f) + BubbleGap + size.y * .5f);
+            default:
+                // Halfway to the user (at least 0.6 m from the eyes), a little below the line to the drone.
+                Vector3 toward = (centre - eye.position) / Mathf.Max(distance, 1e-3f);
+                float near = Mathf.Min(Mathf.Max(.6f, distance * .5f), Mathf.Max(.3f, distance - radius - BubbleGap));
+                size = new Vector2(BubbleWidth, PanelHeight) * ScaleAt(near);
+                return eye.position + toward * near + Vector3.down * size.y * .6f;
+        }
+    }
+
+    // How hidden the bubble would be at a spot: 5 when it would cut into something solid, plus one for each of its
+    // centre and corners that something stands in front of, as the user looks at it. The drone, what it carries,
+    // the user's own hands (near the eyes) and the UI do not count.
+    int Hidden(Transform eye, Spot where, Vector3 centre, Vector3 right)
+    {
+        Vector3 position = SpotPosition(where, eye, centre, right, out Vector2 size);
+        Vector3 toward = position - eye.position;
+        if (toward.sqrMagnitude < 1e-4f)
+            return 0;
+        Quaternion facing = Quaternion.LookRotation(toward, Vector3.up);
+        int hidden = 0;
+        int count = Physics.OverlapBoxNonAlloc(position, new Vector3(size.x * .5f, size.y * .5f, .02f), overlaps, facing,
+            SolidLayers, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+            if (Counts(overlaps[i]))
+            {
+                hidden += 5;
+                break;
+            }
+        Vector3 across = facing * Vector3.right * size.x * .45f, up = facing * Vector3.up * size.y * .45f;
+        foreach (Vector2 corner in SightPoints)
+            if (Obstructed(eye.position, position + across * corner.x + up * corner.y))
+                hidden++;
+        return hidden;
+    }
+
+    bool Obstructed(Vector3 from, Vector3 to)
+    {
+        Vector3 line = to - from;
+        float length = line.magnitude;
+        if (length <= NearEye)
+            return false;
+        int count = Physics.RaycastNonAlloc(new Ray(from, line / length), sightHits, length - .02f, SolidLayers,
+            QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+            if (sightHits[i].distance > NearEye && Counts(sightHits[i].collider))
+                return true;
         return false;
     }
+
+    // Not the drone itself (with what it carries) nor the user's tracked hands and controllers.
+    bool Counts(Collider part)
+    {
+        return part && !part.transform.IsChildOf(transform) && !part.GetComponentInParent<OVRCameraRig>();
+    }
+
+    static int SolidLayers => Physics.DefaultRaycastLayers & ~(1 << UILayer);
 
     // Keep TitleSize pixels at titleDegrees from the eye, so text neither shrinks far away nor swells up close.
     void Place(RectTransform rect, Vector3 position, Transform eye, float emphasis)
@@ -202,18 +319,19 @@ public class DroneDialogUI : MonoBehaviour
         // A diamond on the edge facing the drone makes the panel read as the drone speaking.
         tail = CreateImage("Tail", bubble, new Vector2(34f, 34f), PanelColor).rectTransform;
         tail.localRotation = Quaternion.Euler(0f, 0f, 45f);
-        Image panel = CreateImage("Panel", bubble, new Vector2(BubbleWidth, 10f), PanelColor);
-        VerticalLayoutGroup layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+        Image background = CreateImage("Panel", bubble, new Vector2(BubbleWidth, 10f), PanelColor);
+        panel = background.rectTransform;
+        VerticalLayoutGroup layout = background.gameObject.AddComponent<VerticalLayoutGroup>();
         layout.padding = new RectOffset(28, 28, 18, 22);
         layout.spacing = 6f;
         layout.childAlignment = TextAnchor.UpperCenter;
         layout.childControlWidth = layout.childControlHeight = true;
         layout.childForceExpandWidth = true;
         layout.childForceExpandHeight = false;
-        panel.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-        title = CreateText("Title", panel.rectTransform, TitleSize, Color.white, FontStyle.Bold);
-        detail = CreateText("Detail", panel.rectTransform, DetailSize, DetailColor, FontStyle.Normal);
-        hint = CreateText("Hint", panel.rectTransform, HintSize, HintColor, FontStyle.Italic);
+        background.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        title = CreateText("Title", panel, TitleSize, Color.white, FontStyle.Bold);
+        detail = CreateText("Detail", panel, DetailSize, DetailColor, FontStyle.Normal);
+        hint = CreateText("Hint", panel, HintSize, HintColor, FontStyle.Italic);
         bubble.gameObject.SetActive(false);
 
         meter = CreateCanvas("Gaze Meter", new Vector2(240f, 74f), new Vector2(.5f, 0f));

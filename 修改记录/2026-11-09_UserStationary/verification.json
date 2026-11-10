@@ -1,0 +1,27 @@
+{
+  "scene": "Assets\\Scenes\\1.unity",
+  "live_scene_backup": "Assets\\_Recovery\\User-before-stationary-fix-20261109.unity",
+  "only_change_from_live_backup": "Locomotor inactive; four-line prefab override",
+  "all_other_scene_data_identical": true,
+  "unique_unity_file_ids": true,
+  "rig_position": [
+    0,
+    1.515,
+    -4.284
+  ],
+  "rig_scale": [
+    1,
+    1,
+    1
+  ],
+  "simultaneous_hands_and_controllers_config_unchanged": true,
+  "unity_play_check": {
+    "observed_root_y": 1.515,
+    "root_position_stable_across_observations": true,
+    "mode_selection_visible": true,
+    "returned_to_edit_mode": true,
+    "physical_headset_hand_controller_validation": false
+  },
+  "before_sha256": "b117a286a7beec5569792c9a38ae8cba3d313cda424fe06c0bf1e5762a3ed02e",
+  "after_sha256": "c9593417212a5187c9dba949e95cb8fa38bba6b4aab8e98523e6d87cc1b1c70e"
+}

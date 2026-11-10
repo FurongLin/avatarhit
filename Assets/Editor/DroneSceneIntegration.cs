@@ -5,7 +5,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Editor-only wiring: route SceneVision voice tasks to the claw drone instead of the ground robot.
+// Editor-only wiring: route SceneVision voice tasks to the claw drone.
 public static class DroneSceneIntegration
 {
     [MenuItem("Tools/Robots/Connect Drone to Voice Tasks")]
@@ -59,13 +59,6 @@ public static class DroneSceneIntegration
             if (vision.captureCamera != null) mover.player = vision.captureCamera.transform;
             Undo.RecordObject(vision, "Route vision tasks to drone");
             vision.robotMove = mover;
-
-            // The legacy ground robot and humanoid scripts are compiled out; park their objects.
-            foreach (GameObject legacy in scene.GetRootGameObjects().Where(g => g.name == "MobileManipulator" || g.name == "AvatarRoot"))
-            {
-                Undo.RecordObject(legacy, "Disable legacy robot");
-                legacy.SetActive(false);
-            }
             EditorUtility.SetDirty(drone);
             EditorUtility.SetDirty(mover);
             EditorUtility.SetDirty(vision);

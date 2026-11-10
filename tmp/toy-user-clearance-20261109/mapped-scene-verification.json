@@ -1,0 +1,19 @@
+{
+  "toy_count": 380,
+  "at_least_two_same_type": 380,
+  "minimum_same_type_count": 2,
+  "toy_aabb_overlaps": 0,
+  "static_obstacle_overlaps": 0,
+  "drone_descent_obstructions": 0,
+  "drone_hover_obstructions": 0,
+  "minimum_forward_footprint_distance": 1.5039999391832617,
+  "standing_area_violations": 0,
+  "rig_and_tracking_unchanged": true,
+  "toy_scale_and_rotation_unchanged": true,
+  "changed_yaml_types": {
+    "4": 307,
+    "1001": 1
+  },
+  "foreground_ui_used_for_final_layout": false,
+  "validation": "Serialized transforms and conservative renderer/collider AABBs; no live Unity rendering or VR test."
+}
