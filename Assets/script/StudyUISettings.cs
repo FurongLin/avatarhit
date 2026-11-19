@@ -13,10 +13,10 @@ public class StudyUISettings : MonoBehaviour
     {
         [Header("Guided experiment")]
         public string experimentOperationsTitle = "How to operate";
-        [TextArea(1, 4)] public string experimentCommandControlsText = "Hold a controller trigger to speak, point with " +
-            "your other hand, then release.";
+        [TextArea(1, 4)] public string experimentCommandControlsText = "Hold a controller trigger to speak and point " +
+            "with your other hand until you release the trigger.";
         [TextArea(2, 5)] public string experimentPostHocControlsText = "Wait until the drone finishes. If wrong, hold " +
-            "the trigger, give your correction, then release. If right, say \"yes\", give a thumbs up, or touch Right.";
+            "the trigger, give your correction, then release. If right, say \"yes\" or touch Right.";
         [TextArea(2, 5)] public string experimentDuringNoFeedbackControlsText = "While the drone moves, hold the " +
             "trigger, give your correction, then release. It keeps moving and does not reply.";
         [TextArea(2, 5)] public string experimentDuringWithFeedbackControlsText = "Hold the trigger to stop the " +
@@ -69,8 +69,8 @@ public class StudyUISettings : MonoBehaviour
             "point at a toy, then at a box, and keep your finger still; or hold a trigger and talk while you point (\"put " +
             "this into box 3\").\nThe drone may get things wrong. While it is working it does not listen. When it has " +
             "finished, check what it did: if it is wrong, hold the trigger and tell it what to change, pointing if you " +
-            "like (\"no, this box\", \"not this one, that one\"); it will do it again. If it is right, say \"yes\", give a " +
-            "thumbs up or touch Right on the left.\nYou will do {total} trials.{next}";
+            "like (\"no, this box\", \"not this one, that one\"); it will do it again. If it is right, say \"yes\" or " +
+            "touch Right on the left.\nYou will do {total} trials.{next}";
         [TextArea(3, 12)] public string duringNoFeedbackIntroText = "Give the drone each command with your finger and your " +
             "voice: point at a toy, then at a box, and keep your finger still; or hold a trigger and talk while you point " +
             "(\"put this into box 3\").\nThe drone may get things wrong. You can correct it while it is working: hold the " +
@@ -88,7 +88,7 @@ public class StudyUISettings : MonoBehaviour
             "talk, pointing at what you mean if you like (\"put this into box 3\").\nThe drone may get things wrong. While " +
             "it is working it does not listen. When it has finished, check what it did: if it is wrong, hold the trigger " +
             "and tell it what to change, pointing if you like (\"no, this box\", \"not this one, that one\"); it will do it " +
-            "again. If it is right, say \"yes\", give a thumbs up or touch Right on the left.\nYou will do {total} " +
+            "again. If it is right, say \"yes\" or touch Right on the left.\nYou will do {total} " +
             "trials.{next}";
         [TextArea(3, 12)] public string duringNoFeedbackRayIntroText = "Give the drone each command by voice: hold a " +
             "trigger and talk, pointing at what you mean if you like (\"put this into box 3\").\nThe drone may get things " +
@@ -149,12 +149,11 @@ public class StudyUISettings : MonoBehaviour
         public string readyTitle = "Ready!";
         [TextArea(3, 12)] public string gestureReadyText = "In the study, point at the toy, then at the box. If the " +
             "drone took the wrong toy, point at the right one before you choose a box. If it goes to the wrong box, " +
-            "raise your palm or look at it, and point at the right box. When it asks you something: thumbs up = yes / " +
-            "continue, thumbs down = no / cancel.{next}";
+            "raise your palm or look at it, and point at the right box. Use the panel controls to confirm or cancel.{next}";
         [TextArea(3, 12)] public string voiceAndGestureReadyText = "In the study, point at the toy, then at the box. If " +
             "the drone took the wrong toy, point at the right one before you choose a box. If it goes to the wrong box, " +
             "hold the trigger and say \"stop\", raise your palm or look at it, and point at the right box. When it asks " +
-            "you something: thumbs up = yes / continue, thumbs down = no / cancel.\nYou can also talk: keep a controller " +
+            "you something, answer by voice or use the panel controls.\nYou can also talk: keep a controller " +
             "in your other hand and hold its trigger while you speak, e.g. \"put this into box 3\" while pointing at a " +
             "toy, or \"put the bear there\" while pointing at a box.{next}";
         [Tooltip("The Voice + Gesture introduction with Point With Ray Only (UserStudy), shown without the tutorial.")]

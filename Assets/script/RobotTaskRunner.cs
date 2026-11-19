@@ -4,11 +4,37 @@ using UnityEngine;
 // Shared task contract for every body SceneVision can command (ground robot, drone, ...).
 public abstract class RobotTaskRunner : MonoBehaviour
 {
+    public enum MilestoneKind
+    {
+        MovementStarted, SourceApproached, SourceGrasped, PlacementStarted, ObjectReleased,
+        WaitingForCorrection, Completed, Failed
+    }
+
+    public readonly struct TaskMilestone
+    {
+        public readonly MilestoneKind kind;
+        public readonly Transform source, destination;
+        // Monotonic real time: unaffected by timeScale or wall-clock adjustments.
+        public readonly double timeSeconds;
+
+        public TaskMilestone(MilestoneKind kind, Transform source, Transform destination, double timeSeconds)
+        {
+            this.kind = kind;
+            this.source = source;
+            this.destination = destination;
+            this.timeSeconds = timeSeconds;
+        }
+    }
+
     public Transform player;
 
     public abstract bool IsBusy { get; }
     public string LastTaskError { get; protected set; } = string.Empty;
     public event Action<string> TaskStatusChanged;
+    public event Action<TaskMilestone> TaskMilestoneReached;
+    public virtual Transform CurrentSource => null;
+    public virtual Transform CurrentDestination => null;
+    public virtual string CurrentPhase => IsBusy ? "Working" : "Waiting";
 
     public abstract bool TryStartTask(Transform target, Transform place, Vector3 surfacePoint);
     public abstract void CancelTask(string reason = "Task cancelled.");
@@ -16,11 +42,6 @@ public abstract class RobotTaskRunner : MonoBehaviour
     // Temporary eye contact during clarification questions.
     public virtual void SetHeadAttentionTarget(Transform target) { }
     public virtual void ClearHeadAttentionTarget(Transform target) { }
-
-    // Pointing at a candidate without picking it up, to ask "is it this one?". Not a task: IsBusy stays false.
-    public virtual bool TryShowTarget(Transform target) => false;
-    public virtual bool IsShowingTarget => false;
-    public virtual void StopShowing() { }
 
     // A running task the user stopped (e.g. by staring at the robot) waits here until resumed or cancelled.
     public event Action CorrectionRequested;
@@ -41,6 +62,21 @@ public abstract class RobotTaskRunner : MonoBehaviour
     // The running task's object is in the claw / has been put down.
     public virtual bool HoldsObject => false;
     public virtual bool HasLetGo => false;
+
+    // An optional, one-task study gate. It holds the first wrong toy after a normal grasp without triggering
+    // the condition's listening pause, turning to the user, or acknowledgement. Only an accepted correction releases it.
+    public virtual bool IsWaitingForPredefinedCorrection => false;
+    public virtual bool IsPredefinedCorrectionHoldActive => false;
+    public virtual void ConfigureCorrectionHold(Transform firstSource) { }
+    public virtual void ReleaseCorrectionHold() { }
+    public virtual void ClearCorrectionHold() { }
+
+    protected void ReportMilestone(MilestoneKind kind, Transform source, Transform destination)
+    {
+        var milestone = new TaskMilestone(kind, source, destination, Time.realtimeSinceStartupAsDouble);
+        try { TaskMilestoneReached?.Invoke(milestone); }
+        catch (Exception exception) { Debug.LogWarning("Robot milestone: " + exception.Message, this); }
+    }
 
     protected void Report(string status)
     {

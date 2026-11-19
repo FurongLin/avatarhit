@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Post-experiment questionnaire</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.55 system-ui, "Segoe UI", sans-serif; color: #172e42; background: #f1f5f9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 40px 16px; }
+    main { max-width: 770px; margin: auto; padding: clamp(22px, 5vw, 44px); border: 1px solid #d7e1eb; border-radius: 16px; background: white; }
+    h1 { margin: 0 0 12px; font-size: clamp(26px, 5vw, 34px); line-height: 1.2; }
+    p { margin: 0; }
+    .intro, .translation, .help { color: #4a6276; }
+    .help { font-size: 14px; }
+    .session { margin: 24px 0 28px; padding: 18px; background: #f0f5f9; border-radius: 10px; }
+    .lookup { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; margin-top: 6px; }
+    .lookup input { flex: 1 1 185px; min-width: 0; }
+    #session-status { margin-top: 8px; }
+    .session-select { margin-top: 12px; }
+    .session-select select { display: block; width: 100%; margin-top: 5px; }
+    label { display: block; font-weight: 650; }
+    .translation { display: block; margin-top: 4px; font-size: 15px; font-weight: 400; }
+    .question { margin-bottom: 24px; }
+    input, select, textarea, button { font: inherit; }
+    input, select, textarea { padding: 9px 12px; border: 1px solid #91a6b9; border-radius: 8px; color: inherit; background: white; }
+    textarea { display: block; width: 100%; min-height: 108px; resize: vertical; margin: 8px 0 0; }
+    :is(input, select, textarea, button):focus-visible { outline: 3px solid #82b7df; outline-offset: 2px; }
+    button { padding: 9px 16px; border: 0; border-radius: 8px; color: white; background: #175888; font-weight: 650; cursor: pointer; }
+    button:hover { background: #114469; }
+    button:disabled { background: #6b7c89; cursor: default; }
+    #lookup { color: #174569; background: #dbe8f1; }
+    #lookup:hover { background: #cbdfef; }
+    #lookup:disabled { color: #536677; background: #e2e9ee; }
+    #submit, #new-response { margin-top: 12px; }
+    .message { margin-top: 12px; padding: 10px 12px; background: #edf3f8; border-radius: 8px; }
+    .message:empty { display: none; }
+    .error { color: #8e2f21; }
+    .message.error { background: #fff0eb; }
+    .success { color: #235b3b; background: #e9f6ed; overflow-wrap: anywhere; }
+    @media (max-width: 520px) { body { padding: 16px 8px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Post-experiment questionnaire</h1>
+    <p class="intro">Think about the three conditions you experienced. Enter your participant number and answer all five questions.</p>
+    <p class="message" id="launcher-help">To save answers, open this questionnaire with <strong>Start-StudyQuestionnaire.cmd</strong> in the project folder.</p>
+    <form id="questionnaire">
+      <div class="session">
+        <label for="participant">Participant number</label>
+        <div class="lookup">
+          <input id="participant" name="participant" type="text" maxlength="11" placeholder="e.g. 7 or P07" autocomplete="off" required>
+          <button id="lookup" type="button" disabled>Find session</button>
+        </div>
+        <p class="help" id="session-status" role="status"></p>
+        <div class="session-select" id="session-controls" hidden>
+          <label for="session">Experiment session</label>
+          <select id="session" name="session" required></select>
+        </div>
+      </div>
+      <div class="question">
+        <label for="Q1">Q1. Which condition did you prefer the most, and why?
+          <span class="translation" lang="zh-Hans">你最喜欢哪个条件？为什么？</span>
+        </label>
+        <textarea id="Q1" name="Q1" maxlength="4000" autocomplete="off" required></textarea>
+      </div>
+      <div class="question">
+        <label for="Q2">Q2. Which condition did you prefer the least, and why?
+          <span class="translation" lang="zh-Hans">你最不喜欢哪个条件？为什么？</span>
+        </label>
+        <textarea id="Q2" name="Q2" maxlength="4000" autocomplete="off" required></textarea>
+      </div>
+      <div class="question">
+        <label for="Q3">Q3. How did you feel about interacting with the drone across the three conditions?
+          <span class="translation" lang="zh-Hans">在三个条件中，你对与无人机交互的整体感受如何？</span>
+        </label>
+        <textarea id="Q3" name="Q3" maxlength="4000" autocomplete="off" required></textarea>
+      </div>
+      <div class="question">
+        <label for="Q4">Q4. Did you feel that you had enough control over the drone's actions? Why or why not?
+          <span class="translation" lang="zh-Hans">你觉得自己是否能够充分控制无人机的行为？为什么？</span>
+        </label>
+        <textarea id="Q4" name="Q4" maxlength="4000" autocomplete="off" required></textarea>
+      </div>
+      <div class="question">
+        <label for="Q5">Q5. Was there anything frustrating, confusing, or particularly helpful during the interaction?
+          <span class="translation" lang="zh-Hans">交互过程中有没有什么让你感到困惑、沮丧或者特别有帮助的地方？</span>
+        </label>
+        <textarea id="Q5" name="Q5" maxlength="4000" autocomplete="off" required></textarea>
+      </div>
+      <p class="help">Up to 4,000 characters per answer. Please do not include names or other personal details.</p>
+      <button id="submit" type="submit" disabled>Submit</button>
+      <p class="message" id="submit-status" role="status"></p>
+      <button id="new-response" type="button" hidden>Start another questionnaire</button>
+    </form>
+  </main>
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      const form = $('questionnaire'), participant = $('participant'), lookup = $('lookup');
+      const sessions = $('session'), sessionControls = $('session-controls'), sessionStatus = $('session-status');
+      const submit = $('submit'), submitStatus = $('submit-status'), another = $('new-response');
+      const answers = Array.from(form.querySelectorAll('textarea'));
+      const token = new URLSearchParams(location.search).get('token');
+      const connected = location.protocol === 'http:' && location.hostname === '127.0.0.1' && !!token;
+      let matchedParticipant = '', looking = false, saving = false, saved = false, startedAt = '';
+
+      $('launcher-help').hidden = connected;
+      const endpoint = (path, params = {}) => path + '?' + new URLSearchParams({ token, ...params });
+      function show(element, message, kind = '') {
+        element.textContent = message;
+        element.classList.toggle('error', kind === 'error');
+        element.classList.toggle('success', kind === 'success');
+      }
+      function update() {
+        lookup.disabled = !connected || looking || saving || saved || !participant.value.trim();
+        submit.disabled = !connected || looking || saving || saved || !matchedParticipant || !sessions.value ||
+          !answers.every(answer => answer.value.trim() && answer.value.length <= answer.maxLength);
+        participant.readOnly = saving || saved;
+        sessions.disabled = saving || saved || sessionControls.hidden;
+        answers.forEach(answer => { answer.readOnly = saving || saved; });
+      }
+      function clearSessions() {
+        matchedParticipant = '';
+        sessionControls.hidden = true;
+        sessions.replaceChildren();
+        show(sessionStatus, '');
+      }
+      async function request(path, options) {
+        const response = await fetch(path, { cache: 'no-store', credentials: 'omit', ...options });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'The request could not be completed.');
+        return result;
+      }
+      function sessionLabel(session) {
+        const date = new Date(session.completed_utc);
+        return session.session_id + (Number.isNaN(date.getTime()) ? '' : ' · ' + date.toLocaleString()) +
+          (session.submitted ? ' · Already submitted' : '');
+      }
+      participant.addEventListener('input', () => {
+        clearSessions();
+        show(submitStatus, '');
+        update();
+      });
+      participant.addEventListener('keydown', event => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        if (!lookup.disabled) lookup.click();
+      });
+      lookup.addEventListener('click', async () => {
+        const entered = participant.value.trim();
+        clearSessions();
+        show(submitStatus, '');
+        show(sessionStatus, 'Looking for completed sessions…');
+        looking = true;
+        update();
+        try {
+          const result = await request(endpoint('/sessions', { participant: entered }));
+          if (participant.value.trim() !== entered) return;
+          matchedParticipant = result.participant;
+          if (!result.sessions.length) {
+            show(sessionStatus, 'No completed experiment with a saved comparison was found for ' + matchedParticipant + '.', 'error');
+            return;
+          }
+          sessions.add(new Option('Select the matching session', ''));
+          for (const session of result.sessions) {
+            const option = new Option(sessionLabel(session), session.session_id);
+            option.disabled = session.submitted;
+            sessions.add(option);
+          }
+          sessionControls.hidden = false;
+          if (result.sessions.length === 1 && !result.sessions[0].submitted)
+            sessions.value = result.sessions[0].session_id;
+          show(sessionStatus, result.sessions.every(session => session.submitted) ? 'All matching sessions already have a written questionnaire.'
+            : result.sessions.length === 1 ? 'Session found for ' + matchedParticipant + '.'
+            : 'Several sessions match ' + matchedParticipant + '. Select the session you are answering for.');
+        } catch (error) {
+          if (participant.value.trim() === entered)
+            show(sessionStatus, error instanceof TypeError ? 'Could not reach the launcher. Keep its window open and try again.' : error.message, 'error');
+        } finally {
+          looking = false;
+          update();
+        }
+      });
+      form.addEventListener('input', () => { if (!startedAt) startedAt = new Date().toISOString(); update(); });
+      sessions.addEventListener('change', update);
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (submit.disabled || !form.reportValidity()) return;
+        saving = true;
+        show(submitStatus, 'Saving your answers…');
+        update();
+        try {
+          const result = await request(endpoint('/submit'), {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ participant: matchedParticipant, session_id: sessions.value, started_utc: startedAt,
+              answers: Object.fromEntries(answers.map(answer => [answer.name, answer.value])) })
+          });
+          saved = true;
+          show(submitStatus, 'Your answers are saved in ' + result.path + '. ' +
+            (result.dashboard_updated ? 'Refresh the analysis dashboard to see them.' : 'The dashboard will show them after the report is generated again.'), 'success');
+          another.hidden = false;
+        } catch (error) {
+          show(submitStatus, error instanceof TypeError ? 'Could not reach the launcher. Keep the answers here and try again.' : error.message, 'error');
+        } finally {
+          saving = false;
+          update();
+        }
+      });
+      another.addEventListener('click', () => {
+        form.reset();
+        saved = false;
+        startedAt = '';
+        clearSessions();
+        show(submitStatus, '');
+        another.hidden = true;
+        update();
+        participant.focus();
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>

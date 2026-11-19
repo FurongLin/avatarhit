@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 2,
+  "sceneName": "1",
+  "trials": [
+    {
+      "trialId": "X01",
+      "taskSetId": "X",
+      "toyCategory": "Teddy",
+      "instruction": "Move the highlighted teddy bear into box 11.",
+      "targetToyPath": "KidsRoom (1)/Toys/Teddy (10)",
+      "destinationBoxPath": "Grid_Unit_11"
+    },
+    {
+      "trialId": "X02",
+      "taskSetId": "X",
+      "toyCategory": "Car",
+      "instruction": "Move the highlighted car into box 1.",
+      "targetToyPath": "KidsRoom (1)/Toys/Car (3)",
+      "destinationBoxPath": "Grid_Unit_01"
+    },
+    {
+      "trialId": "X03",
+      "taskSetId": "X",
+      "toyCategory": "Flashlight",
+      "instruction": "Move the highlighted flashlight into box 5.",
+      "targetToyPath": "KidsRoom (1)/Toys/Flashlight (11)",
+      "destinationBoxPath": "Grid_Unit_05"
+    },
+    {
+      "trialId": "X04",
+      "taskSetId": "X",
+      "toyCategory": "Robot",
+      "instruction": "Move the highlighted toy robot into box 7.",
+      "targetToyPath": "KidsRoom (1)/Toys/Robot (12)",
+      "destinationBoxPath": "Grid_Unit_07"
+    },
+    {
+      "trialId": "X05",
+      "taskSetId": "X",
+      "toyCategory": "Duck",
+      "instruction": "Move the highlighted duck into box 4.",
+      "targetToyPath": "KidsRoom (1)/Toys/Duck (8)",
+      "destinationBoxPath": "Grid_Unit_04"
+    },
+    {
+      "trialId": "Y01",
+      "taskSetId": "Y",
+      "toyCategory": "Robot",
+      "instruction": "Move the highlighted toy robot into box 12.",
+      "targetToyPath": "KidsRoom (1)/Toys/Robot (1)",
+      "destinationBoxPath": "Grid_Unit_12"
+    },
+    {
+      "trialId": "Y02",
+      "taskSetId": "Y",
+      "toyCategory": "Flashlight",
+      "instruction": "Move the highlighted flashlight into box 9.",
+      "targetToyPath": "KidsRoom (1)/Toys/Flashlight (3)",
+      "destinationBoxPath": "Grid_Unit_09"
+    },
+    {
+      "trialId": "Y03",
+      "taskSetId": "Y",
+      "toyCategory": "Duck",
+      "instruction": "Move the highlighted duck into box 2.",
+      "targetToyPath": "KidsRoom (1)/Toys/Duck (12)",
+      "destinationBoxPath": "Grid_Unit_02"
+    },
+    {
+      "trialId": "Y04",
+      "taskSetId": "Y",
+      "toyCategory": "Teddy",
+      "instruction": "Move the highlighted teddy bear into box 10.",
+      "targetToyPath": "KidsRoom (1)/Toys/Teddy (11)",
+      "destinationBoxPath": "Grid_Unit_10"
+    },
+    {
+      "trialId": "Y05",
+      "taskSetId": "Y",
+      "toyCategory": "Car",
+      "instruction": "Move the highlighted car into box 3.",
+      "targetToyPath": "KidsRoom (1)/Toys/Car (9)",
+      "destinationBoxPath": "Grid_Unit_03"
+    },
+    {
+      "trialId": "Z01",
+      "taskSetId": "Z",
+      "toyCategory": "Duck",
+      "instruction": "Move the highlighted duck into box 6.",
+      "targetToyPath": "KidsRoom (1)/Toys/Duck (9)",
+      "destinationBoxPath": "Grid_Unit_06"
+    },
+    {
+      "trialId": "Z02",
+      "taskSetId": "Z",
+      "toyCategory": "Teddy",
+      "instruction": "Move the highlighted teddy bear into box 2.",
+      "targetToyPath": "KidsRoom (1)/Toys/Teddy (4)",
+      "destinationBoxPath": "Grid_Unit_02"
+    },
+    {
+      "trialId": "Z03",
+      "taskSetId": "Z",
+      "toyCategory": "Robot",
+      "instruction": "Move the highlighted toy robot into box 8.",
+      "targetToyPath": "KidsRoom (1)/Toys/Robot (2)",
+      "destinationBoxPath": "Grid_Unit_08"
+    },
+    {
+      "trialId": "Z04",
+      "taskSetId": "Z",
+      "toyCategory": "Car",
+      "instruction": "Move the highlighted car into box 11.",
+      "targetToyPath": "KidsRoom (1)/Toys/Car (17)",
+      "destinationBoxPath": "Grid_Unit_11"
+    },
+    {
+      "trialId": "Z05",
+      "taskSetId": "Z",
+      "toyCategory": "Flashlight",
+      "instruction": "Move the highlighted flashlight into box 10.",
+      "targetToyPath": "KidsRoom (1)/Toys/Flashlight (1)",
+      "destinationBoxPath": "Grid_Unit_10"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Text.RegularExpressions;
+using Newtonsoft.Json;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -11,7 +12,7 @@ using Meta.WitAi.Data;
 using Meta.WitAi.Dictation;
 using Meta.WitAi.Requests;
 
-public class VoiceManager : MonoBehaviour
+public partial class VoiceManager : MonoBehaviour
 {
     public AppDictationExperience dictation;
     public SceneVision sceneVision;
@@ -128,6 +129,11 @@ public class VoiceManager : MonoBehaviour
     private string pendingPartialTranscription = string.Empty;
     private bool awaitingFinalTranscription;
     private bool speechContextCaptured;
+    private SceneVision.SpokenView spokenView;
+    private bool previousSpeechPendingAtPress;
+    private string speechTrialTraceId = string.Empty, discardedSpeechTrialTraceId = string.Empty;
+    private string discardedSpeechDisposition = "discarded-before-clarification";
+    private bool speechTraceOriginCaptured;
     private bool speechBeganDuringClarification;
     // The sentence being spoken stopped the drone as it began ("stop, ..."): its final text is what follows the stop.
     private bool stoppedWhileSpeaking;
@@ -159,7 +165,8 @@ public class VoiceManager : MonoBehaviour
     // A questionnaire owns the triggers and keyboard until its submit press has been released.
     private bool questionnaireInputPaused, typingBeforeQuestionnaire;
     private bool QuestionnaireInputBlocked =>
-        (study != null && study.isActiveAndEnabled && study.QuestionnaireActive) || questionnaireInputPaused;
+        microphoneCheckActive || (study != null && study.isActiveAndEnabled &&
+            (study.QuestionnaireActive || study.ParticipantSetupActive || study.MicrophoneCheckActive)) || questionnaireInputPaused;
 
     private void Awake()
     {
@@ -175,6 +182,8 @@ public class VoiceManager : MonoBehaviour
         {
             OVRManager.HMDMounted -= OnHeadsetPutOn;
             OVRManager.HMDMounted += OnHeadsetPutOn;
+            OVRManager.HMDUnmounted -= OnMicrophoneCheckHeadsetRemoved;
+            OVRManager.HMDUnmounted += OnMicrophoneCheckHeadsetRemoved;
             CreateVoiceUI();
             activeInput = commandInput;
             // The drone's hints say how to talk.
@@ -230,9 +239,6 @@ public class VoiceManager : MonoBehaviour
     private bool MicrophoneAlwaysOpen => holdToTalk && speechEngine == SpeechEngine.Whisper && Strategies != null &&
         Strategies.microphoneAlwaysOpen;
 
-    // The study's strategy: the view is captured when the trigger is let go, for the command those words become.
-    private bool CaptureViewOnRelease => Strategies != null && Strategies.captureViewOnRelease;
-
     // This object's UserStudy, else the scene's; with add, a new one when there is none.
     private UserStudy FindStudy(bool add)
     {
@@ -268,6 +274,8 @@ public class VoiceManager : MonoBehaviour
     // once the headset is awake (the study's strategy Reopen Microphone When Put On; on without a study).
     private void OnHeadsetPutOn()
     {
+        if (microphoneCheckActive)
+            InvalidateMicrophoneCheck("The headset was put on. Test the microphone again after it wakes.");
         if (Strategies == null || Strategies.reopenMicrophoneWhenPutOn)
             ScheduleMicrophoneReopen("headset put on", 1.5f);
     }
@@ -281,7 +289,7 @@ public class VoiceManager : MonoBehaviour
     // Not while a trigger is held: that would cut the words being said.
     private void UpdateMicrophoneReopen()
     {
-        if (reopenMicrophoneAt < 0f || Time.realtimeSinceStartup < reopenMicrophoneAt || talkHeld)
+        if (reopenMicrophoneAt < 0f || Time.realtimeSinceStartup < reopenMicrophoneAt || talkHeld || MicrophoneCheckRecording)
             return;
         reopenMicrophoneAt = -1f;
         if (speechEngine != SpeechEngine.Whisper || whisper == null || !whisper.isActiveAndEnabled || !whisper.IsListening)
@@ -326,6 +334,31 @@ public class VoiceManager : MonoBehaviour
     {
         commandInput = input;
         Debug.Log("[VoiceManager] Command input: " + input);
+    }
+
+    // Study page boundaries discard the previous utterance without reopening the microphone.
+    // Use after completing/aborting the robot task; an active stopped task must not resume here.
+    public void DiscardStudySpeech()
+    {
+        CancelPendingSpeech("discarded-before-study-context-change");
+        stoppedWhileSpeaking = false;
+        previousSpeechPendingAtPress = false;
+        triggerUntil = -1f;
+        talkHeld = talkRefused = false;
+        talkControllers = OVRInput.Controller.None;
+        StopBuzz();
+        if (whisper != null)
+            whisper.Talking = false;
+        if (sceneVision != null)
+        {
+            sceneVision.UserSpeaking = false;
+            RobotTaskRunner robot = sceneVision.robotMove;
+            if (robot == null || (!robot.IsBusy && !robot.IsAwaitingCorrection))
+                sceneVision.NoteTalkReleased(false);
+        }
+        // The trigger that pressed a page button stays unavailable for speech until released.
+        microphoneRecoveryNeedsRelease = true;
+        CloseTyping();
     }
 
     private void Log(string kind, string detail)
@@ -439,9 +472,11 @@ public class VoiceManager : MonoBehaviour
         whisper.SpeechStarted -= OnWhisperSpeechStarted;
         whisper.Transcribed -= OnWhisperTranscribed;
         whisper.PartialTranscribed -= OnWhisperPartial;
+        whisper.CaptureRestarting -= OnMicrophoneCaptureRestarting;
         whisper.SpeechStarted += OnWhisperSpeechStarted;
         whisper.Transcribed += OnWhisperTranscribed;
         whisper.PartialTranscribed += OnWhisperPartial;
+        whisper.CaptureRestarting += OnMicrophoneCaptureRestarting;
         stoppedWhileSpeaking = false;
         CancelPendingSpeech();
         whisperSegmentsInFlight = whisperSegmentsToDiscard = 0;
@@ -455,9 +490,15 @@ public class VoiceManager : MonoBehaviour
 
     private void OnWhisperSpeechStarted()
     {
+        if (HandleMicrophoneCheckSpeechStarted()) return;
         whisperSegmentsInFlight++;
         if (QuestionnaireInputBlocked)
         {
+            if (whisperSegmentsToDiscard == 0)
+            {
+                discardedSpeechTrialTraceId = InputTrialTraceId;
+                discardedSpeechDisposition = "ignored-panel-input";
+            }
             whisperSegmentsToDiscard++;
             return;
         }
@@ -471,6 +512,7 @@ public class VoiceManager : MonoBehaviour
     // stops the drone at once, instead of after the whole sentence is transcribed (seconds later).
     private void OnWhisperPartial(string text)
     {
+        if (HandleMicrophoneCheckPartial(text)) return;
         if (!ready || !isActiveAndEnabled || whisperSegmentsToDiscard > 0 || QuestionnaireInputBlocked)
             return;
         text = text.Trim();
@@ -479,24 +521,49 @@ public class VoiceManager : MonoBehaviour
             return;
         stoppedWhileSpeaking = true;
         int discard = whisperSegmentsToDiscard;
-        ForwardCommand("stop", "Voice stop (heard while speaking: \"" + text + "\")");
-        // The stop's question drops speech begun before it; this sentence may go on to say what to change, so keep it.
-        whisperSegmentsToDiscard = discard;
+        string originTrialTraceId = speechTrialTraceId;
+        bool originCaptured = speechTraceOriginCaptured;
+        SceneVision.SpokenView correctionView = TakeSpokenView();
+        try
+        {
+            ForwardCommand("stop", "Voice stop (heard while speaking: \"" + text + "\")", false, text,
+                originTrialTraceId, synthetic: true);
+            // The stop's question drops earlier speech; this sentence may go on to say what to change.
+            whisperSegmentsToDiscard = discard;
+            speechTrialTraceId = originTrialTraceId;
+            speechTraceOriginCaptured = originCaptured;
+            if (ready && isActiveAndEnabled && !QuestionnaireInputBlocked)
+            {
+                spokenView = correctionView;
+                correctionView = null;
+            }
+        }
+        finally
+        {
+            correctionView?.Dispose();
+        }
         SetCommandText("Hearing: " + text);
     }
 
     // Whisper returns a whole utterance at once; treat it like Wit's final transcription.
     private void OnWhisperTranscribed(string text)
     {
+        if (HandleMicrophoneCheckFinal(text)) return;
         whisperSegmentsInFlight = Mathf.Max(0, whisperSegmentsInFlight - 1);
         if (whisperSegmentsToDiscard > 0)
         {
             // Speech that began before a clarification question must not become its answer.
             whisperSegmentsToDiscard--;
+            if (!string.IsNullOrWhiteSpace(text))
+                RecordUserInput(text, string.Empty, "Whisper final segment", true,
+                    discardedSpeechDisposition, discardedSpeechTrialTraceId, textKind: "discarded-final-segment");
+            if (whisperSegmentsToDiscard == 0) discardedSpeechTrialTraceId = string.Empty;
             return;
         }
         if (QuestionnaireInputBlocked)
         {
+            if (!string.IsNullOrWhiteSpace(text))
+                RecordUserInput(text, string.Empty, "Voice", true, "ignored-panel-input", speechTrialTraceId);
             ClearSpeechBuffer();
             return;
         }
@@ -530,6 +597,7 @@ public class VoiceManager : MonoBehaviour
             enabled = true;
             return;
         }
+        if (UpdateMicrophoneCheck()) return;
         if (UpdateQuestionnaireInput())
         {
             RefreshVoiceFeedback();
@@ -577,7 +645,7 @@ public class VoiceManager : MonoBehaviour
     // Keep tracking and panel rays enabled, but silently discard task speech and release the command text box.
     private bool UpdateQuestionnaireInput()
     {
-        bool questionnaire = study != null && study.isActiveAndEnabled && study.QuestionnaireActive;
+        bool questionnaire = study != null && study.isActiveAndEnabled && (study.QuestionnaireActive || study.ParticipantSetupActive);
         if (questionnaire)
         {
             if (!questionnaireInputPaused)
@@ -636,6 +704,7 @@ public class VoiceManager : MonoBehaviour
     // A short buzz answers the press, and a lighter one the release.
     private void UpdatePushToTalk()
     {
+        if (WaitForMicrophoneRecoveryRelease()) return;
         float now = Time.realtimeSinceStartup;
         Keyboard keys = Keyboard.current;
         if (whisper != null)
@@ -683,6 +752,9 @@ public class VoiceManager : MonoBehaviour
             return;
         if (talking && !talkHeld)
         {
+            TakeSpokenView()?.Dispose();
+            // Transcription can merge presses. A combined utterance cannot use one press's release frame.
+            previousSpeechPendingAtPress = SpeechInProgress;
             talkStartedAt = Time.realtimeSinceStartup;
             Buzz(held, .5f);
             SetCommandText("Listening: speak, then let go of the trigger.");
@@ -703,15 +775,16 @@ public class VoiceManager : MonoBehaviour
             // Sound again after a silent microphone: the study takes its notice down.
             if (microphoneTrouble && whisper != null && whisper.TalkPeak >= SilentMicrophoneLevel)
                 SetMicrophoneTrouble(false);
-            // What the user looks at as they finish speaking: kept, and sent with the words if they become a command
-            // for the vision model, so a head turned while Whisper transcribes changes nothing.
-            if (CaptureViewOnRelease && sceneVision != null && activeInput != CommandInput.Gesture)
-                sceneVision.HoldViewForSpeech();
+            bool speech = SpeechInProgress;
+            if (holdToTalk && (activeInput == CommandInput.Voice || activeInput == CommandInput.VoiceAndGesture) &&
+                speech && !previousSpeechPendingAtPress && whisperSegmentsToDiscard == 0 && !microphoneCheckActive &&
+                sceneVision != null && (study == null || !study.isActiveAndEnabled || study.AcceptsCommands))
+                spokenView = sceneVision.CaptureSpokenView();
             // A press too short for any sound to be recorded.
-            if (!SpeechInProgress)
+            if (!speech)
                 SetCommandText(NoWordsHeard());
             if (sceneVision != null && activeInput != CommandInput.Gesture)
-                sceneVision.NoteTalkReleased(SpeechInProgress);
+                sceneVision.NoteTalkReleased(speech);
         }
         talkHeld = talking;
         talkControllers = talking ? held : OVRInput.Controller.None;
@@ -849,12 +922,17 @@ public class VoiceManager : MonoBehaviour
     private void OnClarificationRequested(string question)
     {
         // Speech heard before the question must not become an unaddressed answer.
-        CancelPendingSpeech();
+        CancelPendingSpeech("discarded-before-clarification");
         SetVoiceStatus("Waiting for clarification - type or speak your answer");
     }
 
     private void CaptureSpeechContext()
     {
+        if (!speechTraceOriginCaptured)
+        {
+            speechTraceOriginCaptured = true;
+            speechTrialTraceId = InputTrialTraceId;
+        }
         if (speechContextCaptured) return;
         speechContextCaptured = true;
         speechBeganDuringClarification = sceneVision != null && sceneVision.AwaitsReply;
@@ -1017,15 +1095,26 @@ public class VoiceManager : MonoBehaviour
 
     private void OnFullTranscription(string text)
     {
-        if (!ready || !isActiveAndEnabled || string.IsNullOrWhiteSpace(text) || QuestionnaireInputBlocked)
+        if (microphoneCheckActive)
+        {
+            LogMicrophoneCheck("mic_check_ignored", "Non-Whisper input is not a microphone check result.", text);
             return;
+        }
+        if (!ready || !isActiveAndEnabled || string.IsNullOrWhiteSpace(text) || QuestionnaireInputBlocked)
+        {
+            if (!string.IsNullOrWhiteSpace(text))
+                RecordUserInput(text, string.Empty, "Voice", true,
+                    QuestionnaireInputBlocked ? "ignored-panel-input" : "ignored-input-inactive", speechTrialTraceId);
+            return;
+        }
         CaptureSpeechContext();
         consecutiveErrors = 0;
         text = text.Trim();
         // A new addressed command supersedes preceding background conversation.
-        string merged = TryExtractWakeCommand(text, out _) &&
-            !TryExtractWakeCommand(pendingVoiceCommand, out _)
-            ? text : MergeTranscription(pendingVoiceCommand, text);
+        bool supersedes = TryExtractWakeCommand(text, out _) && !TryExtractWakeCommand(pendingVoiceCommand, out _);
+        if (supersedes && !string.IsNullOrWhiteSpace(pendingVoiceCommand))
+            RecordPendingSpeechDiscard("superseded-by-addressed-command");
+        string merged = supersedes ? text : MergeTranscription(pendingVoiceCommand, text);
         bool changed = merged != pendingVoiceCommand || awaitingFinalTranscription;
         pendingVoiceCommand = merged;
         pendingPartialTranscription = string.Empty;
@@ -1053,6 +1142,7 @@ public class VoiceManager : MonoBehaviour
             speechEngine == SpeechEngine.Whisper ? whisperJoinDelay : commandSilenceDelay));
         if (!ready || !isActiveAndEnabled || QuestionnaireInputBlocked)
         {
+            RecordPendingSpeechDiscard(QuestionnaireInputBlocked ? "ignored-panel-input" : "ignored-input-inactive");
             ClearSpeechBuffer();
             commandFlushRoutine = null;
             yield break;
@@ -1062,6 +1152,7 @@ public class VoiceManager : MonoBehaviour
         {
             if (Time.realtimeSinceStartup - lastSpeechTextTime >= Mathf.Max(1f, requestTimeoutSeconds))
             {
+                RecordPendingSpeechDiscard("discarded-incomplete-command");
                 ClearSpeechBuffer();
                 SetCommandText("Ignored incomplete speech. " + TalkHint + ".");
                 commandFlushRoutine = null;
@@ -1071,11 +1162,14 @@ public class VoiceManager : MonoBehaviour
         }
         if (QuestionnaireInputBlocked)
         {
+            RecordPendingSpeechDiscard("ignored-panel-input");
             ClearSpeechBuffer();
             commandFlushRoutine = null;
             yield break;
         }
-        string transcription = pendingVoiceCommand.Trim();
+        string rawTranscription = pendingVoiceCommand.Trim();
+        string originTrialTraceId = speechTrialTraceId;
+        string transcription = rawTranscription;
         // The drone stopped as this sentence began: what follows "stop" is the correction, if anything ("no, not this"
         // stopped it and is the correction itself).
         if (stoppedWhileSpeaking)
@@ -1091,45 +1185,57 @@ public class VoiceManager : MonoBehaviour
         bool byTrigger = speechByTrigger || Time.realtimeSinceStartup <= triggerUntil ||
             (holdToTalk && speechEngine == SpeechEngine.Whisper);
         bool stop = sceneVision != null && sceneVision.Stoppable && SceneVision.IsStopRequest(transcription);
-        ClearSpeechBuffer();
-        commandFlushRoutine = null;
-        if (string.IsNullOrWhiteSpace(transcription))
-            yield break;
-        if (holdToTalk && !byTrigger)
+        using (SceneVision.SpokenView commandView = TakeSpokenView())
         {
-            SetCommandText("Ignored (hold a trigger while you speak): " + transcription);
-            Log("speech_ignored", transcription);
-            yield break;
-        }
-        if (!TryResolveSpokenCommand(transcription, clarificationReply || byTrigger || stop, out string command))
-        {
-            SetCommandText("Ignored (say Leon first): " + transcription);
-            // Keep what was heard, so missed wake words and split sentences can be diagnosed later.
-            Debug.Log("[VoiceManager] Speech ignored: no addressed Leon wake word. Heard: \"" + transcription + "\"");
-            Log("speech_ignored", transcription);
-            yield break;
-        }
-        if (string.IsNullOrWhiteSpace(command))
-        {
-            if (holdToTalk)
+            ClearSpeechBuffer();
+            commandFlushRoutine = null;
+            if (string.IsNullOrWhiteSpace(transcription))
             {
-                SetCommandText("Heard only the name: hold a trigger and say the command.");
+                if (!string.IsNullOrWhiteSpace(rawTranscription))
+                    RecordUserInput(rawTranscription, string.Empty, "Voice", true,
+                        "handled-by-partial-stop", originTrialTraceId);
+                yield break;
+            }
+            if (holdToTalk && !byTrigger)
+            {
+                RecordUserInput(rawTranscription, string.Empty, "Voice", true, "ignored-requires-trigger", originTrialTraceId);
+                SetCommandText("Ignored (hold a trigger while you speak): " + transcription);
                 Log("speech_ignored", transcription);
                 yield break;
             }
-            // The name on its own, as people call a voice assistant and wait: listen for the command that follows,
-            // and the drone shows that it heard.
-            OpenListening("Leon");
-            if (sceneVision != null)
-                sceneVision.AnswerName(triggerListenSeconds);
-            yield break;
+            if (!TryResolveSpokenCommand(transcription, clarificationReply || byTrigger || stop, out string command))
+            {
+                RecordUserInput(rawTranscription, string.Empty, "Voice", true, "ignored-missing-wake-word", originTrialTraceId);
+                SetCommandText("Ignored (say Leon first): " + transcription);
+                // Keep what was heard, so missed wake words and split sentences can be diagnosed later.
+                Debug.Log("[VoiceManager] Speech ignored: no addressed Leon wake word. Heard: \"" + transcription + "\"");
+                Log("speech_ignored", transcription);
+                yield break;
+            }
+            if (string.IsNullOrWhiteSpace(command))
+            {
+                RecordUserInput(rawTranscription, string.Empty, "Voice", true,
+                    holdToTalk ? "ignored-name-only" : "wake-only", originTrialTraceId);
+                if (holdToTalk)
+                {
+                    SetCommandText("Heard only the name: hold a trigger and say the command.");
+                    Log("speech_ignored", transcription);
+                    yield break;
+                }
+                // The name on its own, as people call a voice assistant and wait: listen for the command that follows,
+                // and the drone shows that it heard.
+                OpenListening("Leon");
+                if (sceneVision != null)
+                    sceneVision.AnswerName(triggerListenSeconds);
+                yield break;
+            }
+            if (byTrigger)
+                triggerUntil = -1f;
+            ForwardCommand(command, stop ? "Voice stop" : clarificationReply ? "Voice clarification"
+                : holdToTalk ? "Voice (trigger held)"
+                : byTrigger && !TryExtractWakeCommand(transcription, out _) ? "Voice (after " + listenReason + ")" : "Voice (Leon)",
+                true, rawTranscription, originTrialTraceId, releaseView: commandView);
         }
-        if (byTrigger)
-            triggerUntil = -1f;
-        ForwardCommand(command, stop ? "Voice stop" : clarificationReply ? "Voice clarification"
-            : holdToTalk ? "Voice (trigger held)"
-            : byTrigger && !TryExtractWakeCommand(transcription, out _) ? "Voice (after " + listenReason + ")" : "Voice (Leon)",
-            true);
     }
 
     // The words after the name; withoutName (a reply, the trigger, or "stop"): all the words when the name is missing.
@@ -1189,18 +1295,46 @@ public class VoiceManager : MonoBehaviour
             System.StringComparison.OrdinalIgnoreCase);
     }
 
+    private SceneVision.SpokenView TakeSpokenView()
+    {
+        SceneVision.SpokenView view = spokenView;
+        spokenView = null;
+        return view;
+    }
+
     private void ClearSpeechBuffer()
     {
         pendingVoiceCommand = string.Empty;
         pendingPartialTranscription = string.Empty;
         awaitingFinalTranscription = false;
         speechContextCaptured = false;
+        TakeSpokenView()?.Dispose();
+        speechTraceOriginCaptured = false;
+        speechTrialTraceId = string.Empty;
         speechBeganDuringClarification = false;
         speechByTrigger = false;
     }
 
-    private void CancelPendingSpeech()
+    private void RecordPendingSpeechDiscard(string disposition)
     {
+        if (!string.IsNullOrWhiteSpace(pendingVoiceCommand))
+        {
+            if (microphoneCheckActive)
+                LogMicrophoneCheck("mic_check_discarded", disposition, pendingVoiceCommand);
+            else
+                RecordUserInput(pendingVoiceCommand, string.Empty, "Voice", true, disposition,
+                    speechTrialTraceId, textKind: "discarded-final-buffer");
+        }
+    }
+
+    private void CancelPendingSpeech(string disposition = "discarded-before-context-change")
+    {
+        RecordPendingSpeechDiscard(disposition);
+        if (whisperSegmentsInFlight > 0)
+        {
+            discardedSpeechTrialTraceId = speechTrialTraceId;
+            discardedSpeechDisposition = disposition;
+        }
         if (commandFlushRoutine != null)
             StopCoroutine(commandFlushRoutine);
         commandFlushRoutine = null;
@@ -1281,15 +1415,25 @@ public class VoiceManager : MonoBehaviour
     }
 
     // spoken: the words of a whole utterance, which may go to the vision model with the view held at its release.
-    private void ForwardCommand(string text, string source, bool spoken = false)
+    private void ForwardCommand(string text, string source, bool spoken = false, string originalText = null,
+        string originTrialTraceId = null, bool synthetic = false, SceneVision.SpokenView releaseView = null)
     {
-        if (QuestionnaireInputBlocked)
+        if (microphoneCheckActive)
+        {
+            LogMicrophoneCheck("mic_check_ignored", "Typed and simulated inputs cannot execute a task during the check.", originalText ?? text);
             return;
+        }
+        if (QuestionnaireInputBlocked)
+        {
+            RecordUserInput(originalText ?? text, text, source, spoken, "ignored-panel-input", originTrialTraceId, synthetic);
+            return;
+        }
         if (registeredSceneVision != sceneVision)
             RegisterTaskFeedback();
         // In the study, commands count only while the participant is on one, not on a panel between them.
         if (study != null && study.isActiveAndEnabled && !study.AcceptsCommands)
         {
+            RecordUserInput(originalText ?? text, text, source, spoken, "ignored-outside-trial", originTrialTraceId, synthetic);
             SetCommandText("Not now (finish the panel first): " + text);
             Debug.Log("[VoiceManager] Ignored outside a study command. " + source + ": " + text);
             Log("not_now", source + ": " + text);
@@ -1297,14 +1441,39 @@ public class VoiceManager : MonoBehaviour
         }
         SetCommandText(source + ": " + text);
         Debug.Log("[VoiceManager] " + source + ": " + text);
+        string inputId = RecordUserInput(originalText ?? text, text, source, spoken,
+            sceneVision != null ? "submitted" : "rejected-no-scene-vision", originTrialTraceId, synthetic);
         Log("command", source + ": " + text);
         if (sceneVision != null)
-            sceneVision.FindObject(text, spoken);
+            sceneVision.ReceiveUserInput(text, spoken, inputId, releaseView);
         else
         {
             SetTaskFeedback("Task cannot start: SceneVision is not assigned.\nObject: unresolved\nDestination: unresolved");
             Debug.LogError("[VoiceManager] SceneVision is not assigned.");
         }
+    }
+
+    string InputTrialTraceId => study != null ? study.CurrentTrialTraceId
+        : strategies != null ? strategies.CurrentTrialTraceId : string.Empty;
+
+    // One authoritative record for each final merged utterance / typed command. Diagnostic command/corrected events
+    // may repeat the wording, but never create another user_input. Partial-derived stops are separate input signals.
+    string RecordUserInput(string text, string command, string source, bool spoken, string disposition,
+        string originTrialTraceId = null, bool synthetic = false, string textKind = "final-utterance")
+    {
+        string id = "input-" + System.Guid.NewGuid().ToString("N");
+        string receivedTrial = InputTrialTraceId;
+        string modality = synthetic ? "speech-partial-signal" : spoken ? "speech"
+            : source != null && source.StartsWith("Keyboard", System.StringComparison.Ordinal) ? "keyboard"
+            : source == "Space simulation" ? "simulation" : "other";
+        Log(synthetic ? "input_signal" : "user_input", JsonConvert.SerializeObject(new
+        {
+            input_id = id, text = text ?? string.Empty, command = command ?? string.Empty,
+            source = modality, source_detail = source ?? string.Empty, spoken = spoken || synthetic, synthetic,
+            disposition, text_kind = synthetic ? "partial-derived-signal" : textKind,
+            trial_trace_id = originTrialTraceId ?? receivedTrial, received_trial_trace_id = receivedTrial
+        }));
+        return id;
     }
 
     private void UpdateKeyboardEntry()
@@ -1387,7 +1556,8 @@ public class VoiceManager : MonoBehaviour
 
     private void SubmitTyping()
     {
-        string text = typedText.Trim();
+        string originalText = typedText;
+        string text = originalText.Trim();
         bool clarifying = sceneVision != null && sceneVision.IsAwaitingClarification;
         // Stay open for the next command or reply; Esc frees the keys for manual flight and the Space test.
         typedText = string.Empty;
@@ -1398,7 +1568,7 @@ public class VoiceManager : MonoBehaviour
         if (wake.Success && wake.Groups[1].Value.Trim().Length > 0)
             text = wake.Groups[1].Value.Trim();
         CancelPendingSpeech();
-        ForwardCommand(text, clarifying ? "Keyboard clarification" : "Keyboard");
+        ForwardCommand(text, clarifying ? "Keyboard clarification" : "Keyboard", originalText: originalText);
     }
 
     private void RefreshInputText()
@@ -1449,7 +1619,7 @@ public class VoiceManager : MonoBehaviour
         ConfigureVoiceUI();
         if (QuestionnaireInputBlocked)
         {
-            SetVoiceStatus("Complete the questionnaire to continue");
+            SetVoiceStatus(study != null && study.ParticipantSetupActive ? "Enter the participant number to continue" : "Complete the questionnaire to continue");
             return;
         }
         if (activeInput == CommandInput.AskAtStart)
@@ -1718,7 +1888,9 @@ public class VoiceManager : MonoBehaviour
 
     private void OnDisable()
     {
+        DisableMicrophoneCheck();
         OVRManager.HMDMounted -= OnHeadsetPutOn;
+        OVRManager.HMDUnmounted -= OnMicrophoneCheckHeadsetRemoved;
         if (textKeyboard != null)
             textKeyboard.onTextInput -= OnTextInput;
         textKeyboard = null;
@@ -1753,6 +1925,7 @@ public class VoiceManager : MonoBehaviour
             whisper.SpeechStarted -= OnWhisperSpeechStarted;
             whisper.Transcribed -= OnWhisperTranscribed;
             whisper.PartialTranscribed -= OnWhisperPartial;
+            whisper.CaptureRestarting -= OnMicrophoneCaptureRestarting;
             whisper.Talking = false;
             // With the microphone always open it stays open (muted) through a switch of mode.
             if (!MicrophoneAlwaysOpen || !Application.isPlaying)

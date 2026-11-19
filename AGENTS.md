@@ -12,7 +12,7 @@
 ## 文档入口与事实核对
 
 - 先看 [项目文档索引.md](项目文档索引.md)，再按任务阅读 [PROJECT_GUIDE_CN_EN.md](PROJECT_GUIDE_CN_EN.md)、[识图策略_VLM.md](识图策略_VLM.md) 或 [实验日志字段中文说明.md](实验日志字段中文说明.md) 的相关部分。给用户阅读的中英文介绍 PDF 从 [项目介绍.md](项目介绍.md) 进入。
-- `修改记录/` 保留按日期组织的修改说明、源码快照、补丁和验证结果，入口为 [修改记录/README.md](修改记录/README.md)。新增修改说明和修改过程 `.log` 统一写入该目录的日期主题位置，不再散放根目录；重跑历史打包脚本前先检查其输出路径。只阅读与当前任务有关的记录；历史源码副本不是当前实现。
+- `修改记录/` 保留按日期组织的修改说明、源码快照、补丁和验证结果，入口为 [修改记录/README.md](修改记录/README.md)。需要单独归档的说明与过程日志放在该目录；重跑历史打包脚本前检查输出路径。只阅读与当前任务有关的记录；历史源码副本不是当前实现。
 - 以当前源码、主场景和相关最新修改记录核对实际行为。主指南中的旧日志目录、中文 CSV 副本、VLM 面板位置等描述已有后续变更，不能直接照搬。
 - 历史测试结论只对当时版本和测试环境有效，不代表当前改动已经通过验证。
 
@@ -30,6 +30,7 @@
 | `Assets/script/DroneMove.cs`、`RobotTaskRunner.cs`、`ClawDrone.cs` | 无人机任务执行接口、搬运、飞行、夹爪与绳索 |
 | `Assets/script/RobotGraspGeometry.cs`、`SelectAsWhole.cs` | 抓取几何与物体整体识别 |
 | `Assets/script/UserStudy.cs` | Debug/Experiment、实验条件顺序、试次、指标与 CSV |
+| `Assets/script/UserStudyTaskTrace.cs`、`StudyTaskTrace.cs`、`SceneVisionInputTrace.cs` | 每次尝试的任务、规范用户输入、模型上下文与实际执行轨迹；只观察，不向感知提供预设目标 |
 | `Assets/script/StudyUISettings.cs`、`StudyPanel.cs`、`DroneDialogUI.cs`、`VisionDebugOverlay.cs` | 实验文本、面板、无人机对话与视觉调试显示 |
 | `Assets/script/StudyDashboardReport.cs`、`Assets/Resources/StudyDashboardTemplate.txt` | 根据实验日志生成离线 HTML 报告 |
 | `Assets/Editor/` | 无人机接入、场景布局、碰撞体、实验设置及 Whisper 的编辑器工具 |
@@ -46,6 +47,7 @@
 - 必须手动启动语音服务时，从项目根目录运行 `py WhisperServer/whisper_server.py --model small.en --port 8970`。依赖包括 `numpy` 和 `faster-whisper`；先检查现有 Python 环境。
 - 视觉后端同时支持 Ollama 与 Gemini。检查 `SceneVisionModel.cs`、主场景和运行时 Study UI Settings，确认当前使用的后端、模型和服务器；不要用代码默认模型替换已保存的实验配置。
 - C# 或场景改动应检查 Unity 编译错误，再针对受影响路径验证。涉及交互时覆盖必要的初始命令、纠正、确认、取消和条件切换；涉及日志时检查实际输出及报告。
+- 每次调试先在 Edit Mode 编译并确认无编译错误，再进入 Play Mode；用户已明确要求先编译。发生崩溃 / 重开后重新确认编译状态，不能把未返回的编译请求视为成功。
 - 未发现统一的项目级测试入口。`tmp/` 和修改记录中的独立回归程序可作为线索，使用前确认其是否覆盖当前代码；不要把普通 `dotnet build` 当成 Unity 编译或 XR 验证的替代。
 - 报告验证时区分静态检查、Unity 编译、Edit Mode、Play Mode、XR Simulator 和真实 Quest。未运行的检查明确注明，模拟输入不能证明真实麦克风或手部追踪正常。
 
@@ -53,10 +55,12 @@
 
 - 纠正条件的停止时机、是否转向和是否给反馈是实验变量。修改共享逻辑时，核对是否意外改变其他条件。
 - 预设目标用于实验指标，不能泄露给目标选择流程。初始选择错误、最终正确性、模型实际命中与候选估计执行应保持可区分；缺失的正确性标签不能当作错误或零分。
+- 新日志按 `trial_uid` 区分每次尝试，以 `user_input` 保存最终转写 / 键入原文，以 `input_id` 关联后续处理；`input_signal` 不冒充用户话语。实际执行看 `selection_trace` / `selection_history_json`，最终看 `final_*`；纠正意图与放回动作不覆盖最后任务选择。旧数据不补造缺失原话或结果，详见 [TaskTrace 修改记录](修改记录/2026-11-17_TaskTrace/README.md)。
 - VLM 的方向提示、用户与机器人位姿应对应截图时刻；不能用模型返回时的新姿态解释旧截图。纠正中的描述和明确箱号应以当前用户输入及有效上下文核对。
 - 当前默认日志根目录为 `ExperimentData/`，Debug 与 Experiment 分目录保存。Editor 相对项目目录，构建版相对 `Application.persistentDataPath`；`logFolder` 可配置，旧值 `.` 和空值会映射到默认目录。
-- 每会话保存英文表头的 `*_events.csv` 和 `*_commands.csv`；共享 `header_translation.csv` 提供表头中英文对照，当前不再生成整份中文数据副本。
-- 默认报告位于 `ExperimentData/Analysis/condition_dashboard.html`。指标以 commands CSV 为准，事件时间线使用 `Analysis/.cache` 中的精简缓存，避免为报告反复扫描高频位姿事件。报告生成异常不能阻止原始 CSV 保存。
+- 每会话保存英文表头的 `*_events.csv` 和 `*_commands.csv`，CSV 为数据依据；同名 `.xlsx` 阅读版仅按标题设置列宽，正文不参与撑宽。试次表在汇总后后台更新，事件表在会话完成 / 退出 / 关闭时后台导出；Excel 异常不得影响 CSV。表头对照只保留 `events_header_translation.xlsx` / `commands_header_translation.xlsx` 两份横向中英标题表，旧版对照 CSV 不再生成；问卷字段说明见主文档，不生成整份中文数据副本。
+- 事件日志以任务、纠正、确认、失败和问卷为核心；普通状态每 2 秒采样且不带全场景玩具 JSON，玩具快照仅在任务起止、失败或布局快照事件记录视锥内可搬玩具根及当前任务目标。视锥内不等于无遮挡。80 MB 后停止状态 / 玩具快照，90 MB 后停止指定可选诊断；关键事件始终保留，100 MB 为常规会话体积目标。历史 events 精简前须完整压缩归档并核对关键事件，不能直接丢弃唯一原件。
+- 默认报告位于 `ExperimentData/Analysis/condition_dashboard.html`，同一离线页面顶部提供中文 / English 切换并记住语言偏好；切换保留筛选与展开状态，原始话语和回答不翻译。指标以 commands CSV 为准，事件时间线使用 `Analysis/.cache` 中的精简缓存；问卷读取已提交的 `Questionnaires/*_questionnaire.csv`，保存任务或问卷后更新报告，缺失 / 损坏问卷不能当零分。报告生成异常不能阻止 CSV 保存。
 - `ExperimentData/`、`StudyLogs/` 和其他真实实验输出属于本地数据。不要将参与者数据、录音、密钥或临时生成物顺手纳入提交；验证所需的临时结果使用独立目录。
 - Gemini 密钥通过已忽略的 `UserSettings/GeminiApiKey.txt` 或 `GEMINI_API_KEY` 提供，不写入源码、场景、文档或日志。
 
@@ -81,5 +85,5 @@
 
 ## 文档维护与交付
 
-- 行为或配置发生实质变化时，更新相关主文档；需要追溯的实验改动按现有 `修改记录/` 习惯记录日期、原因和验证范围。
+- 行为或配置发生实质变化时，更新相关主文档。用户明确要求记录或实验数据确有单独追溯需求时，再在 `修改记录/` 保存日期、原因和验证范围。日常改动在交付说明中概述即可。
 - 完成后简要说明改了什么、检查结果及尚未验证的部分。本文件保持精简；模型名、服务器地址、面板坐标等易变细节以当前配置为准。

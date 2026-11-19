@@ -30,6 +30,8 @@ public partial class SceneVision
     [Tooltip("The model for Vision Backend Ollama; Study UI Settings lists the ones on the server that take images. " +
         "Changed in Play mode, the next command loads it (some seconds).")]
     [SerializeField] private string ollamaModel = DefaultOllamaModel;
+    [Tooltip("Enable reasoning for Ollama vision requests. Use a model that supports thinking.")]
+    [SerializeField] private bool ollamaThinking;
     [SerializeField] private string geminiModel = "gemini-3.6-flash";
     [Tooltip("Tried in turn when a model still fails after being asked again (500, 503, timeout) or is out of free " +
         "quota (429); each model has its own free quota. Different models answer differently: for the study itself use one " +
@@ -252,6 +254,8 @@ public partial class SceneVision
     // answered with an error.
     void ShowModelProblem(string why, bool unreachable)
     {
+        if (SilentExecution)
+            return;
         DroneDialogUI display = Dialog();
         if (display == null)
             return;
@@ -282,14 +286,19 @@ public partial class SceneVision
 
     string OllamaRequest(VisionMessage[] messages, JObject schema)
     {
+        var options = new JObject { ["temperature"] = 0 };
+        // The 2304x1728 frame uses 3,888 Qwen3.5 vision tokens before task instructions/history.
+        // Reserve room per request; the server's 4K default cannot hold both reliably.
+        if (ModelName.StartsWith("qwen3.5", System.StringComparison.OrdinalIgnoreCase))
+            options["num_ctx"] = 16384;
         return JsonConvert.SerializeObject(new VisionRequest
         {
             model = ModelName,
             messages = messages,
             stream = false,
-            think = false,
+            think = ollamaThinking,
             format = schema,
-            options = new JObject { ["temperature"] = 0 }
+            options = options
         });
     }
 
@@ -413,11 +422,6 @@ public partial class SceneVision
         ? "point [y, x], normalised to 0-1000"
         : "x and y, normalised to 0-1000 where (0,0) is the top-left corner and (1000,1000) the bottom-right corner of the image";
 
-    string BoxWording => GeminiCoordinates
-        ? "Give every bounding box as box_2d [ymin, xmin, ymax, xmax], normalised to 0-1000."
-        : "Bounding boxes are x1, y1, x2, y2, normalised to 0-1000 where (0,0) is the top-left corner and " +
-          "(1000,1000) the bottom-right corner of the image.";
-
     JObject PointSchema()
     {
         var properties = new JObject { ["found"] = new JObject { ["type"] = "boolean" } };
@@ -432,20 +436,6 @@ public partial class SceneVision
         foreach (JProperty property in properties.Properties())
             if (property.Name != "found")
                 required.Add(property.Name);
-        return new JObject { ["type"] = "object", ["properties"] = properties, ["required"] = required };
-    }
-
-    JObject BoxItemSchema()
-    {
-        var properties = new JObject { ["label"] = new JObject { ["type"] = "string" } };
-        if (GeminiCoordinates)
-            properties["box_2d"] = NumberArray(4);
-        else
-            foreach (string corner in new[] { "x1", "y1", "x2", "y2" })
-                properties[corner] = new JObject { ["type"] = "number" };
-        var required = new JArray();
-        foreach (JProperty property in properties.Properties())
-            required.Add(property.Name);
         return new JObject { ["type"] = "object", ["properties"] = properties, ["required"] = required };
     }
 
@@ -473,24 +463,4 @@ public partial class SceneVision
         return x >= 0f && x <= CoordinateScale && y >= 0f && y <= CoordinateScale;
     }
 
-    bool TryReadBox(JObject entry, out Rect box)
-    {
-        box = default;
-        float x1, y1, x2, y2;
-        if (GeminiCoordinates)
-        {
-            if (!(entry["box_2d"] is JArray corners) || corners.Count < 4)
-                return false;
-            y1 = corners[0].Value<float>(); x1 = corners[1].Value<float>(); y2 = corners[2].Value<float>(); x2 = corners[3].Value<float>();
-        }
-        else
-        {
-            float? a = entry.Value<float?>("x1"), b = entry.Value<float?>("y1"), c = entry.Value<float?>("x2"), d = entry.Value<float?>("y2");
-            if (!a.HasValue || !b.HasValue || !c.HasValue || !d.HasValue)
-                return false;
-            x1 = a.Value; y1 = b.Value; x2 = c.Value; y2 = d.Value;
-        }
-        box = Rect.MinMaxRect(Mathf.Min(x1, x2), Mathf.Min(y1, y2), Mathf.Max(x1, x2), Mathf.Max(y1, y2));
-        return true;
-    }
 }

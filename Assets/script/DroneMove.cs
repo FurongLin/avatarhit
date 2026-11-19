@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 // Voice-task backend for ClawDrone: fly above the toy, lower the claw on the winch,
 // close the fingers until they touch the visible mesh, carry it and lower it onto the destination,
 // then hover there facing the user until the next command. A stare at the drone (or a palm raised toward it) before
-// it puts the toy down stops it and asks what is wrong; between tasks it can point at candidates the user is asked about.
+// it puts the toy down stops it and asks what is wrong.
 // A running task can also be corrected on the way, without stopping: another place for the toy until it lets go of it,
 // another toy until it holds one (TryChangeDestination, TryChangeSource).
 [DefaultExecutionOrder(100), DisallowMultipleComponent]
@@ -48,26 +48,36 @@ public class DroneMove : RobotTaskRunner
     [Tooltip("Show a filling \"Stop?\" meter above the drone while the user stares at it.")]
     public bool showGazeMeter = true;
 
-    [Header("Pointing at candidates")]
-    [Tooltip("Gap between the drone body and the top of a thing it shows the user; the claw then lowers toward it.")]
-    public float showClearance = .6f;
-
     [Header("Manual flight (when idle)")]
     [Tooltip("I/K forward/back, J/L turn, U/O up/down, R/F lower/raise claw, G grab/release.")]
     public bool manualControl = true;
 
     const float DownwardTipFraction = .25f, WaypointTolerance = .03f, SameWaypoint = .05f, SourceMovedDistance = .12f;
-    const float ManualTurnSpeed = 90f, ShortHop = .3f, PointGap = .1f;
+    const float ManualTurnSpeed = 90f, ShortHop = .3f;
     // Glances away shorter than GazeGrace keep the stare; looking away for GazeRearm lets a new stare count.
     const float GazeGrace = .3f, GazeRearm = .5f, GazeMeterDelay = .5f;
 
     public override bool IsBusy => state != State.Idle;
     public override bool IsAwaitingCorrection => state == State.AwaitingCorrection;
-    public override bool IsShowingTarget => showing && shownArrived;
     public override bool HoldsObject => IsBusy && grabbed;
     public override bool HasLetGo => IsBusy && released;
+    public override Transform CurrentSource => source;
+    public override Transform CurrentDestination => destination;
+    public override bool IsWaitingForPredefinedCorrection => correctionHoldArmed && correctionHoldReached;
+    public override bool IsPredefinedCorrectionHoldActive => correctionHoldArmed || nextCorrectionHoldSource != null;
+    public override string CurrentPhase => state switch
+    {
+        State.Idle => completed ? "Completed" : string.IsNullOrEmpty(LastTaskError) ? "Waiting" : "Failed",
+        State.FlyToSource => "Moving to Source",
+        State.LowerClaw => "Approaching",
+        State.CloseClaw => "Grasping",
+        State.RaiseClaw or State.FlyToDestination => "Carrying",
+        State.LowerToPlace or State.OpenClaw or State.RetractClaw => "Placing",
+        State.AwaitingCorrection or State.HoldingForCorrection => "Waiting for User Correction",
+        _ => "Finishing"
+    };
 
-    enum State { Idle, FlyToSource, LowerClaw, CloseClaw, RaiseClaw, FlyToDestination, LowerToPlace, OpenClaw, RetractClaw, RiseToWait, ReturnHome, AwaitingCorrection }
+    enum State { Idle, FlyToSource, LowerClaw, CloseClaw, RaiseClaw, FlyToDestination, LowerToPlace, OpenClaw, RetractClaw, RiseToWait, ReturnHome, AwaitingCorrection, HoldingForCorrection }
     State state;
     Transform source, destination, originalParent;
     Rigidbody body;
@@ -78,12 +88,14 @@ public class DroneMove : RobotTaskRunner
     bool grabbed, originalGravity, originalKinematic, released, planningRetractedClaw, droppingAtDestination;
     float startedAt, stateStartedAt, floorY, ceilingY, hubTargetY;
     int attempts, contactFrames;
+    Transform nextCorrectionHoldSource;
+    bool correctionHoldArmed, correctionHoldReached, movementReported, placementReported, completed;
+    float holdStartedAt = -1f;
+    Vector3 movementOrigin, clawMovementOrigin;
 
-    // Gaze correction and pointing.
+    // Gaze correction.
     float gazeTime, gazeAway, pausedAt;
-    bool gazeArmed, showing, shownArrived;
-    Transform shown;
-    Bounds shownBounds;
+    bool gazeArmed;
     DroneDialogUI dialog;
 
     // Manual grab is independent of voice tasks.
@@ -173,13 +185,14 @@ public class DroneMove : RobotTaskRunner
         if (!candidate || candidate.isKinematic)
             return Reject("Source is not pickable (requires a non-kinematic Rigidbody).");
         target = candidate.transform;
+        if (nextCorrectionHoldSource && target != nextCorrectionHoldSource)
+            return Reject("The first task must use the configured wrong toy: " + nextCorrectionHoldSource.name + ".");
         if (!target.gameObject.activeInHierarchy || !place.gameObject.activeInHierarchy)
             return Reject("Source or destination is inactive.");
         if (target == transform || target.IsChildOf(transform) || transform.IsChildOf(target) ||
             place == target || place.IsChildOf(target))
             return Reject("Source belongs to the drone or contains the destination.");
         ReleaseManualGrab();
-        StopShowing();
         // People often look at the drone while giving the command: a stare counts only after looking away once.
         ResetGaze(); gazeArmed = false;
         source = target; destination = place; body = candidate; surfacePoint = point;
@@ -197,6 +210,11 @@ public class DroneMove : RobotTaskRunner
         startedAt = Time.time; LastTaskError = string.Empty;
         MeasureRoom();
         if (!PlanToSource(out reason)) { DiscardSource(); return Reject(reason); }
+        correctionHoldArmed = nextCorrectionHoldSource == source;
+        nextCorrectionHoldSource = null;
+        correctionHoldReached = movementReported = placementReported = completed = false;
+        holdStartedAt = -1f;
+        movementOrigin = transform.position; clawMovementOrigin = drone.clawHub.position;
         SetState(State.FlyToSource, "Flying to object");
         return true;
     }
@@ -204,11 +222,17 @@ public class DroneMove : RobotTaskRunner
     void Update()
     {
         if (dialog && !dialog.viewer && drone) dialog.viewer = drone.user ? drone.user : player;
-        if (!IsBusy) { if (showing) UpdateShow(); else if (manualControl) ManualFlight(); return; }
+        if (!IsBusy) { if (manualControl) ManualFlight(); return; }
         if (!Ready(out string reason)) { CancelTask(reason); return; }
         if (!released && (!source || !destination)) { CancelTask("Source or destination was removed."); return; }
+        if (!movementReported && ((transform.position - movementOrigin).sqrMagnitude > .000001f ||
+            (drone.clawHub.position - clawMovementOrigin).sqrMagnitude > .000001f))
+        {
+            movementReported = true;
+            ReportMilestone(MilestoneKind.MovementStarted, source, destination);
+        }
         // Waiting for the user's correction has no time limit.
-        if (state == State.AwaitingCorrection) return;
+        if (state == State.AwaitingCorrection || state == State.HoldingForCorrection) return;
         if (Time.time - startedAt > Mathf.Max(1f, taskTimeout)) { CancelTask("Drone task timed out."); return; }
         if (Time.time - stateStartedAt > Mathf.Max(1f, stateTimeout)) { CancelTask("Drone stalled during " + state + "."); return; }
         if (StaredAt()) { PauseForCorrection(); return; }
@@ -259,6 +283,7 @@ public class DroneMove : RobotTaskRunner
         { CancelTask("Something blocks the claw between the drone and the object."); return; }
         if (drone.GripperOpening < .95f) return;
         drone.cableLength = transform.position.y + drone.WinchHeight - hubTargetY;
+        ReportMilestone(MilestoneKind.SourceApproached, source, destination);
         SetState(State.LowerClaw, "Lowering claw to object");
     }
 
@@ -314,6 +339,7 @@ public class DroneMove : RobotTaskRunner
         body.linearVelocity = Vector3.zero; body.angularVelocity = Vector3.zero;
         body.useGravity = false; body.isKinematic = true;
         source.SetParent(drone.clawHub, true); grabbed = true;
+        ReportMilestone(MilestoneKind.SourceGrasped, source, destination);
         drone.cableLength = drone.minCableLength;
         SetState(State.RaiseClaw, "Object grabbed. Raising claw");
     }
@@ -321,6 +347,11 @@ public class DroneMove : RobotTaskRunner
     void UpdateRaiseClaw()
     {
         if (!drone.CableSettled) return;
+        if (correctionHoldArmed)
+        {
+            HoldForPredefinedCorrection();
+            return;
+        }
         if (!PlanToDestination(out string reason)) { CancelTask(reason); return; }
         SetState(State.FlyToDestination, "Carrying object");
     }
@@ -343,6 +374,11 @@ public class DroneMove : RobotTaskRunner
     void UpdateFlyToDestination()
     {
         if (!FollowRoute()) return;
+        if (!placementReported)
+        {
+            placementReported = true;
+            ReportMilestone(MilestoneKind.PlacementStarted, source, destination);
+        }
         // Only the winch descends from the overhead station. Check that motion with the held
         // Rigidbody's existing compound colliders, rather than a broad flight capsule.
         if (!PlacementPathClear(out string reason)) { DropAtDestination(reason); return; }
@@ -380,11 +416,12 @@ public class DroneMove : RobotTaskRunner
             : "Object placed. Retracting claw");
     }
 
-    void Release()
+    void Release(bool reportPlacement = true)
     {
         source.SetParent(originalParent, true);
         source.localScale = originalScale;
         RestoreBody(); grabbed = false; released = true;
+        if (reportPlacement) ReportMilestone(MilestoneKind.ObjectReleased, source, destination);
         if (droppingAtDestination)
             Report("Object released above destination; physical landing is not yet confirmed");
     }
@@ -426,7 +463,46 @@ public class DroneMove : RobotTaskRunner
     void Finish()
     {
         drone.ReleaseYaw(); drone.Hover();
-        Clear(); Report("Task completed");
+        ReportMilestone(MilestoneKind.Completed, source, destination);
+        Clear(); completed = true; Report("Task completed");
+    }
+
+    public override void ConfigureCorrectionHold(Transform firstSource)
+    {
+        nextCorrectionHoldSource = firstSource != null && firstSource.GetComponentInParent<Rigidbody>() != null
+            ? firstSource.GetComponentInParent<Rigidbody>().transform : firstSource;
+    }
+
+    void HoldForPredefinedCorrection()
+    {
+        holdStartedAt = Time.time;
+        drone.Hover();
+        bool first = !correctionHoldReached;
+        correctionHoldReached = true;
+        SetState(State.HoldingForCorrection, "Holding " + source.name + "; waiting for user correction");
+        if (first) ReportMilestone(MilestoneKind.WaitingForCorrection, source, destination);
+    }
+
+    void EndCorrectionHoldWait()
+    {
+        if (holdStartedAt < 0f) return;
+        startedAt += Time.time - holdStartedAt;
+        holdStartedAt = -1f;
+    }
+
+    public override void ReleaseCorrectionHold()
+    {
+        nextCorrectionHoldSource = null;
+        correctionHoldArmed = correctionHoldReached = false;
+        if (state != State.HoldingForCorrection) return;
+        EndCorrectionHoldWait();
+        SetState(State.RaiseClaw, "Continuing with the corrected task");
+    }
+
+    public override void ClearCorrectionHold()
+    {
+        ReleaseCorrectionHold();
+        holdStartedAt = -1f;
     }
 
     // ---------- Gaze correction ----------
@@ -479,6 +555,7 @@ public class DroneMove : RobotTaskRunner
     // Stop in place, pull the claw up (still holding a grabbed object) and turn to the user; SceneVision asks what is wrong.
     void PauseForCorrection(string status = "Stopped because you looked at me; waiting for your correction")
     {
+        if (state == State.HoldingForCorrection) EndCorrectionHoldWait();
         pausedAt = Time.time;
         ResetGaze(); gazeArmed = false;
         route.Clear(); drone.Hover(); drone.ReleaseYaw();
@@ -502,6 +579,11 @@ public class DroneMove : RobotTaskRunner
         // The pause does not count toward the task time limit.
         startedAt += Time.time - pausedAt;
         ResetGaze(); gazeArmed = false;
+        if (correctionHoldArmed && correctionHoldReached)
+        {
+            HoldForPredefinedCorrection();
+            return true;
+        }
         // Holding the object: wait for the claw to come up, then carry it on to the destination.
         if (grabbed) { SetState(State.RaiseClaw, "Continuing to the destination"); return true; }
         if (!PlanToSource(out string reason)) { CancelTask(reason); return false; }
@@ -579,6 +661,9 @@ public class DroneMove : RobotTaskRunner
             return Refuse(reason);
         }
         oldGeometry?.Dispose();
+        // A different source is an explicit accepted correction; the one-task wrong-source gate is consumed.
+        correctionHoldArmed = correctionHoldReached = false;
+        if (state == State.HoldingForCorrection) EndCorrectionHoldWait();
         originalParent = source.parent; originalScale = source.localScale;
         originalGravity = body.useGravity; originalKinematic = body.isKinematic;
         attempts = 0; contactFrames = 0; droppingAtDestination = false;
@@ -587,63 +672,6 @@ public class DroneMove : RobotTaskRunner
         if (state == State.AwaitingCorrection) { route.Clear(); return true; }
         SetState(State.FlyToSource, "Flying to the new object");
         return true;
-    }
-
-    // ---------- Pointing at a candidate ----------
-
-    // Hover over the thing and lower the claw toward it, as if asking "this one?". Not a task, so the
-    // drone stays available: starting a task or StopShowing ends it.
-    public override bool TryShowTarget(Transform target)
-    {
-        if (IsBusy || !target || !Ready(out _) || !TryVisualBounds(target, out Bounds bounds)) return false;
-        StopShowing();
-        MeasureRoom();
-        float desired = bounds.max.y + showClearance - (drone.bodyCenter.y - drone.bodyHalfExtents.y);
-        float showHubY = bounds.max.y + PointGap + drone.ClawTipDepth;
-        if (!PlanWithRetractedClaw(bounds.center, desired, showHubY, "candidate", out string reason))
-        {
-            Debug.Log("[DroneMove] Cannot fly over " + target.name + " to show it: " + reason, this);
-            return false;
-        }
-        showing = true; shown = target; shownBounds = bounds; shownArrived = false;
-        drone.cableLength = drone.minCableLength; drone.gripperOpen = 1f;
-        return true;
-    }
-
-    public override void StopShowing()
-    {
-        if (!showing) return;
-        showing = false; shown = null; shownArrived = false; route.Clear();
-        drone.cableLength = drone.minCableLength; drone.Hover(); drone.ReleaseYaw();
-    }
-
-    void UpdateShow()
-    {
-        if (!shown) { StopShowing(); return; }
-        if (!shownArrived && !drone.CableSettled) { drone.Hover(); return; }
-        if (shownArrived || !FollowRoute()) return;
-        shownArrived = true;
-        drone.ReleaseYaw();
-        float hubY = shownBounds.max.y + PointGap + drone.ClawTipDepth;
-        if (ClawPathClear(hubY, .05f, 0f))
-            drone.cableLength = Mathf.Clamp(transform.position.y + drone.WinchHeight - hubY, drone.minCableLength, drone.maxCableLength);
-    }
-
-    static bool TryVisualBounds(Transform target, out Bounds bounds)
-    {
-        bounds = default; bool found = false;
-        foreach (Renderer part in target.GetComponentsInChildren<Renderer>())
-        {
-            if (!part.enabled) continue;
-            if (found) bounds.Encapsulate(part.bounds); else { bounds = part.bounds; found = true; }
-        }
-        if (!found)
-            foreach (Collider part in target.GetComponentsInChildren<Collider>())
-            {
-                if (!part.enabled || part.isTrigger) continue;
-                if (found) bounds.Encapsulate(part.bounds); else { bounds = part.bounds; found = true; }
-            }
-        return found;
     }
 
     // ---------- Flight planning ----------
@@ -949,13 +977,14 @@ public class DroneMove : RobotTaskRunner
 
     public override void CancelTask(string reason = "Task cancelled.")
     {
-        if (!IsBusy) return;
+        if (!IsBusy) { ClearCorrectionHold(); return; }
         // Once the object is placed the task has succeeded; only the move to the waiting spot is cut short.
         if (released) { Finish(); return; }
         LastTaskError = reason;
+        ReportMilestone(MilestoneKind.Failed, source, destination);
         // A cancelled carry releases where it is. Never teleport a physical toy back to its pickup pose.
         if (grabbed && source)
-            Release();
+            Release(false);
         if (drone) { drone.Hover(); drone.ReleaseYaw(); drone.gripperOpen = 1f; drone.cableLength = drone.minCableLength; }
         Clear(); Report("Task failed: " + reason);
     }
@@ -963,6 +992,8 @@ public class DroneMove : RobotTaskRunner
     void Clear()
     {
         grabbed = false; released = false; droppingAtDestination = false; state = State.Idle; route.Clear();
+        correctionHoldArmed = correctionHoldReached = completed = false;
+        nextCorrectionHoldSource = null; holdStartedAt = -1f;
         destination = null; DiscardSource();
         ResetGaze();
     }
@@ -976,11 +1007,11 @@ public class DroneMove : RobotTaskRunner
     public override void SetHeadAttentionTarget(Transform target) { if (drone) drone.SetHeadAttentionTarget(target); }
     public override void ClearHeadAttentionTarget(Transform target) { if (drone) drone.ClearHeadAttentionTarget(target); }
 
-    bool Reject(string reason) { LastTaskError = reason; Report("Task failed: " + reason); return false; }
+    bool Reject(string reason) { completed = false; LastTaskError = reason; Report("Task failed: " + reason); return false; }
     // A correction that cannot be made: the running task carries on as it was, so nothing is reported as failed.
     bool Refuse(string reason) { LastTaskError = reason; return false; }
     void SetState(State next, string status) { state = next; stateStartedAt = Time.time; Report(status); }
     static float FlatDistance(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
     static bool Finite(Vector3 p) => float.IsFinite(p.x) && float.IsFinite(p.y) && float.IsFinite(p.z);
-    void OnDisable() { if (IsBusy) CancelTask("DroneMove was disabled."); StopShowing(); ReleaseManualGrab(); }
+    void OnDisable() { if (IsBusy) CancelTask("DroneMove was disabled."); ReleaseManualGrab(); }
 }

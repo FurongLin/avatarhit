@@ -123,3 +123,15 @@ WhisperServer/server.log
 /*_commands.csv
 /*_events_中文注释.csv
 /*_commands_中文注释.csv
+
+# Local change archives, generated documents/papers, and temporary work
+/修改记录/
+/output/
+/tmp/
+
+# Standalone research documents and experiment data (outside Unity assets)
+/论文/
+/[Pp]aper/
+/[Pp]apers/
+/[Tt]hesis/
+/实验数据/

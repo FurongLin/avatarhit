@@ -6,19 +6,16 @@ using UnityEngine;
 // Pointing only: when free, the drone asks "Which one do you want?" and the user points at a toy, holding the finger
 // still until the bar over its tag fills; then it asks "Where should I put it?" and the user points at a box the same
 // way, which starts the task through the same path as a spoken command. Pointing at another toy changes the choice.
-// Thumbs up / down answer the drone's questions (continue or yes / cancel or no), and a palm raised toward the drone
-// during a task stops it as a stare (or "stop") does; then pointing at another toy or box changes the task. Targets
+// A palm raised toward the drone during a task stops it as a stare (or "stop") does;
+// then pointing at another toy or box changes the task. Targets
 // come straight from the finger's ray; no image goes to the model. By default only what the ray hits is pointed at;
 // the study can switch on a pointing assist (PointingHelp) that also takes a toy or box the ray passes close beside.
 // A finger that slips off its target for a moment (jitter on a small toy) still rests on it (pointGraceSeconds), and
 // what it rests on lights up (TargetHighlight). With voice as well, the toy or box the finger rests on while the user
 // speaks stands for "this" and "there", and pointing answers the drone's spoken questions; in the correction study,
 // while the drone works, pointing only shows what the words of a correction refer to. With voice as well and the study's
-// Point With Ray Only (RayOnly), the finger shows nothing but its ray: resting it chooses nothing by itself and lights
-// nothing up, and the drone does not ask for a toy by itself. What the ray rests on goes with the words instead, and is
-// exact where the vision model's reading of its picture is rough: "this" and "there" mean it, as does a word for what it
-// is ("the flashlight" with the ray on a flashlight); with other words the model's answer decides, weighed with it
-// (TrustRay).
+// Point With Ray Only (RayOnly), the finger supplies a visual and linguistic cue without choosing a target by itself.
+// Each language command or reply locates the target again from a fresh image.
 public partial class SceneVision
 {
     // How a pointing ray that passes beside everything is read. None: only what the ray hits counts, as in the first
@@ -47,10 +44,6 @@ public partial class SceneVision
     [Tooltip("A finger that slips off the toy or box it rests on for less than this many seconds (tracking jitter, a " +
         "small toy, the edge of a box) still rests on it: its bar keeps filling. Nothing the ray has not hit is chosen.")]
     [SerializeField, Range(0f, .6f)] private float pointGraceSeconds = .25f;
-    [Tooltip("Point With Ray Only (set on UserStudy): a point from the vision model within this many degrees of the toy or " +
-        "box the ray rested on means that one: the ray says exactly which, the model's points are rough. A point further " +
-        "away stands: the words named something else.")]
-    [SerializeField, Range(0f, 15f)] private float rayAgreesDegrees = 5f;
     [Tooltip("A palm raised toward the drone during a task stops it and asks what is wrong, as a stare at it does.")]
     [SerializeField] private bool palmStopsTask = true;
 
@@ -93,11 +86,8 @@ public partial class SceneVision
     private float pointedToyOffset, pointedBoxOffset;
     // The ray along which the finger last rested on a toy: "there" past a toy standing in front of a box.
     private Ray pointedToyRay;
-    // Point With Ray Only: the trigger was let go and the words are still being transcribed: what the ray rests on now is
-    // not about them. And what it rested on for the words being worked on, where they do not lean on it (TrustRay).
+    // The trigger was let go and the words are still being transcribed; do not complete a separate dwell choice then.
     private bool wordsPending;
-    private Transform rayToy, rayBox;
-    private Vector3 rayBoxPoint;
     private readonly List<Shape> sceneToys = new List<Shape>();
     private readonly List<Shape> sceneBoxes = new List<Shape>();
     private readonly List<Transform> wantedMarks = new List<Transform>(), shownMarks = new List<Transform>();
@@ -175,7 +165,7 @@ public partial class SceneVision
 
     // Set by the user study (UserStudy.pointWithRayOnly): with voice as well, the finger shows nothing but its ray. Resting
     // it chooses nothing by itself (no tags, bar or highlight; the beam neither bends nor turns yellow) and the drone does
-    // not ask for a toy by itself; what the ray rests on goes with the words (TakePointedTargets, TrustRay). Off: choosing
+    // not ask for a toy by itself; the current point is a cue for the fresh image request (TakePointedTargets). Off: choosing
     // by resting the finger (√).
     public bool RayOnly
     {
@@ -268,20 +258,16 @@ public partial class SceneVision
         if (gestures != null)
         {
             gestures.PalmRaised -= OnPalmRaised;
-            gestures.ThumbsUp -= OnThumbsUp;
-            gestures.ThumbsDown -= OnThumbsDown;
         }
         EndGesture();
         gestures = input;
         GestureStatus = string.Empty;
         UserSpeaking = waitForRelease = wordsPending = false;
         sceneBoxes.Clear();
-        pointedToy = pointedBox = rayToy = rayBox = null;
+        pointedToy = pointedBox = null;
         if (gestures == null)
             return;
         gestures.PalmRaised += OnPalmRaised;
-        gestures.ThumbsUp += OnThumbsUp;
-        gestures.ThumbsDown += OnThumbsDown;
         nextAskAt = Time.time + AskAfterIdle;
     }
 
@@ -304,7 +290,7 @@ public partial class SceneVision
         bool correcting = robotMove != null && robotMove.IsAwaitingCorrection;
         // With voice as well, the drone's spoken questions can be answered by pointing; once stopped during a task,
         // pointing changes the task instead.
-        bool asking = speechWithGestures && !isProcessing && IsAwaitingClarification && !correcting;
+        bool asking = !SilentExecution && speechWithGestures && !isProcessing && IsAwaitingClarification && !correcting;
         bool free = !gesturesPaused && FreeToAsk();
         if (!free)
             nextAskAt = Mathf.Max(nextAskAt, Time.time + AskAfterIdle);
@@ -339,8 +325,8 @@ public partial class SceneVision
 
     bool FreeToAsk()
     {
-        return isActiveAndEnabled && robotMove != null && !isProcessing && !robotMove.IsBusy &&
-            !robotMove.IsAwaitingCorrection && !robotMove.IsShowingTarget && !IsAwaitingClarification && !AwaitingReview &&
+        return !SilentExecution && isActiveAndEnabled && robotMove != null && !isProcessing && !robotMove.IsBusy &&
+            !robotMove.IsAwaitingCorrection && !IsAwaitingClarification && !AwaitingReview &&
             !finishPending;
     }
 
@@ -350,6 +336,8 @@ public partial class SceneVision
     // As after "Leon": the drone turns to the user and asks which toy to move.
     void BeginListening()
     {
+        if (SilentExecution)
+            return;
         EndClarification();
         EndGesture();
         sceneToys.Clear();
@@ -364,12 +352,14 @@ public partial class SceneVision
 
     void PromptGestureStep()
     {
+        if (SilentExecution)
+            return;
         string practice = gesturePractice ? "Practice: the drone will not move" : null;
         string hold = ShowPointingFeedback ? " and hold still until the bar fills" : " and keep your finger still";
         if (gestureStep == GestureStep.Marked)
             Say("Where should I put the " + objectLabel + "?",
                 "Point at a box" + hold + (speechWithGestures ? ", or tell me." : "."),
-                practice ?? "Point at another toy to change it; thumbs down to cancel");
+                practice ?? "Point at another toy to change it; say cancel or use the panel to stop");
         else
             Say("Which one do you want?",
                 "Point at a toy" + hold + (!speechWithGestures ? "." : HoldToTalk ? ", or hold a trigger and tell me."
@@ -413,6 +403,7 @@ public partial class SceneVision
     {
         ReleaseRequest(activeRequest, true);
         StopAllCoroutines();
+        visionStepInputId = string.Empty;
         DropCaptures();
         isProcessing = false;
         EndClarification();
@@ -432,41 +423,6 @@ public partial class SceneVision
         nextAskAt = Time.time + 1.5f;
     }
 
-    void OnThumbsUp()
-    {
-        if (!isActiveAndEnabled || robotMove == null || isProcessing)
-            return;
-        // The same replies as spoken ones; pointing at a box itself starts a task, so there is nothing else to confirm.
-        if (AwaitingReview && !IsAwaitingClarification)
-            ConfirmResult("thumbs up");
-        else if (robotMove.IsAwaitingCorrection)
-            FindObject("continue");
-        else if (Touring || IsAwaitingClarification)
-            FindObject("yes");
-    }
-
-    void OnThumbsDown()
-    {
-        if (!isActiveAndEnabled || robotMove == null || isProcessing)
-            return;
-        if (AwaitingReview && !IsAwaitingClarification)
-            FindObject("no");
-        else if (gestureStep == GestureStep.Marked)
-        {
-            // Start over: the drone asks again which toy.
-            LogInteraction("cancelled", "thumbs down after choosing the " + objectLabel);
-            EndGesture();
-            Flash("OK, cancelled.");
-            PublishTaskStatus("Cancelled. " + NewCommandHint, NotSelected, NotSelected);
-            nextAskAt = Time.time + AskAfterFailure;
-        }
-        else if (Touring)
-            FindObject("no");
-        else if (robotMove.IsAwaitingCorrection || IsAwaitingClarification)
-            FindObject("cancel");
-    }
-
-
     // ---------- Choosing by pointing ----------
 
     // While the drone waits for a choice by hand: what the finger rests on is chosen once held there pointDwellSeconds,
@@ -478,7 +434,7 @@ public partial class SceneVision
     {
         Transform source = correcting ? taskSource : gestureSource;
         // Once the toy is known, a finger on a box means the box, not a toy lying in or beside it.
-        bool boxFirst = source != null || (asking && (pinnedSource != null || (Touring && tourForDestination)));
+        bool boxFirst = source != null;
         bool pointing = gestures.TryGetPointingRay(out Ray ray);
         // Right after the toy is chosen the finger still rests on it: a box beside or behind it is not meant yet.
         bool onSource = pointing && source != null && PointsAt(ray, source);
@@ -698,6 +654,15 @@ public partial class SceneVision
     // spoken command. A refused start keeps the toy chosen, so pointing at another box can choose another place.
     void StartGestureTask(Transform source, Transform place, Vector3 point, string said = null)
     {
+        // Spoken+pointed input keeps its speech ID. A gesture-only command gets its own non-verbal signal ID.
+        bool gestureOnly = said == null && string.IsNullOrEmpty(receivingInputId);
+        string previous = gestureOnly ? BeginGestureInputTrace() : null;
+        try { StartGestureTaskWithTrace(source, place, point, said); }
+        finally { if (gestureOnly) EndGestureInputTrace(previous); }
+    }
+
+    void StartGestureTaskWithTrace(Transform source, Transform place, Vector3 point, string said)
+    {
         objectLabel = FriendlyName(source);
         objectHitName = source.name;
         destinationLabel = FriendlyName(place);
@@ -732,49 +697,55 @@ public partial class SceneVision
             LogInteraction("cannot_execute", reason);
             CommandFinished?.Invoke(false, reason);
         }
+        if (SilentExecution)
+        {
+            EndGesture();
+            return;
+        }
         gestureSource = source;
         SetGestureStep(GestureStep.Marked);
         refusedTarget = place;
         askedAt = Time.time;
         ForgetGestureMarks();
         AttendToUser();
-        Say("Sorry, I can't put it there.", ShortText(reason, 120), PointsWithRayOnly ? "Tell me another box, or thumbs down to cancel"
-            : "Point at another box, or thumbs down to cancel");
+        Say("Sorry, I can't put it there.", ShortText(reason, 120), PointsWithRayOnly ? "Tell me another box, or say cancel"
+            : "Point at another box, or use the panel to cancel");
     }
 
     // Stopped and corrected by hand: the paused task is dropped (not failed) and the corrected one starts at once.
     void ReplaceStoppedTask(Transform source, Transform place, Vector3 point)
     {
+        bool gestureOnly = string.IsNullOrEmpty(receivingInputId);
+        string previous = gestureOnly ? BeginGestureInputTrace() : null;
+        try { ReplaceStoppedTaskWithTrace(source, place, point); }
+        finally { if (gestureOnly) EndGestureInputTrace(previous); }
+    }
+
+    void ReplaceStoppedTaskWithTrace(Transform source, Transform place, Vector3 point)
+    {
+        if (PredefinedTrialActive)
+            LogInteraction("predefined_correction_received", "gesture: toy=" + NameOf(source) + "; box=" + NameOf(place));
         trackingAvatarTask = false;
         robotMove.CancelTask("Stopped for a correction.");
         StartGestureTask(source, place, point);
     }
 
-    // With voice as well: pointing answers the drone's question as choosing one of the candidates it showed does. The
-    // target stays pinned, and only the other one is left to the model.
+    // A pointing reply supplies current user input, then the model locates the target again from a fresh image.
     void ChoosePointedTarget(Transform target, bool isBox, Vector3 point, float offset)
     {
+        bool gestureOnly = string.IsNullOrEmpty(receivingInputId);
+        string previous = gestureOnly ? BeginGestureInputTrace() : null;
+        try { ChoosePointedTargetWithTrace(target, isBox, point, offset); }
+        finally { if (gestureOnly) EndGestureInputTrace(previous); }
+    }
+
+    void ChoosePointedTargetWithTrace(Transform target, bool isBox, Vector3 point, float offset)
+    {
         string label = FriendlyName(target);
-        if (isBox)
-        {
-            pinnedDestination = target;
-            pinnedDestinationPoint = point;
-            destinationLabel = label;
-        }
-        else
-        {
-            pinnedSource = target;
-            objectLabel = label;
-        }
         Debug.Log("[SceneVision] The user answered by pointing at " + target.name);
         NotePointedChoice(target, isBox, offset);
-        RecordReply("(points at the " + label + ")");
-        IsAwaitingClarification = false;
-        EndTour();
         ClearGestureMarks();
-        Say("OK, this one!", label);
-        string command = "Original transfer command: " + PendingOriginalCommand + "\nClarification conversation:" + clarificationHistory;
-        StartVisionStep(command, ChoiceStep(command, isBox), "Chosen by pointing: " + label);
+        ReacquirePointedReply("(points at the " + label + ")");
     }
 
     void SetGestureStep(GestureStep step)
@@ -798,12 +769,11 @@ public partial class SceneVision
     // "it") or the place ("here", "there") to the finger. A toy named in words is left to the model, so a finger resting
     // somewhere by chance does not override what was said. With the ray only, a word for what the toy is counts as well
     // ("the flashlight" with the ray on a flashlight: there may be fifteen, the ray says which), as does a command that
-    // names no toy at all ("put into box 3"); "there" also means the box behind a toy in front of it; and what the words
-    // do not lean on is kept to weigh against the model (TrustRay).
+    // names no toy at all ("put into box 3"); "there" also means the box behind a toy in front of it. These are language
+    // cues only; the model still locates the requested target in a fresh image.
     Pointed TakePointedTargets(string text)
     {
         var pointed = new Pointed();
-        rayToy = rayBox = null;
         if (!speechWithGestures || gestures == null)
             return pointed;
         float since = PointedSince;
@@ -835,16 +805,6 @@ public partial class SceneVision
             pointed.box = behind;
             pointed.boxPoint = floor;
         }
-        if (rayOnly)
-        {
-            // A ray on a toy on the way to a box for "there" is not about that toy.
-            rayToy = toyShown && pointed.toy == null && !aboutPlace ? pointedToy : null;
-            if (boxShown && pointed.box == null)
-            {
-                rayBox = pointedBox;
-                rayBoxPoint = pointedBoxPoint;
-            }
-        }
         return pointed;
     }
 
@@ -869,78 +829,6 @@ public partial class SceneVision
         return Regex.IsMatch(text, @"\b" + Regex.Escape(word) + @"(?:e?s)?\b", RegexOptions.IgnoreCase);
     }
 
-    // The model's answer weighed with what the ray rested on for the words, where they do not lean on it. The ray says
-    // exactly which one, the model's points are rough: a point on or close beside it means it. A point clearly elsewhere
-    // stands: the words named something else.
-    void TrustRay(VisionCommandResult result, CapturedView view)
-    {
-        if (!PointsWithRayOnly || view.HasSelectionRegion)
-            return;
-        if (pinnedSource == null && RayToyUsable && PointNear(result.objectX, result.objectY, view, rayToy))
-            PinRayToy(result);
-        if (pinnedDestination == null && rayBox != null && NumberedBox(result.destinationLabel) == null &&
-            PointNear(result.destinationX, result.destinationY, view, rayBox))
-        {
-            pinnedDestination = rayBox;
-            pinnedDestinationPoint = rayBoxPoint;
-            result.destinationLabel = FriendlyName(rayBox);
-            NotePointedChoice(rayBox, true, 0f);
-        }
-        // The toy is known and the box too: there is nothing left to ask about.
-        if (!result.canExecute && WantsClarification(result) && pinnedSource != null &&
-            (pinnedDestination != null || NumberedBox(result.destinationLabel) != null))
-        {
-            result.canExecute = true;
-            result.needsClarification = false;
-        }
-    }
-
-    bool RayToyUsable => rayToy != null && !rejectedTargets.Contains(rayToy) && !IsHeld(rayToy);
-
-    void PinRayToy(VisionCommandResult result)
-    {
-        pinnedSource = rayToy;
-        hasPinnedSourceRegionView = false;
-        objectLabel = result.objectLabel = FriendlyName(rayToy);
-        NotePointedChoice(rayToy, false, 0f);
-    }
-
-    // The model's point (0-1000) falls on the toy or box, or close beside it.
-    bool PointNear(float x, float y, CapturedView view, Transform target)
-    {
-        if ((x <= 0f && y <= 0f) || target == null)
-            return false;
-        Collider[] parts = target.GetComponentsInChildren<Collider>();
-        if (!TryShapeBounds(new Shape { root = target, parts = parts }, out Bounds bounds))
-            return false;
-        return AngleOff(view.ViewportPointToRay(x / CoordinateScale, 1f - y / CoordinateScale), bounds) <= rayAgreesDegrees;
-    }
-
-    // The drone asks after all: what the ray rested on is the first it shows.
-    void ShowRayTargetFirst()
-    {
-        if (!PointsWithRayOnly || UsePointingSelectionRegion)
-            return;
-        Transform first = tourForDestination ? rayBox : RayToyUsable ? rayToy : null;
-        if (first != null && first != pinnedSource && !rejectedTargets.Contains(first))
-            tour.Add(new Candidate { label = FriendlyName(first), target = first, point = tourForDestination ? rayBoxPoint : Vector3.zero });
-    }
-
-    // "This one" while the drone shows a candidate, with the ray on another toy (box, when it shows boxes): that one.
-    bool TryAnswerTourByRay(string text)
-    {
-        if (!PointsWithRayOnly || UsePointingSelectionRegion || !ToyDeixis.IsMatch(text))
-            return false;
-        float since = PointedSince;
-        Transform shown = tourForDestination ? (pointedBoxAt >= since ? pointedBox : null) : (pointedToyAt >= since ? pointedToy : null);
-        if (shown == null || shown == tour[tourIndex].target || rejectedTargets.Contains(shown))
-            return false;
-        speechStartedAt = float.NegativeInfinity;
-        wordsPending = false;
-        ChoosePointedTarget(shown, tourForDestination, tourForDestination ? pointedBoxPoint : Vector3.zero, 0f);
-        return true;
-    }
-
     // The targets the finger showed for spoken words, as choices by pointing (a toy chosen before was counted then).
     void NotePointed(Pointed pointed)
     {
@@ -956,31 +844,12 @@ public partial class SceneVision
         string note = string.Empty;
         if (pointed.toy != null)
             note += " [The user pointed at the object to move: the " + FriendlyName(pointed.toy) + ". Words such as " +
-                "\"this\" or \"it\" mean that object. It is already identified; do not ask about it.]";
+                "\"this\" or \"it\" refer to that point. Locate the requested target in the current image.]";
         if (pointed.box != null)
             note += " [The user pointed at the destination: " + FriendlyName(pointed.box) + ". Words such as \"here\" " +
-                "or \"there\" mean it. It is already identified; do not ask about it.]";
+                "or \"there\" refer to that point. Locate the requested destination in the current image.]";
         return note;
     }
-
-    // The targets the finger showed are used as they are, as candidates the user chose are.
-    void PinPointed(Pointed pointed)
-    {
-        NotePointed(pointed);
-        if (pointed.toy != null)
-        {
-            pinnedSource = pointed.toy;
-            hasPinnedSourceRegionView = false;
-            objectLabel = FriendlyName(pointed.toy);
-        }
-        if (pointed.box != null)
-        {
-            pinnedDestination = pointed.box;
-            pinnedDestinationPoint = pointed.boxPoint;
-            destinationLabel = FriendlyName(pointed.box);
-        }
-    }
-
 
     // ---------- What the rays mean ----------
 
@@ -1219,13 +1088,10 @@ public partial class SceneVision
         if (correcting)
             return PointsWithRayOnly ? "Stopped: say continue, or tell me what to change"
                 : speechWithGestures ? "Stopped: say continue, or point at another toy or box"
-                : "Stopped: thumbs up continues, point to change, thumbs down cancels";
-        if (Touring)
-            return PointsWithRayOnly ? "Say yes or no, or tell me which one" : speechWithGestures
-                ? "Say yes or no, or point at the one you mean" : "Thumbs up: yes. Thumbs down: next one";
+                : "Stopped: point to change the task, or use the panel";
         if (IsAwaitingClarification)
             return PointsWithRayOnly ? "Answer; you can point while you talk" : speechWithGestures
-                ? "Answer, or point at the one you mean" : "Thumbs up: yes. Thumbs down: cancel";
+                ? "Answer, or point at the one you mean" : "Point at the target, or use the panel";
         if (gesturesPaused)
             return "Waiting for the next command";
         if (gestureStep == GestureStep.Listening)
@@ -1236,7 +1102,7 @@ public partial class SceneVision
         if (robotMove != null && robotMove.IsBusy)
             return speechWithGestures ? "Working (say stop to stop it)" : palmStopsTask ? "Working (raise a palm to stop it)" : "Working...";
         if (!gestures.AnyHandTracked)
-            return gestures.simulateWithKeys ? "No hands seen (keys: F2 point, F4/F5 thumbs)" : "No hands seen: hold them up in view";
+            return gestures.simulateWithKeys ? "No hands seen (hold F2 to point)" : "No hands seen: hold them up in view";
         if (PointsWithRayOnly)
             return HoldToTalk ? "Hold a trigger and talk; point at what you mean" : "Say Leon + command; point at what you mean";
         return "Ready";

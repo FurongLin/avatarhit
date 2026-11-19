@@ -21,14 +21,12 @@ public partial class SceneVision : MonoBehaviour
         "(number sign, side, rim) places the object on the box's inside floor.")]
     [SerializeField] private string boxNamePrefix = "Grid_Unit_";
     [Header("Precise points")]
-    [Tooltip("After the model decides what to move and where, ask it once more per target with a short, location-only " +
-        "question on the same image. A small model locates far better this way than inside the long task prompt. A " +
-        "box named by its number (\"box 3\") is never asked about: it is that box.")]
+    [Tooltip("Ask one location-only question on the same image to refine the destination. " +
+        "A numbered box is located from its visible sign and image coordinates.")]
     [SerializeField] private bool refinePointsWithShortQuestions = true;
     public bool UsePointingSelectionRegion { get; set; } = true;
-    public float PointingSelectionRegionHalfAngleDegrees { get; set; } = 15f;
-    public bool AllowInitialRegionGuess { get; set; } = true;
-    public bool ExecuteBestRegionCandidateOnMiss { get; set; } = true;
+    // The no-feedback condition applies to the whole trial, including its first instruction.
+    bool SilentExecution => Corrections == CorrectionMode.WhileWorking;
     private bool lastSelectionRegionActive;
     private Vector3 lastSelectionRegionCenter;
     private float lastSelectionRegionHalfAngle, lastSelectionRegionRadius;
@@ -85,9 +83,10 @@ public partial class SceneVision : MonoBehaviour
     private const int LabelMaxLength = 48;
     private const int ReasonMaxLength = 120;
     private const int QuestionMaxLength = 160;
-    // Qwen-VL needs at least ~1024 image tokens to ground small targets; 1280x960 gives about 1200 (640x480 gave 300).
-    private const int CaptureWidth = 1280;
-    private const int CaptureHeight = 960;
+    // Keep the 4:3 view and align to Qwen3.5's 16-pixel patches / 2x2 merge grid.
+    // 2304x1728 preserves small-target detail at 3,888 visual tokens before backend resizing.
+    private const int CaptureWidth = 2304;
+    private const int CaptureHeight = 1728;
     private const int RequestTimeoutSeconds = 120;
     private const float CoordinateScale = 1000f;
     private const float RaycastDistance = 20f;
@@ -98,25 +97,83 @@ public partial class SceneVision : MonoBehaviour
     private const string ModelKeepAlive = "60m";
 
 
-    private const string StrictSourceChoicePolicy =
-        "A generic category is NOT a specific choice: with a pink bear and a brown bear visible, 'put the bear in box 2' " +
-        "requires asking which bear. Do not prefer a typical color, the nearest object, or an example below. " +
-        "Only a user's description or confirmation selects a candidate. ";
-    private const string StrictAmbiguityPolicy =
-        "For a move request with ambiguous references, multiple plausible objects/destinations, missing targets, " +
-        "or a requested target/region you cannot clearly identify, set canExecute=false and needsClarification=true. " +
-        "Ask a concise question in question, naming the uncertain object or destination and useful visible choices " +
-        "such as color, left/right or near/far. Ask only ONE question about ONE unresolved target at a time: " +
-        "clarify the source first if both targets are unclear, then ask only about the remaining destination. Never choose arbitrarily. ";
-    private const string InitialRegionChoicePolicy =
-        "This is the INITIAL command in a study with a deliberately broad green pointing region. If the action and destination " +
-        "are clear and several movable toys inside the circle match a broad source description, choose the most plausible " +
-        "matching toy using the words, pointing area and visible scene. The initial description need not uniquely identify one toy. " +
-        "Do not ask which toy solely because several match, and do not invent missing colors or intentionally choose a wrong toy. ";
-    private const string InitialRegionAmbiguityPolicy =
-        "Ask for clarification when the moving action or destination is unresolved, no visible source inside the region fits " +
-        "the request, or there is no plausible transfer task. Source ambiguity alone may be resolved with a best initial choice. " +
-        "Later user corrections must refine this choice using their full description and unchanged destination. ";
+    private const string SingleTargetChoicePolicy =
+        "For every command and follow-up reply, locate exactly ONE most plausible movable source in the CURRENT image " +
+        "using the full active request, latest words and visible pointing area. When the action and destination are known, " +
+        "several matching toys are not a reason to ask which one: choose the best visual match. " +
+        "If equally plausible, choose the one closest to the center of the pointing circle when present, otherwise the clearest visible match. " +
+        "Do not return candidate lists or require a separate candidate confirmation. Never reuse a previous target's coordinates. ";
+    private const string SingleTargetAmbiguityPolicy =
+        "If a plausible matching source and the requested destination can be grounded, return canExecute=true with their " +
+        "current image points. A follow-up answer refines the same action and destination unless explicitly changed. " +
+        "Ask for missing action or destination only when it cannot be recovered from the active conversation. " +
+        "If no plausible requested target is visible, return canExecute=false rather than inventing a target or point. ";
+
+    private const string ApproximateSourcePolicy =
+        "Try to locate the requested source exactly. If it cannot be located, choose the closest visible movable toy " +
+        "that fits the description. Prefer the same category; when none is visible, prefer a similar shape or function. " +
+        "Use the requested color, position and pointing to rank plausible matches. A shared color alone does not make " +
+        "a clearly different object a close substitute. Put a point on the visible surface of the toy you actually chose. " +
+        "Even an approximate category match must satisfy the requested spatial relations and landmark constraints; " +
+        "a similar shape on the wrong side is not a substitute. " +
+        "Use only that toy's actual category and color in its source label, keeping landmark names out of the label. " +
+        "Keep the requested destination and report no source only when no plausible visible match exists. ";
+
+    private const string SpatialRelationPolicy =
+        "Apply the SAME spatial rules to EVERY toy category, whether it is the target or a landmark, and to destinations. " +
+        "First resolve what moves, which landmarks are referenced, and whose viewpoint each relation uses. " +
+        "A landmark is not the source unless the user asks to move it. Match the target and all stated landmarks together, " +
+        "including their colors and locations; when landmarks repeat, choose the pair or group that best fits the WHOLE request. " +
+        "Start in the pointing circle when present; a better match elsewhere in the visible image is valid. " +
+        "Use the following spatial calibration for THIS image: " +
+        "(1) Without an explicit viewpoint, horizontal relations to a named or held object use the USER/CAMERA viewpoint. " +
+        "LEFT/RIGHT mean the user's horizontal left/right at that landmark; they do not use the landmark's own facing. " +
+        "IN FRONT OF means the near ground side of the landmark, toward the user; BEHIND means its far ground side, away " +
+        "from the user. Front-left/front-right/back-left/back-right combine BOTH horizontal constraints. Allow lateral " +
+        "offset unless the user says directly or aligned. Compare floor positions and perspective, not just image centres: " +
+        "a taller toy can extend higher in the image without being farther away; occlusion alone does not prove behind. " +
+        "(2) 'You/your' refers to the flying DRONE; 'me/my' refers to the USER. Use the supplied captured drone axes for " +
+        "your front/back/left/right, and the camera's horizontal facing for my front/back/left/right. Explicit 'from your " +
+        "view', 'from my view', or another stated viewpoint overrides the default, also for relations around a named toy. " +
+        "Use each landmark's current position in THIS image. A held toy uses the ground point beneath its current position " +
+        "for horizontal relations; lifting it does not silently change the default viewpoint to the drone. " +
+        "(3) Use a toy's OWN front/back/left/right only when its own facing or body part is explicitly requested. Infer " +
+        "that facing from visible features such as a face, beak, vehicle front or light-emitting end, without assuming " +
+        "every shape has a discernible heading. Its own left/right are as if facing the same way as that toy, so a toy " +
+        "facing the user has reversed left/right. Do not invent an orientation for a symmetric or obscured toy. " +
+        "(4) ABOVE/BELOW and OVER/UNDER describe physical height, not image top/bottom or floor depth, unless the user " +
+        "explicitly requests image/screen positions. Directly under an airborne landmark means its ground projection. " +
+        "For an existing on/on-top-of relation, look for visible support/contact; for a requested placement, locate the " +
+        "visible support surface without requiring the source to be there already. INSIDE/OUTSIDE a box or region uses " +
+        "its visible boundary; an inside destination is the interior region. Occlusion by a wall does not establish containment. " +
+        "(5) NEAR/NEXT TO/BESIDE/ADJACENT and FAR FROM compare spatial separation from the stated reference, not color " +
+        "or pixel size. CLOSER/FARTHER and NEAREST/FARTHEST use the named reference, otherwise the user/camera. " +
+        "LEFTMOST/RIGHTMOST/FRONTMOST/BACKMOST and MIDDLE rank only the toys matching the other requested constraints; " +
+        "frontmost/backmost mean nearest/farthest in the chosen viewpoint. BETWEEN uses all named bounding landmarks " +
+        "and their intervening space; AMONG/IN THE MIDDLE OF uses the described group, not the whole image centre. " +
+        "Keep all combined spatial constraints after applying the latest correction. Verify the chosen visible target " +
+        "against the requested side, depth, height and landmarks before returning its image point. If no plausible target " +
+        "fits the spatial relation, report it unlocated instead of selecting the landmark or an unrelated toy. ";
+
+    private const string SingleTargetLocationPrompt =
+        "Locate ONE transfer task in the current image using the active conversation. Latest user corrections override " +
+        "earlier descriptions; preserve the action and destination unless the user changed them. " +
+        "If action and destination are known, select the most plausible matching movable source, even when several match. " +
+        "Do not list candidates or ask which one solely because multiple sources match. Start looking in the visible pointing circle " +
+        "when present and use a better match elsewhere if needed. Do not invent a missing action, destination, object or coordinate. " +
+        SpatialRelationPolicy + ApproximateSourcePolicy +
+        "Return only JSON with canExecute, needsClarification, question, reason, objectLabel, destinationLabel, " +
+        "objectX, objectY, destinationX, destinationY. Coordinates use 0-1000 from top-left; labels are at most 48 characters. " +
+        "For a grounded transfer use canExecute=true, needsClarification=false, an empty question and current target points. " +
+        "If the task cannot be grounded, use canExecute=false, explain why, use empty labels for missing targets and zero " +
+        "for unused coordinates. Never substitute a guessed scene object for a missing visual location.";
+
+    private const string SilentExecutionPolicy =
+        "This condition executes without questions or candidate demonstrations. When the transfer action and destination " +
+        "are supplied, choose the most plausible actual movable source using the latest words, pointing region and image, " +
+        "even if several sources are plausible. Return canExecute=true, needsClarification=false and an empty question. " +
+        "Never ask which one or ask for confirmation. Do not invent a missing action or destination; if no transfer can " +
+        "be grounded, return canExecute=false, needsClarification=false with a reason and an empty question. ";
 
     private const string SystemPrompt =
         "You are controlling a robot in a virtual room. " +
@@ -125,9 +182,9 @@ public partial class SceneVision : MonoBehaviour
         "{sourceChoicePolicy}" +
         "LATEST USER CORRECTIONS OVERRIDE earlier misheard object names and qualifiers. Do not keep superseded ASR words " +
         "as extra requirements. Preserve every part of the task the user did not change, especially its action and destination. " +
-        "A short reply does not need an action verb. 'Yes' confirms the single candidate proposed in the immediately preceding " +
-        "assistant question. 'Yes, pink teddy bear' confirms that bear and keeps the previously requested destination, e.g. box number 2. " +
-        "If the question was a choice between multiple candidates, a bare 'yes' does not select one; ask which candidate. " +
+        "An earlier rejection does not permanently exclude an object. A later explicit choice or confirmation can select it again. " +
+        "A short reply does not need an action verb. Interpret it using the active task and locate one best matching target " +
+        "again in the current image. 'Yes, pink teddy bear' keeps the previously requested destination, e.g. box number 2. " +
         "Do not ask the user to reconfirm an unchanged, explicitly named destination once it is identifiable in the image. " +
         "Resolve the latest confirmation BEFORE deciding whether the instruction can execute. Never reject a continuing task " +
         "because a previous transcript contained words the user has since corrected. " +
@@ -135,11 +192,12 @@ public partial class SceneVision : MonoBehaviour
         "First decide whether it is a clear request to pick up and move a physical object to a destination. " +
         "Use the command context AND visible image to infer the intended source and destination. " +
         "For example, 'beer' may mean 'bear' if only a bear is visible and that interpretation fits the task. " +
-        "This is an example, not a rule: if a beer and a bear are both plausible, ask the user which one. " +
+        "This is an example, not a rule: weigh the active request and current image to choose the most plausible matching object. " +
         "Speech correction must preserve the ACTIVE request's colors, object parts and spatial qualifiers, " +
         "after applying the latest user corrections. " +
         "Treat those qualifiers as required constraints for BOTH the source and destination; " +
         "do not drop or broaden them to make a nearby object or region fit the command. " +
+        SpatialRelationPolicy +
         "Do not require a wake word; it has already been handled before this request. " +
         "Use the image itself; do not rely on Unity GameObject names. " +
         "Ignore HUD overlays or text as physical objects. The quadcopter drone hovering in the air carries out the task and is " +
@@ -147,18 +205,18 @@ public partial class SceneVision : MonoBehaviour
         "'could you put the bear...' and 'please move...'. Discard fillers or irrelevant background words " +
         "if one clear transfer instruction remains. A dropped or misheard action word is acceptable " +
         "only when the moving intention and destination are clear and the source follows the target-selection policy above. Do not require exact noun spelling, " +
-        "articles, or grammar when the image supports a single interpretation. " +
+        "articles, or grammar when the words and current image support a plausible transfer. " +
         "{ambiguityPolicy}" +
-        "For example: user 'Put the bear into box number 2'; assistant 'Did you mean the pink teddy bear on the floor?'; " +
-        "user 'Yes pink teddy bear' means 'Put the pink teddy bear on the floor into box number 2'. " +
+        "For example: user 'Put the bear into box number 2', then 'the pink teddy bear on the floor' means " +
+        "'Put the pink teddy bear on the floor into box number 2'; locate that bear again in the current image. " +
         "The original box remains the destination; 'on the floor' describes the source's current location. " +
         "Reject unrelated questions or conversation, greetings, noise and competing instructions with " +
         "canExecute=false, needsClarification=false and an empty question. " +
         "Do not invent an instruction, object, destination, or location to make the command executable. " +
         "When rejecting, set canExecute=false, give a brief reason, use empty labels for unknown targets, " +
         "and set all coordinates to 0 as unused placeholders. They will not be used for movement. " +
-        "When confident, set canExecute=true, needsClarification=false, question empty, give a brief reason and short visual descriptions " +
-        "in objectLabel and destinationLabel. Labels are display text only. " +
+        "When a plausible transfer has visible points, set canExecute=true, needsClarification=false, question empty, give a brief reason and short visual descriptions " +
+        "in objectLabel and destinationLabel. Keep objectLabel to the chosen toy's own category and color. " +
         "Use normalized image coordinates from 0 to 1000. " +
         "The top-left corner of the image is (0, 0). " +
         "The bottom-right corner of the image is (1000, 1000). " +
@@ -224,6 +282,8 @@ public partial class SceneVision : MonoBehaviour
     [System.Serializable]
     public class VisionCommandResult
     {
+        [JsonIgnore] public bool objectPointAdjusted;
+        [JsonIgnore] public float rawObjectX, rawObjectY;
         public bool canExecute;
         public bool needsClarification;
         public string question;
@@ -238,88 +298,56 @@ public partial class SceneVision : MonoBehaviour
 
 
     // Keep the view that produced the image: the headset may move during Ollama.
-    private struct CapturedView
+    internal struct CapturedView
     {
         private Ray bottomLeft;
         private Ray bottomRight;
         private Ray topLeft;
         private Ray topRight;
-        private Matrix4x4 worldToClip;
-        private bool hasDroneReference, hasToyReference;
-        private Vector3 dronePosition, droneForward, droneRight, referenceToyPosition;
+        private bool hasDroneReference;
+        private Vector3 dronePosition, droneForward, droneRight;
         private Vector3 userPosition, userForward, userRight;
         private Vector3 forward;
         private bool hasSelectionRegion;
-        private Ray selectionRegionAxis;
-        private float selectionRegionHalfAngle;
         private Vector3 selectionFloorCenter;
         private float selectionFloorRadius;
+        private int imageWidth, imageHeight;
 
         public bool HasSelectionRegion => hasSelectionRegion;
-        public Vector3 SelectionRegionCenter => selectionFloorCenter;
-        public Vector3 SearchAnchor => hasSelectionRegion ? selectionFloorCenter : hasToyReference ? referenceToyPosition : dronePosition;
+        public float SelectionRegionRadius => selectionFloorRadius;
+        public int ImageWidth => imageWidth > 0 ? imageWidth : CaptureWidth;
+        public int ImageHeight => imageHeight > 0 ? imageHeight : CaptureHeight;
+        public Vector3 CapturedUserPosition => userPosition;
+        public Vector3 CapturedUserPlanarForward => userForward;
+        public Vector3 CapturedUserPlanarRight => userRight;
+        public bool HasCapturedDrone => hasDroneReference;
+        public Vector3 CapturedDronePosition => dronePosition;
+        public Vector3 CapturedDronePlanarForward => droneForward;
+        public Vector3 CapturedDronePlanarRight => droneRight;
 
-        public CapturedView(Camera camera, bool regionActive, Vector3 regionCenter, float regionAngle,
-            Transform drone = null, Transform referenceToy = null)
+        public CapturedView(Camera camera, bool regionActive, Vector3 regionCenter, float regionRadius,
+            Transform drone = null)
         {
+            imageWidth = camera.targetTexture != null ? camera.targetTexture.width : CaptureWidth;
+            imageHeight = camera.targetTexture != null ? camera.targetTexture.height : CaptureHeight;
             hasDroneReference = drone != null;
-            hasToyReference = referenceToy != null;
             dronePosition = drone != null ? drone.position : Vector3.zero;
-            droneForward = drone != null ? Vector3.ProjectOnPlane(drone.forward, Vector3.up).normalized : Vector3.zero;
-            droneRight = drone != null ? Vector3.ProjectOnPlane(drone.right, Vector3.up).normalized : Vector3.zero;
-            referenceToyPosition = referenceToy != null
-                ? TrySeenBounds(referenceToy, out Bounds referenceBounds) ? referenceBounds.center : referenceToy.position
-                : Vector3.zero;
+            droneForward = droneRight = Vector3.zero;
+            if (drone != null)
+                GetPlanarAxes(drone, out droneForward, out droneRight);
             userPosition = camera.transform.position;
-            userForward = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up).normalized;
-            userRight = Vector3.ProjectOnPlane(camera.transform.right, Vector3.up).normalized;
-            worldToClip = camera.projectionMatrix * camera.worldToCameraMatrix;
+            GetPlanarAxes(camera.transform, out userForward, out userRight);
             forward = camera.cameraToWorldMatrix.MultiplyVector(Vector3.back).normalized;
             bottomLeft = camera.ViewportPointToRay(new Vector3(0f, 0f, 0f), Camera.MonoOrStereoscopicEye.Mono);
             bottomRight = camera.ViewportPointToRay(new Vector3(1f, 0f, 0f), Camera.MonoOrStereoscopicEye.Mono);
             topLeft = camera.ViewportPointToRay(new Vector3(0f, 1f, 0f), Camera.MonoOrStereoscopicEye.Mono);
             topRight = camera.ViewportPointToRay(new Vector3(1f, 1f, 0f), Camera.MonoOrStereoscopicEye.Mono);
-            hasSelectionRegion = regionActive && Vector3.Dot(regionCenter - camera.transform.position, forward) > 0f;
-            selectionRegionAxis = new Ray(camera.transform.position,
-                hasSelectionRegion ? (regionCenter - camera.transform.position).normalized : forward);
-            selectionRegionHalfAngle = Mathf.Clamp(regionAngle, 0f, 45f);
+            hasSelectionRegion = regionActive;
             selectionFloorCenter = regionCenter;
-            selectionFloorRadius = Vector3.Distance(camera.transform.position, regionCenter) *
-                Mathf.Tan(selectionRegionHalfAngle * Mathf.Deg2Rad);
+            selectionFloorRadius = regionActive ? Mathf.Max(.015f, regionRadius) : 0f;
             if (!HasValidDepth(bottomLeft) || !HasValidDepth(bottomRight) ||
                 !HasValidDepth(topLeft) || !HasValidDepth(topRight))
                 throw new System.InvalidOperationException("Invalid camera capture rays. Check the camera projection.");
-        }
-
-        public bool TryProjectPoint(Vector3 world, out Vector2 imagePoint)
-        {
-            imagePoint = default;
-            Vector4 clip = worldToClip * new Vector4(world.x, world.y, world.z, 1f);
-            if (!(clip.w > 0f) || float.IsInfinity(clip.w))
-                return false;
-            float x = (clip.x / clip.w + 1f) * .5f;
-            float y = (clip.y / clip.w + 1f) * .5f;
-            if (!(x >= 0f && x <= 1f && y >= 0f && y <= 1f))
-                return false;
-            imagePoint = new Vector2(x * CoordinateScale, (1f - y) * CoordinateScale);
-            return true;
-        }
-
-        // Spatial ranking uses the pose captured with the image, not the pose after a model response.
-        public bool TryMatchDirection(string reference, string direction, Vector3 candidate, out bool matches)
-        {
-            matches = false;
-            if (reference != "user" && (!hasDroneReference || (reference == "toy" && !hasToyReference)))
-                return false;
-            Vector3 origin = reference == "user" ? userPosition : reference == "toy" ? referenceToyPosition : dronePosition;
-            Vector3 ahead = reference == "user" ? userForward : droneForward;
-            Vector3 right = reference == "user" ? userRight : droneRight;
-            Vector3 axis = direction == "left" ? -right : direction == "right" ? right :
-                direction == "back" ? -ahead : ahead;
-            if (axis.sqrMagnitude < .5f)
-                return false;
-            matches = Vector3.Dot(Vector3.ProjectOnPlane(candidate - origin, Vector3.up), axis) > .03f;
-            return true;
         }
 
         public Ray ViewportPointToRay(float x, float y)
@@ -331,16 +359,6 @@ public partial class SceneVision : MonoBehaviour
             Vector3 topDirection = Vector3.Lerp(DepthDirection(topLeft), DepthDirection(topRight), x);
             return new Ray(Vector3.Lerp(bottomOrigin, topOrigin, y),
                 Vector3.Lerp(bottomDirection, topDirection, y).normalized);
-        }
-
-        public bool IsInsideSelectionRegion(float imageX, float imageY)
-        {
-            if (!hasSelectionRegion)
-                return true;
-            if (imageX < 0f || imageX > CoordinateScale || imageY < 0f || imageY > CoordinateScale)
-                return false;
-            Ray candidate = ViewportPointToRay(imageX / CoordinateScale, 1f - imageY / CoordinateScale);
-            return Vector3.Angle(selectionRegionAxis.direction, candidate.direction) <= selectionRegionHalfAngle;
         }
 
         public bool IsTargetInsideSelectionRegion(Transform target)
@@ -495,6 +513,7 @@ public partial class SceneVision : MonoBehaviour
         if (registeredRobot != null)
         {
             registeredRobot.TaskStatusChanged += OnRobotTaskStatusChanged;
+            registeredRobot.TaskMilestoneReached += OnTaskFeedbackMilestone;
             registeredRobot.CorrectionRequested += OnCorrectionRequested;
         }
     }
@@ -505,6 +524,7 @@ public partial class SceneVision : MonoBehaviour
         if (registeredRobot != null)
         {
             registeredRobot.TaskStatusChanged -= OnRobotTaskStatusChanged;
+            registeredRobot.TaskMilestoneReached -= OnTaskFeedbackMilestone;
             registeredRobot.CorrectionRequested -= OnCorrectionRequested;
         }
         registeredRobot = null;
@@ -516,6 +536,8 @@ public partial class SceneVision : MonoBehaviour
         LogInteraction("robot_state", status);
         if (!trackingAvatarTask || tryingPlannedError)
             return;
+        if (status == "Task completed" && hasCompletedPlaceFeedback)
+            activeDestinationDescription = completedPlaceDescription;
         if (debugOverlay != null)
             debugOverlay.ShowMessage(status);
         PublishTaskStatus(status, activeObjectDescription, activeDestinationDescription);
@@ -566,6 +588,7 @@ public partial class SceneVision : MonoBehaviour
     public void AbortInteraction()
     {
         trackingAvatarTask = false;
+        ClearPredefinedTrial();
         ResetCorrections();
         ClearCorrectionEvidence();
         plannedToy = plannedBox = null;
@@ -578,7 +601,6 @@ public partial class SceneVision : MonoBehaviour
         isProcessing = false;
         if (robotMove != null)
         {
-            robotMove.StopShowing();
             if (robotMove.IsBusy)
                 robotMove.CancelTask("Stopped: back to the menu.");
         }
@@ -589,29 +611,16 @@ public partial class SceneVision : MonoBehaviour
         }
         if (debugOverlay != null)
             debugOverlay.ClearDisplay();
+        ClearInputTrace();
         PublishTaskStatus("Idle", NotSelected, NotSelected);
     }
 
 
-    // spoken: the words of an utterance (VoiceManager). The view held when its trigger was let go (study strategy
-    // "capture at release") is claimed for them, and goes to the vision model only if these words start a vision step.
+    // VoiceManager supplies spoken words through the same fresh-image route as typed input.
     public void FindObject(string userCommand, bool spoken)
     {
-        // While the drone still works out a command, words cannot start another vision step ("stop" cancels it): the
-        // running step keeps its own view.
-        if (isProcessing)
-        {
-            FindObject(userCommand);
-            return;
-        }
-        stepView?.Drop();
-        stepView = spoken ? ClaimHeldView(userCommand) : null;
+        // Speech and typed replies share the same fresh-capture path; no earlier utterance image is claimed.
         FindObject(userCommand);
-        if (isProcessing)
-            return;
-        // Stopped, answered without the model, or turned away: the view is not needed.
-        stepView?.Drop();
-        stepView = null;
     }
 
     public void FindObject(string userCommand)
@@ -622,6 +631,7 @@ public partial class SceneVision : MonoBehaviour
         );
         if (!isActiveAndEnabled)
         {
+            RecordInputDisposition("rejected", "scene-vision-disabled");
             Debug.LogWarning("SceneVision is disabled. Command cancelled.");
             LogCommandCannotExecute(userCommand, "SceneVision is disabled.", false);
             return;
@@ -629,6 +639,7 @@ public partial class SceneVision : MonoBehaviour
         ResolveDrone();
         if (captureCamera == null || robotMove == null)
         {
+            RecordInputDisposition("rejected", captureCamera == null ? "capture-camera-missing" : "robot-missing");
             Debug.LogError("Assign SceneVision captureCamera, and add a claw drone (Tools/Generate Claw Drone Robot).");
             LogCommandCannotExecute(userCommand, captureCamera == null
                 ? "Capture camera is not assigned." : "No claw drone found in the scene.", false);
@@ -636,12 +647,12 @@ public partial class SceneVision : MonoBehaviour
         }
         if (string.IsNullOrWhiteSpace(userCommand))
         {
+            RecordInputDisposition("rejected", "empty-command");
             Debug.LogWarning("Empty command. Nothing to process.");
             LogCommandCannotExecute(userCommand, "The command is empty.", false);
             return;
         }
         userCommand = userCommand.Trim();
-        string latestUserWords = userCommand;
         // The correction study: words while the drone works on a task, or waits to hear whether it got it right, correct
         // that task (SceneVisionCorrections).
         if (TryCorrect(userCommand))
@@ -681,13 +692,12 @@ public partial class SceneVision : MonoBehaviour
             RejectMarkedToy(userCommand);
             return;
         }
-        // Answers to the drone's own questions: a task it stopped after a stare, or candidates it is showing.
+        // Explicit resume/cancel replies to a task paused after a stare remain control operations.
         if (!isProcessing && robotMove.IsAwaitingCorrection && HandleCorrectionReply(userCommand))
-            return;
-        if (!isProcessing && Touring && HandleTourReply(userCommand))
             return;
         if (isProcessing || robotMove.IsBusy)
         {
+            RecordInputDisposition("busy", isProcessing ? "vision-request-running" : "robot-task-running");
             Debug.LogWarning("A vision request or drone task is already running. Please wait.");
             LogInteraction("busy", userCommand);
             return;
@@ -696,7 +706,7 @@ public partial class SceneVision : MonoBehaviour
         if (IsUnscopedConfirmation(userCommand, IsAwaitingClarification))
         {
             LogInteraction("confirmation_without_context", userCommand);
-            PublishTaskStatus("No pending candidate to confirm. Please say what to move and where.");
+            PublishTaskStatus("No active transfer to confirm. Please say what to move and where.");
             Flash("Please tell me what to move and where.");
             return;
         }
@@ -704,22 +714,13 @@ public partial class SceneVision : MonoBehaviour
         if (!IsAwaitingClarification || IsNewTransferCommand(userCommand))
             ClearCorrectionEvidence();
 
-        // Voice and gestures together: what the finger showed stands in for "this" and "there". With both shown, the
-        // targets are known and the model is not needed.
+        // Current pointing may describe the request, but never fixes a language command to an earlier entity.
         Pointed pointed = TakePointedTargets(userCommand);
-        if (pointed.toy != null && pointed.box != null && !IsCancellation(userCommand))
+        if (HasSpokenBoxDestination(userCommand))
         {
-            NotePointed(pointed);
-            StartGestureTask(pointed.toy, pointed.box, pointed.boxPoint, userCommand);
-            return;
-        }
-        // With the ray only: the ray on the toy and a box named by its number leave the model nothing to work out.
-        if (PointsWithRayOnly && pointed.toy != null && !IsCancellation(userCommand) &&
-            TryNumberedBoxIn(userCommand, pointed.toy, out Transform numbered, out Vector3 numberedFloor))
-        {
-            NotePointed(pointed);
-            StartGestureTask(pointed.toy, numbered, numberedFloor, userCommand);
-            return;
+            // A spoken box label still needs visual grounding; an incidental point or older pin cannot resolve it.
+            pointed.box = null;
+            pointed.boxPoint = Vector3.zero;
         }
         string shown = PointingNote(pointed);
 
@@ -731,16 +732,6 @@ public partial class SceneVision : MonoBehaviour
             if (debugOverlay != null)
                 debugOverlay.ShowMessage("Task cancelled. " + NewCommandHint);
             Flash("OK, cancelled.");
-            return;
-        }
-        if (IsAwaitingClarification && IsAmbiguousConfirmation(ClarificationQuestion, userCommand))
-        {
-            string previousQuestion = ClarificationQuestion;
-            AppendClarification(userCommand);
-            BeginClarification(new VisionCommandResult {
-                needsClarification = true,
-                question = "Please name one option. " + ShortText(previousQuestion, 130)
-            });
             return;
         }
         if (IsAwaitingClarification && !IsNewTransferCommand(userCommand))
@@ -757,16 +748,35 @@ public partial class SceneVision : MonoBehaviour
         }
 
         objectLabel = destinationLabel = NotSelected;
-        PinPointed(pointed);
-        // Only the latest user's words can pin a box. A robot's question in the dialogue is not an instruction.
-        PinExplicitDestination(latestUserWords);
+        NotePointed(pointed);
         StartVisionStep(userCommand, CaptureAndAsk(userCommand), "Command received. Checking the scene...");
         Say("Let me see...");
     }
 
 
+    // A pointing reply supplies current input evidence, never a cached physical selection.
+    void ReacquirePointedReply(string reply)
+    {
+        if (isProcessing) return;
+        string command;
+        if (IsAwaitingClarification && !string.IsNullOrEmpty(PendingOriginalCommand))
+            command = AppendClarification(reply);
+        else
+        {
+            ForgetConversation();
+            PendingOriginalCommand = reply;
+            conversation.Add(new VisionMessage { role = "user", content = reply });
+            command = reply;
+        }
+        StartVisionStep(command, CaptureAndAsk(command), "Reply received. Checking a fresh view...");
+    }
+
     void StartVisionStep(string command, IEnumerator step, string status)
     {
+        DropCaptures();
+        stepView = receivingSpokenView?.TakeCapture();
+        stepPointingRegion = receivingSpokenView?.PointingRegion;
+        FreezeVisionStepInput();
         objectHitName = destinationHitName = null;
         PublishTaskStatus(status);
         commandExecutionStarted = false;
@@ -785,6 +795,7 @@ public partial class SceneVision : MonoBehaviour
     IEnumerator RunVisionStep(string userCommand, IEnumerator step)
     {
         bool correction = correctionStep;
+        string stepInput = visionStepInputId;
         try
         {
             yield return step;
@@ -794,8 +805,7 @@ public partial class SceneVision : MonoBehaviour
             if (!commandExecutionStarted && !commandFailureReported && !IsAwaitingClarification)
                 LogCommandCannotExecute(userCommand, "The robot task could not be started.");
             isProcessing = false;
-            stepView?.Drop();
-            stepView = null;
+            DropCaptures();
             if (!IsAwaitingClarification)
             {
                 if (correction)
@@ -806,47 +816,19 @@ public partial class SceneVision : MonoBehaviour
                 else
                     EndClarification();
             }
+            FinishVisionStepInput(stepInput);
         }
     }
 
 
-    // The view to ask about: the one held when the trigger was let go on these words, else the view now. Waits for its
-    // JPEG (made on a worker thread) before asking.
     IEnumerator CaptureAndAsk(string userCommand)
     {
-        if (stepView != null)
-        {
-            float age = Time.realtimeSinceStartup - stepView.takenAt;
-            Debug.Log("[SceneVision] Using the view held when the trigger was let go, " + age.ToString("0.0") + " s ago.");
-            LogInteraction("view", "held at trigger release, " + age.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) +
-                " s before the model was asked");
-        }
-        else
-        {
-            Debug.Log("Capturing scene...");
-            stepView = TakeCapture(out string failure);
-            if (stepView == null)
-            {
-                Debug.LogError(failure + " Command cancelled.");
-                LogCommandCannotExecute(currentCommand, failure);
-                yield break;
-            }
-        }
-        // Kept in stepView while its JPEG is made, so a cancelled command still frees its texture (DropCaptures).
-        ViewCapture capture = stepView;
-        bool ready = false;
-        yield return FinishCapture(capture, ok => ready = ok);
-        stepView = null;
-        if (!ready)
+        ViewCapture capture = null;
+        yield return FinishInitialCapture(value => capture = value, userCommand);
+        if (capture == null)
             yield break;
-        // Where the drone was in this image goes to the model with it, and what the user's hand and ray in it are.
-        droneNote = capture.droneNote;
-        pointingNote = capture.pointingNote;
-        if (capture.pointing)
-            LogInteraction("pointing_in_view", (capture.pointedTarget != null ? capture.pointedTarget.name : "nothing") +
-                (capture.pointedIsBox ? " (box)" : string.Empty));
-        Debug.Log("Image captured.");
-        yield return SendToVLM(capture.base64, userCommand, capture.view);
+        UseCaptureForModel(capture);
+        yield return SendToVLM(capture, userCommand);
     }
 
     static bool IsCancellation(string text)
@@ -868,18 +850,8 @@ public partial class SceneVision : MonoBehaviour
     static bool IsNewTransferCommand(string text)
     {
         return Regex.IsMatch(text,
-            @"^(?:(?:please|could you|can you|would you)\s+)*(?:put|place|move|take|bring|pick up|set)\b|^(?:请)?(?:把|将|拿|放|移动)",
+            @"^(?:(?:please|could you|can you|would you)\s+)*(?:put|place|move|take|bring|get|pick up|set)\b|^(?:请)?(?:把|将|拿|放|移动)",
             RegexOptions.IgnoreCase);
-    }
-
-    static bool IsAmbiguousConfirmation(string question, string answer)
-    {
-        string reply = (answer ?? string.Empty).Trim().TrimEnd(TerminalPunctuation).Trim();
-        bool onlyYes = Regex.IsMatch(reply,
-            @"^(?:yes|yeah|yep|sure|ok|okay|correct|that'?s right|是|是的|对|对的|好的|没错)$",
-            RegexOptions.IgnoreCase);
-        return onlyYes && Regex.IsMatch(question ?? string.Empty,
-            @"\bor\b|还是|或者|或是|二选一", RegexOptions.IgnoreCase);
     }
 
     static bool IsUnscopedConfirmation(string words, bool awaitingClarification)
@@ -888,16 +860,11 @@ public partial class SceneVision : MonoBehaviour
         return !awaitingClarification && (YesReply.IsMatch(text) || NoReply.IsMatch(text) || ContinueReply.IsMatch(text));
     }
 
-    void PinExplicitDestination(string command)
+    bool HasSpokenBoxDestination(string command)
     {
         bool explicitDestination = TryExplicitCorrectionDestination(command, out string destinationWords);
-        if ((!explicitDestination && BoxNumberIsSourceLocation(command)) ||
-            !TryNumberedBoxIn(explicitDestination ? destinationWords : command, null, out Transform box, out Vector3 floor))
-            return;
-        pinnedDestination = box;
-        pinnedDestinationPoint = floor;
-        destinationLabel = FriendlyName(box);
-        LogInteraction("destination_pinned", destinationLabel + "; source=explicit user destination");
+        return (explicitDestination || !BoxNumberIsSourceLocation(command)) &&
+            HasNumberedBoxDescription(explicitDestination ? destinationWords : command);
     }
 
     bool WantsClarification(VisionCommandResult result)
@@ -961,39 +928,31 @@ public partial class SceneVision : MonoBehaviour
         Vector3 centre = body != null ? drone.TransformPoint(body.bodyCenter) : drone.position;
         Vector3 at = camera.WorldToViewportPoint(centre, Camera.MonoOrStereoscopicEye.Mono);
         bool inView = at.z > 0f && at.x >= 0f && at.x <= 1f && at.y >= 0f && at.y <= 1f;
-        Vector3 camForward = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up).normalized;
-        Vector3 camRight = Vector3.ProjectOnPlane(camera.transform.right, Vector3.up).normalized;
-        Vector3 facing = Vector3.ProjectOnPlane(drone.forward, Vector3.up).normalized;
-        Vector3 left = -Vector3.ProjectOnPlane(drone.right, Vector3.up).normalized;
+        GetPlanarAxes(camera.transform, out Vector3 camForward, out Vector3 camRight);
+        GetPlanarAxes(drone, out Vector3 facing, out Vector3 droneRight);
         float distance = Vector3.Distance(camera.transform.position, centre);
+        string horizontalOutside = at.x < 0f ? "left of the image" : at.x > 1f ? "right of the image" : string.Empty;
+        string verticalOutside = at.y < 0f ? "below the image" : at.y > 1f ? "above the image" : string.Empty;
+        string outside = at.z <= 0f ? "behind the camera" : horizontalOutside +
+            (horizontalOutside.Length > 0 && verticalOutside.Length > 0 ? " and " : string.Empty) + verticalOutside;
         string where = inView
             ? "is at x=" + Mathf.RoundToInt(at.x * CoordinateScale) + ", y=" + Mathf.RoundToInt((1f - at.y) * CoordinateScale) +
               " in this image (0-1000 from its top-left corner)"
-            : "is not in this image (it is " + (at.z <= 0f ? "behind the user" : Vector3.Dot(centre - camera.transform.position,
-                camRight) < 0f ? "to the left of the image" : "to the right of the image") + ")";
-        Vector3 towardUser = Vector3.ProjectOnPlane(camera.transform.position - drone.position, Vector3.up);
-        // Pointing can capture a frame before the listening turn finishes. Only describe a
-        // face-to-face frame when that captured pose supports it; this never blocks a task.
-        bool faceToFace = Corrections == CorrectionMode.StopToListen && robotMove.IsAwaitingCorrection &&
-            towardUser.sqrMagnitude > .01f && facing.sqrMagnitude > .01f && Vector3.Angle(facing, towardUser) <= 15f;
-        string directions = faceToFace
-            ? "The application has determined that the drone is facing the user in this captured image. Use this supplied " +
-              "face-to-face reference directly; you do not need to infer the drone's heading from its appearance. " +
-              "ROBOT FRONT is the floor side extending from the ground reference TOWARD THE USER. ROBOT BACK is the " +
-              "opposite floor side, AWAY FROM THE USER. ROBOT LEFT is the user's right-hand side WHEN THE USER FACES " +
-              "THE DRONE; ROBOT RIGHT is that user's left-hand side. These left/right relations use the face-to-face " +
-              "reference, independently of any head turn or tilt in the image. "
-            : "The application supplies these approximate horizontal directions from that reference in this image: FRONT extends " +
-              DescribeGroundHeading(facing, camForward, camRight) + "; BACK extends " +
-              DescribeGroundHeading(-facing, camForward, camRight) + "; the drone's LEFT extends " +
-              DescribeGroundHeading(left, camForward, camRight) + "; its RIGHT extends " +
-              DescribeGroundHeading(-left, camForward, camRight) + ". ";
+            : "is not in this image (it is " + outside + ")";
+        // Every condition uses the pose in this image, including a frame taken before a listening turn finishes.
+        string directions = "The application supplies these approximate horizontal directions from that reference in this image: FRONT extends " +
+            DescribeGroundHeading(facing, camForward, camRight) + "; BACK extends " +
+            DescribeGroundHeading(-facing, camForward, camRight) + "; the drone's LEFT extends " +
+            DescribeGroundHeading(-droneRight, camForward, camRight) + "; its RIGHT extends " +
+            DescribeGroundHeading(droneRight, camForward, camRight) + ". ";
+        string groundLocation = gestures != null ? "That ground reference is " + DescribeImagePoint(camera,
+            new Vector3(drone.position.x, gestures.selectionFloorHeight, drone.position.z)) + ". " : string.Empty;
         return "[Spatial reference for THIS captured image: the flying drone the user talks to " + where + ", " +
             distance.ToString("0.0") + " m from the user. \"You\" and \"your\" refer to the DRONE; \"me\" and \"my\" " +
             "refer to the USER viewing the scene through this camera. For toys on the floor, use the ground point " +
             "directly below the drone as the reference origin. \"In front of you\" means the ground side along the drone's " +
             "horizontal facing direction; \"behind you\" means the opposite ground side. \"Under you\" means that ground " +
-            "reference itself. " + directions + "Use these directions to resolve the requested side " +
+            "reference itself. " + groundLocation + directions + "Use these directions to resolve the requested side " +
             "before locating the toy. Image top/bottom and generic foreground/background do not define the drone's " +
             "front/back. Return numerical target locations in the ORIGINAL IMAGE coordinates: x increases to the image's " +
             "right and y increases downward; follow the requested JSON field or array order. The robot-relative words " +
@@ -1021,8 +980,9 @@ public partial class SceneVision : MonoBehaviour
         return " [Held toy in THIS image: the drone holds the " + FriendlyName(held) + ", " + location + ". " +
             "If 'it' or 'this toy' has no other named or pointed referent, use this held toy. Use its CURRENT horizontal " +
             "position, not its former pickup position. It remains a spatial reference; 'another' selects a different toy. " +
-            "For unqualified front/back/left/right of this toy, apply the supplied drone directions at the toy's ground " +
-            "reference. If the user explicitly means the toy's own facing, use its visible face/orientation instead; " +
+            "For unqualified horizontal relations to this toy, use the same USER/CAMERA viewpoint as for any other " +
+            "named landmark. Use drone directions only when the user explicitly requests that viewpoint. " +
+            "If the user explicitly means the toy's own facing, use its visible face/orientation instead; " +
             "the toy's model axes are not supplied as evidence of its facing. Positions use 0-1000 image coordinates.]";
     }
 
@@ -1034,12 +994,22 @@ public partial class SceneVision : MonoBehaviour
         return "x=" + Mathf.RoundToInt(at.x * CoordinateScale) + ", y=" + Mathf.RoundToInt((1f - at.y) * CoordinateScale);
     }
 
+    // One orthonormal horizontal frame for capture metadata and prompt wording, including a nearly vertical gaze.
+    static void GetPlanarAxes(Transform pose, out Vector3 planarForward, out Vector3 planarRight)
+    {
+        planarForward = Vector3.ProjectOnPlane(pose.forward, Vector3.up);
+        if (planarForward.sqrMagnitude < .0001f)
+            planarForward = Vector3.Cross(Vector3.ProjectOnPlane(pose.right, Vector3.up), Vector3.up);
+        planarForward.Normalize();
+        planarRight = Vector3.Cross(Vector3.up, planarForward).normalized;
+    }
+
     // Wording only: include both components for an oblique heading, without filtering any candidate.
     static string DescribeGroundHeading(Vector3 direction, Vector3 cameraForward, Vector3 cameraRight)
     {
         float depth = Vector3.Dot(direction, cameraForward), side = Vector3.Dot(direction, cameraRight);
         string depthWords = depth < -.25f ? "toward the user/camera" : depth > .25f ? "away from the user/camera" : string.Empty;
-        string sideWords = side < -.25f ? "toward the image's LEFT" : side > .25f ? "toward the image's RIGHT" : string.Empty;
+        string sideWords = side < -.25f ? "toward the user's horizontal LEFT" : side > .25f ? "toward the user's horizontal RIGHT" : string.Empty;
         if (depthWords.Length == 0) return sideWords.Length > 0 ? sideWords :
             "in that drone-relative direction (its image direction is not reliably resolved from this camera view)";
         return depthWords + (sideWords.Length > 0 ? " and " + sideWords : string.Empty);
@@ -1047,6 +1017,14 @@ public partial class SceneVision : MonoBehaviour
 
     void BeginClarification(VisionCommandResult result)
     {
+        if (SilentExecution)
+        {
+            IsAwaitingClarification = false;
+            ClarificationQuestion = string.Empty;
+            LogCommandCannotExecute(currentCommand, string.IsNullOrWhiteSpace(result.reason)
+                ? "No executable target was resolved in the no-feedback condition." : result.reason);
+            return;
+        }
         IsAwaitingClarification = true;
         ClarificationQuestion = string.IsNullOrWhiteSpace(result.question)
             ? "Which object should I move? Describe its color or position."
@@ -1076,7 +1054,6 @@ public partial class SceneVision : MonoBehaviour
 
     void EndClarification()
     {
-        EndTour();
         StopAttending();
         ForgetConversation();
         if (dialog != null)
@@ -1094,12 +1071,6 @@ public partial class SceneVision : MonoBehaviour
         ClarificationQuestion = string.Empty;
         clarificationHistory = string.Empty;
         conversation.Clear();
-        pinnedSource = pinnedDestination = null;
-        pinnedSourceRegionView = default;
-        hasPinnedSourceRegionView = false;
-        knownObject = knownDestination = null;
-        rejectedTargets.Clear();
-        rejectedLabels.Clear();
     }
 
     void StopAttending()
@@ -1112,6 +1083,11 @@ public partial class SceneVision : MonoBehaviour
 
     void RecoverFromInvalidResponse(string reason)
     {
+        if (SilentExecution)
+        {
+            LogCommandCannotExecute(currentCommand, "The model's answer could not be read: " + reason);
+            return;
+        }
         // A correction While Working is never asked about: the drone carries on as it was.
         if (correctionStep && !CorrectionAnswers)
         {
@@ -1134,6 +1110,12 @@ public partial class SceneVision : MonoBehaviour
     void OnDisable()
     {
         UnregisterRobotEvents();
+        if (PredefinedTrialActive && robotMove != null && robotMove.IsBusy)
+        {
+            trackingAvatarTask = false;
+            robotMove.CancelTask("Stopped: the predefined interaction was disabled.");
+        }
+        ClearPredefinedTrial();
         ResetCorrections();
         EndGesture();
         EndClarification();
@@ -1175,74 +1157,42 @@ public partial class SceneVision : MonoBehaviour
 
     string TaskSystemPrompt(CapturedView view)
     {
-        bool initialGuess = AllowInitialRegionGuess && view.HasSelectionRegion && !correctionStep &&
-            string.IsNullOrEmpty(clarificationHistory);
-        LogInteraction("source_selection_policy", initialGuess ? "initial broad-region best match" : "description and correction constraints");
-        return SystemPrompt.Replace("{sourceChoicePolicy}", initialGuess ? InitialRegionChoicePolicy : StrictSourceChoicePolicy)
-            .Replace("{ambiguityPolicy}", initialGuess ? InitialRegionAmbiguityPolicy : StrictAmbiguityPolicy);
+        LogInteraction("source_selection_policy", SilentExecution
+            ? "fresh-image single best match; no feedback" : "fresh-image single best match");
+        return SystemPrompt.Replace("{sourceChoicePolicy}", SingleTargetChoicePolicy)
+            .Replace("{ambiguityPolicy}", SilentExecution ? SilentExecutionPolicy : SingleTargetAmbiguityPolicy);
     }
 
-    // The visible ring is a floor disk. Test a resolved toy's footprint, so its raised head need not lie in a tiny image cone.
-    bool SourcePointInsideRegion(CapturedView view, float x, float y)
+    // Publish valid returned pixels even when the response will not execute or a retry is needed.
+    void ShowReturnedModelPoints(VisionCommandResult result, ViewCapture capture)
     {
-        if (!view.HasSelectionRegion)
-            return true;
-        if (x < 0f || x > CoordinateScale || y < 0f || y > CoordinateScale || float.IsNaN(x) || float.IsNaN(y))
+        bool hasObject = (!string.IsNullOrWhiteSpace(result.objectLabel) || result.objectX != 0f || result.objectY != 0f) &&
+            result.objectX >= 0f && result.objectX <= CoordinateScale && result.objectY >= 0f && result.objectY <= CoordinateScale;
+        bool hasDestination = (!string.IsNullOrWhiteSpace(result.destinationLabel) || result.destinationX != 0f || result.destinationY != 0f) &&
+            result.destinationX >= 0f && result.destinationX <= CoordinateScale && result.destinationY >= 0f && result.destinationY <= CoordinateScale;
+        if (debugOverlay != null && debugOverlay.IsShowingCapture(capture.imageId))
+            debugOverlay.ShowModelPoints(hasObject ? new Vector2(result.objectX, result.objectY) : new Vector2(float.NaN, float.NaN),
+                hasDestination ? new Vector2(result.destinationX, result.destinationY) : new Vector2(float.NaN, float.NaN));
+        Rigidbody source = null;
+        if (hasObject && RaycastFromVLM(result.objectX, result.objectY, "OBJECT", capture.view, null, out RaycastHit sourceHit, capture.imageId))
+            source = WholeBody(sourceHit.collider);
+        if (hasDestination)
+            RaycastFromVLM(result.destinationX, result.destinationY, "DESTINATION", capture.view,
+                source != null && !source.isKinematic ? source.transform : null, out _, capture.imageId);
+    }
+
+    bool SourcePointHitsPickableToy(CapturedView view, float x, float y)
+    {
+        if (!(x >= 0f && x <= CoordinateScale && y >= 0f && y <= CoordinateScale))
             return false;
         Ray ray = view.ViewportPointToRay(x / CoordinateScale, 1f - y / CoordinateScale);
-        return TryToyAlong(ray, out Transform toy) ? view.IsTargetInsideSelectionRegion(toy) : view.IsInsideSelectionRegion(x, y);
+        return TryToyAlong(ray, out _);
     }
 
-    bool SourceSelectionInsideRegion(CapturedView view, Transform source, float x, float y)
+    IEnumerator SendToVLM(ViewCapture capture, string userCommand)
     {
-        return !view.HasSelectionRegion || (source != null
-            ? view.IsTargetInsideSelectionRegion(source) : SourcePointInsideRegion(view, x, y));
-    }
-
-    bool TryPrepareRegionExecution(VisionCommandResult result, string command, CapturedView view)
-    {
-        if (!ExecuteBestRegionCandidateOnMiss || !view.HasSelectionRegion)
-            return false;
-        string transfer = string.IsNullOrWhiteSpace(PendingOriginalCommand) ? command : PendingOriginalCommand;
-        if (!HasTransferAction(transfer))
-            return false;
-        Transform destination = pinnedDestination != null ? pinnedDestination : NumberedBox(result.destinationLabel);
-        if (destination == null || !TryBoxFloor(destination, null, out RaycastHit floor))
-            return false;
-        string description = string.IsNullOrWhiteSpace(result.objectLabel) ? transfer : result.objectLabel;
-        if (!TryRegionExecutionFallback(view, description, null, out Transform source, out string reason))
-            return false;
-        pinnedSource = source;
-        pinnedSourceRegionView = view;
-        hasPinnedSourceRegionView = true;
-        pinnedDestination = destination;
-        pinnedDestinationPoint = floor.point;
-        objectLabel = result.objectLabel = FriendlyName(source);
-        destinationLabel = result.destinationLabel = FriendlyName(destination);
-        result.canExecute = true;
-        result.needsClarification = false;
-        result.question = string.Empty;
-        result.reason = "Executing an uncertain source estimate inside the pointing region.";
-        result.objectX = result.objectY = float.NaN;
-        LogInteraction("source_estimate_execution", reason + "; destination=" + destination.name);
-        return true;
-    }
-
-    static bool HasTransferAction(string command)
-    {
-        string text = (command ?? string.Empty).Trim();
-        if (Regex.IsMatch(text, @"\b(?:don't|do not|never)\s+(?:put|place|move|take|bring|pick|set)\b|不要(?:移动|放|拿)|别(?:移动|放|拿)", RegexOptions.IgnoreCase) ||
-            Regex.IsMatch(text, @"^(?:what|why|where|who|when|how|suppose|imagine)\b", RegexOptions.IgnoreCase))
-            return false;
-        return Regex.IsMatch(text, @"\b(?:put|place|move|take|bring|pick up|set)\b|把|将|移动|放进", RegexOptions.IgnoreCase);
-    }
-
-    IEnumerator SendToVLM(
-        string base64Image,
-        string userCommand,
-        CapturedView capturedView
-    )
-    {
+        string base64Image = capture.base64;
+        CapturedView capturedView = capture.view;
         VisionCommandResult result = null;
         ModelReply finalReply = null;
         string lastResponseError = string.Empty;
@@ -1301,291 +1251,437 @@ public partial class SceneVision : MonoBehaviour
             RecoverFromInvalidResponse(lastResponseError);
             yield break;
         }
-        RememberEvidence(result, base64Image, capturedView);
         lastModelName = finalReply != null && !string.IsNullOrWhiteSpace(finalReply.model) ? finalReply.model : ModelDisplayName;
-        // Before the short questions below, which look for any toy of that kind and would lose the one the ray is on.
-        TrustRay(result, capturedView);
-
-        // A source point outside the cone is replaced only by a point returned for a matching toy inside the green
-        // region. If no such toy is found, ask the participant to point again instead of falling back to the exact ray.
-        if (capturedView.HasSelectionRegion && result.canExecute &&
-            !SourcePointInsideRegion(capturedView, result.objectX, result.objectY))
-            yield return SelectSourceInsideRegion(base64Image, userCommand, capturedView, result);
-
+        RecordModelDecision(result, "parsed");
+        ShowReturnedModelPoints(result, capture);
+        AdjustNearSourcePoint(result, capturedView, capture.imageId);
+        bool locatingKnownTransfer = false;
+        bool numberedDestination = HasSpokenBoxDestination(PendingOriginalCommand);
+        bool sourceLocated = result.canExecute;
+        bool destinationRelocalized = false;
         if (!result.canExecute)
-            TryPrepareRegionExecution(result, userCommand, capturedView);
-
-        // The long task prompt decides what to move and where; a small model then locates each target far more
-        // accurately when asked one short location-only question (measured: boxes 2/8 -> 7/8, toys 7/8).
-        if (refinePointsWithShortQuestions && result.canExecute)
         {
-            PublishTaskStatus("Locating the object and destination precisely...");
-            if (debugOverlay != null)
-                debugOverlay.ShowMessage("Locating the object and destination precisely...");
-            // A target the user picked from the drone's candidates needs no locating, nor a box named by its number.
-            if (pinnedSource == null && !capturedView.HasSelectionRegion)
-                yield return RefinePoint(base64Image, result, false);
-            if (pinnedDestination == null && NumberedBox(result.destinationLabel) == null)
-                yield return RefinePoint(base64Image, result, true);
-            TrustRay(result, capturedView);
+            bool hasDestination = HasDestinationPoint(result);
+            bool missingBoxOnRelease = capture.takenOnTalkRelease && numberedDestination &&
+                (!hasDestination || !DestinationPointHitsBox(capturedView, result));
+            bool severalMatches = Regex.IsMatch(result.reason + " " + result.question,
+                @"\b(?:multiple|several|many)\b.+\b(?:visible|match(?:es|ing)?|toys|objects|bottles)\b", RegexOptions.IgnoreCase);
+            bool sourceUnavailable = Regex.IsMatch(result.reason ?? string.Empty,
+                @"\bno\b.*\bvisible\b|\bnot (?:visible|found)\b|\b(?:cannot|can't) (?:see|find|locate|identify)\b",
+                RegexOptions.IgnoreCase);
+            bool sourceOnFloor = PointHitsSceneFloor(capturedView, result.objectX, result.objectY);
+            if (IsNewTransferCommand(PendingOriginalCommand) && (numberedDestination || hasDestination) &&
+                (WantsClarification(result) || severalMatches || sourceUnavailable || missingBoxOnRelease || sourceOnFloor || result.objectPointAdjusted))
+            {
+                locatingKnownTransfer = true;
+                if ((result.objectPointAdjusted || (!string.IsNullOrWhiteSpace(result.objectLabel) && (result.objectX > 0f || result.objectY > 0f))) &&
+                    SourcePointHitsPickableToy(capturedView, result.objectX, result.objectY))
+                {
+                    result.canExecute = true;
+                    result.needsClarification = false;
+                    result.question = string.Empty;
+                    result.reason = result.objectPointAdjusted ? "Kept the pickable source from a local pixel ray retry."
+                        : "Kept the pickable source from the first response.";
+                }
+                else
+                    yield return LocateTransferPoint(base64Image, capturedView, result, true, captureId: capture.imageId);
+                sourceLocated = result.canExecute;
+                if (sourceLocated && (!hasDestination || (numberedDestination && !DestinationPointHitsBox(capturedView, result))))
+                {
+                    destinationRelocalized = true;
+                    yield return LocateTransferPoint(base64Image, capturedView, result, false, numberedDestination, capture.imageId);
+                }
+            }
+            else if (WantsClarification(result))
+            {
+                yield return LocateSingleTarget(base64Image, capturedView, result, capture.imageId);
+                sourceLocated = result.canExecute;
+            }
         }
 
-        // An unclear target: find the likeliest candidates, so the drone can show them instead of only asking. Not for a
-        // correction of a task: the drone cannot fly off to show them in the middle of it.
-        tour.Clear();
-        if (!result.canExecute && showCandidatesWithDrone && robotMove != null && WantsClarification(result) && !correctionStep)
-            yield return FindCandidates(base64Image, capturedView, result);
+        // A physically usable hit is the selection even if the model described a different toy.
+        if (result.canExecute && !SourcePointHitsPickableToy(capturedView, result.objectX, result.objectY))
+        {
+            locatingKnownTransfer = true;
+            yield return LocateTransferPoint(base64Image, capturedView, result, true, captureId: capture.imageId);
+            sourceLocated = result.canExecute;
+        }
+
+        if (refinePointsWithShortQuestions && result.canExecute && !locatingKnownTransfer)
+        {
+            PublishTaskStatus("Locating the destination precisely...");
+            if (debugOverlay != null)
+                debugOverlay.ShowMessage("Locating the destination precisely...");
+            yield return RefineDestinationPoint(base64Image, result);
+        }
+
+        // A scene floor is not the requested destination. Re-ground it on the same image
+        // before any final execution check, including typed/fresh captures without a release frame.
+        bool requiresBox = numberedDestination || Regex.IsMatch(result.destinationLabel ?? string.Empty,
+            @"\bbox(?:es)?\b|盒|箱", RegexOptions.IgnoreCase);
+        if (sourceLocated && result.canExecute && !destinationRelocalized && DestinationPointHitsSceneFloor(capturedView, result))
+        {
+            locatingKnownTransfer = true;
+            destinationRelocalized = true;
+            LogInteraction("destination_point_retry", "The previous destination point reached the scene floor.");
+            if (debugOverlay != null)
+                debugOverlay.ShowMessage("Destination hit the room floor. Re-locating a new image point...");
+            TryToyAlong(capturedView.ViewportPointToRay(result.objectX / CoordinateScale, 1f - result.objectY / CoordinateScale),
+                out Transform ignoreSource);
+            yield return LocateTransferPoint(base64Image, capturedView, result, false, requiresBox, capture.imageId, ignoreSource);
+        }
+
+        CapturedView? supplementaryDestinationView = null;
+        if (sourceLocated && capture.takenOnTalkRelease && numberedDestination &&
+            (!result.canExecute || !DestinationPointHitsBox(capturedView, result)))
+        {
+            locatingKnownTransfer = true;
+            yield return LocateDestinationInCurrentView(result, view => supplementaryDestinationView = view);
+        }
 
         lastModelLatencyMs = (Time.realtimeSinceStartup - modelStartedAt) * 1000f;
         lastModelObjectLabel = result.objectLabel ?? string.Empty;
         lastModelDestinationLabel = result.destinationLabel ?? string.Empty;
-        lastModelObjectX = result.objectX;
-        lastModelObjectY = result.objectY;
+        lastModelObjectX = result.objectPointAdjusted ? result.rawObjectX : result.objectX;
+        lastModelObjectY = result.objectPointAdjusted ? result.rawObjectY : result.objectY;
         lastModelDestinationX = result.destinationX;
         lastModelDestinationY = result.destinationY;
-        HandleDecision(result, userCommand, capturedView);
-    }
-
-
-    IEnumerator SelectSourceInsideRegion(string base64Image, string userCommand, CapturedView view, VisionCommandResult result)
-    {
-        string label = string.IsNullOrWhiteSpace(result.objectLabel) ? "the object described in the user's command" : result.objectLabel.Trim();
-        string question = "The bright green circle is a pointing selection region. Find the movable toy that best matches " +
-            "the source description \"" + label + "\" in this command: \"" + userCommand + "\". Return the centre point " +
-            "of that toy only if its floor footprint is inside the green circle. Ignore all toys outside the circle. " +
-            "If no matching movable toy is inside, return found=false. Return that centre as " + PointWording + ".";
-        JObject answer = null;
-        yield return AskAboutImage(question, base64Image, PointSchema(), value => answer = value);
-        if (answer != null && answer.Value<bool?>("found") == true && TryReadPoint(answer, out float x, out float y) &&
-            SourcePointInsideRegion(view, x, y))
+        RecordModelDecision(result, "resolved", supplementaryDestinationView.HasValue);
+        if (locatingKnownTransfer && !result.canExecute)
         {
-            result.objectX = x;
-            result.objectY = y;
-            LogInteraction("selection_region_selected", label + " at image point " +
-                x.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "," +
-                y.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture));
+            LogCommandCannotExecute(userCommand, result.reason);
             yield break;
         }
-        result.canExecute = false;
-        result.needsClarification = true;
-        result.question = "I could not identify a matching toy inside the green pointing region. Could you point at the toy again?";
-        result.reason = "No matching movable toy was identified inside the pointing selection region.";
-        LogInteraction("selection_region_failed", "Could not find " + label + " inside the pointing region.");
+        HandleDecision(result, userCommand, capturedView, supplementaryDestinationView);
+    }
+
+    IEnumerator LocateDestinationInCurrentView(VisionCommandResult result, System.Action<CapturedView> resolved)
+    {
+        result.canExecute = result.needsClarification = false;
+        result.question = string.Empty;
+        ViewCapture current = stepView = TakeCapture(out string captureFailure);
+        if (current == null)
+        {
+            result.reason = captureFailure;
+            yield break;
+        }
+        LogInteraction("view", "current image captured for destination localization");
+        bool ready = false;
+        yield return FinishCapture(current, ok => ready = ok, reportFailure: false, showPreview: false);
+        stepView = null;
+        if (!ready)
+        {
+            result.reason = "Destination capture failed: " + current.error;
+            yield break;
+        }
+        UseCaptureForModel(current, recordSourceRegion: false);
+        yield return LocateTransferPoint(current.base64, current.view, result, false, requireBox: true, captureId: current.imageId);
+        if (result.canExecute)
+            resolved(current.view);
     }
 
 
-    // Asks for the centre of one labelled target on the same image and replaces the task prompt's point
-    // when the model finds it. Any failure keeps the original point.
-    IEnumerator RefinePoint(string base64Image, VisionCommandResult result, bool destination)
+    IEnumerator LocateSingleTarget(string base64Image, CapturedView view, VisionCommandResult result, int captureId = 0)
     {
-        string label = destination ? result.destinationLabel : result.objectLabel;
+        PublishTaskStatus("Locating one target in the current image...");
+        var reply = new ModelReply();
+        string policy = SingleTargetLocationPrompt + (SilentExecution
+            ? " This condition gives no feedback: do not ask a question; use needsClarification=false on failure." : string.Empty);
+        yield return AskModel(BuildMessages(policy, base64Image), CreateCoordinateSchema(), reply);
+        if (reply.failure != null || string.IsNullOrWhiteSpace(reply.text))
+        {
+            LogInteraction("single_target_localization_failed", reply.failure ?? "The model returned no usable target.");
+            yield break;
+        }
+        try
+        {
+            VisionCommandResult located = ParseVisionResult(reply.text);
+            if (!string.IsNullOrWhiteSpace(reply.model)) lastModelName = reply.model;
+            RecordModelDecision(located, "single-target-parsed");
+            AdjustNearSourcePoint(located, view, captureId);
+            if (!located.canExecute || !SourcePointHitsPickableToy(view, located.objectX, located.objectY))
+            {
+                LogInteraction("single_target_localization_failed", located.reason);
+                yield break;
+            }
+            result.canExecute = true;
+            result.needsClarification = false;
+            result.question = string.Empty;
+            result.reason = located.reason;
+            result.objectLabel = located.objectLabel;
+            result.destinationLabel = located.destinationLabel;
+            result.objectX = located.objectX; result.objectY = located.objectY;
+            result.objectPointAdjusted = located.objectPointAdjusted;
+            result.rawObjectX = located.rawObjectX; result.rawObjectY = located.rawObjectY;
+            result.destinationX = located.destinationX; result.destinationY = located.destinationY;
+            LogInteraction("single_target_localized", "The model supplied current image points for one transfer.");
+        }
+        catch (System.Exception exception)
+        {
+            LogInteraction("single_target_localization_failed", exception.Message);
+        }
+    }
+
+    static bool HasDestinationPoint(VisionCommandResult result) => !string.IsNullOrWhiteSpace(result.destinationLabel) &&
+        (result.destinationX > 0f || result.destinationY > 0f);
+
+    bool DestinationPointHitsBox(CapturedView view, VisionCommandResult result, Transform ignore = null)
+    {
+        Ray ray = view.ViewportPointToRay(result.destinationX / CoordinateScale, 1f - result.destinationY / CoordinateScale);
+        return NearestVisionHit(ray, out RaycastHit hit, ignore) && TryBoxOf(hit.collider, out _);
+    }
+
+    bool DestinationPointHitsSceneFloor(CapturedView view, VisionCommandResult result) =>
+        PointHitsSceneFloor(view, result.destinationX, result.destinationY);
+
+    bool PointHitsSceneFloor(CapturedView view, float x, float y)
+    {
+        if (!(x >= 0f && x <= CoordinateScale && y >= 0f && y <= CoordinateScale)) return false;
+        Ray ray = view.ViewportPointToRay(x / CoordinateScale, 1f - y / CoordinateScale);
+        return NearestVisionHit(ray, out RaycastHit hit) && IsSceneFloor(hit.collider);
+    }
+
+    IEnumerator LocateTransferPoint(string base64Image, CapturedView view, VisionCommandResult result, bool source,
+        bool requireBox = false, int captureId = 0, Transform ignore = null)
+    {
+        string target = source ? "source toy" : "destination";
+        PublishTaskStatus("Locating one " + target + " in the current image...");
+        string prompt = source
+            ? "Locate only the movable toy the user wants the drone to pick up. Use the latest description together with " +
+              "any unchanged source requirements from the conversation. A referenced toy is a landmark unless the user wants it moved. " +
+              "When several toys fit, pick ONE most plausible visible match, using the circle center to break ties when present, " +
+              "or choosing the clearest visible match otherwise. An exact pointing ray or a unique match is unnecessary. " +
+              "If the conversation gives no source description or pointing reference, do not invent a source. " +
+              (view.HasSelectionRegion ? "Use the green floor circle as a starting area and choose a matching toy elsewhere in the image when it fits better. " : string.Empty) +
+              "Return a point on an exposed surface of that toy and a short label with its category and visible colour. " +
+              "The earlier source point did not provide a usable pickup. A floor or background hit is not a toy. " +
+              "Give a different visible toy-surface point for another raycast. "
+            : "Locate only the requested transfer destination. The latest user change overrides older destination descriptions. " +
+              "When the requested destination is a numbered box, return a point at the center of its visible number sign. " +
+              "The previous destination point may have reached the floor or background. Give a new point on the requested " +
+              "destination itself, never on the room floor or ground plane. " +
+              "Give a short label for the location you found. ";
+        prompt += SpatialRelationPolicy + (source ? ApproximateSourcePolicy : string.Empty) +
+            "Return JSON with found=true and " + PointWording +
+            " for one visible match, or found=false and unused zero coordinates only if no plausible match is visible. " +
+            "This is a localization request. The response contains coordinates and a label, not a question for the user.";
+        JObject schema = PointSchema();
+        ((JObject)schema["properties"])["label"] = new JObject { ["type"] = "string", ["maxLength"] = LabelMaxLength };
+        ((JArray)schema["required"]).Add("label");
+        var reply = new ModelReply();
+        yield return AskModel(BuildMessages(prompt, base64Image), schema, reply);
+        if (!string.IsNullOrWhiteSpace(reply.model)) lastModelName = reply.model;
+        result.canExecute = result.needsClarification = false;
+        result.question = string.Empty;
+        result.reason = string.Empty;
+        if (TryApplyTransferPoint(reply.text, view, result, source, captureId, ignore) && (!requireBox || DestinationPointHitsBox(view, result, ignore)))
+        {
+            result.canExecute = true;
+            result.reason = "Located one visible " + target + ".";
+            LogInteraction("single_target_localized", target + ": " + (source ? result.objectLabel : result.destinationLabel));
+            yield break;
+        }
+        result.reason = reply.failure ?? (string.IsNullOrWhiteSpace(result.reason)
+            ? "No usable image point for the requested " + target + "." : result.reason);
+        LogInteraction("single_target_localization_failed", result.reason);
+    }
+
+    bool TryApplyTransferPoint(string text, CapturedView view, VisionCommandResult result, bool source,
+        int captureId = 0, Transform ignore = null)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return false;
+        try
+        {
+            JObject answer = JObject.Parse(NormalizeModelJson(text));
+            string label = TraceText(answer, "label").Trim();
+            bool hasPoint = TryReadPoint(answer, out float x, out float y);
+            float rawX = x, rawY = y;
+            bool sourceHit = false, destinationHit = false, floorHit = false;
+            if (hasPoint)
+            {
+                if (debugOverlay != null && (captureId == 0 || debugOverlay.IsShowingCapture(captureId)))
+                    debugOverlay.ShowModelPoint(source, new Vector2(x, y));
+                bool hit = RaycastFromVLM(x, y, source ? "OBJECT" : "DESTINATION", view, source ? null : ignore, out RaycastHit pointHit, captureId);
+                floorHit = hit && IsSceneFloor(pointHit.collider);
+                if (source && answer.Value<bool?>("found") == true && (!hit || floorHit) &&
+                    TrySourcePixelRetry(view, new Vector2(x, y), false, captureId, out Vector2 retried, out RaycastHit retryHit))
+                {
+                    x = retried.x; y = retried.y; pointHit = retryHit; hit = true; floorHit = false;
+                }
+                Rigidbody body = hit && source ? WholeBody(pointHit.collider) : null;
+                sourceHit = body != null && !body.isKinematic;
+                destinationHit = hit && !floorHit;
+            }
+            if (answer["found"]?.Type != JTokenType.Boolean || !answer.Value<bool>("found") ||
+                label.Length == 0 || label.Length > LabelMaxLength || !hasPoint)
+                return false;
+            if (source)
+            {
+                if (!sourceHit)
+                {
+                    if (floorHit) result.reason = "The source point reached the room floor, not a pickable toy.";
+                    return false;
+                }
+                result.objectX = x;
+                result.objectY = y;
+                result.objectLabel = label;
+                result.objectPointAdjusted = x != rawX || y != rawY;
+                result.rawObjectX = rawX; result.rawObjectY = rawY;
+            }
+            else
+            {
+                if (!destinationHit)
+                {
+                    result.reason = floorHit ? "The destination point reached the room floor, not the requested destination."
+                        : "The destination point did not reach a scene surface.";
+                    return false;
+                }
+                result.destinationX = x;
+                result.destinationY = y;
+                result.destinationLabel = label;
+            }
+            return true;
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("[SceneVision] Invalid single-target point response: " + exception.Message);
+            return false;
+        }
+    }
+
+
+    // Refine the placement point using the same image, keeping the original point on failure.
+    IEnumerator RefineDestinationPoint(string base64Image, VisionCommandResult result)
+    {
+        string label = result.destinationLabel;
         if (string.IsNullOrWhiteSpace(label))
             yield break;
-        string question = "Find the " + label.Trim() + " in the image. " +
-            (destination ? "If it is a numbered box, return the centre of the white sign that shows its number. " : "") +
-            (pointingNote.Length > 0 ? "The user's hand and a thin magenta pointing line may be in the image; they are not " +
-                "objects. " : "") +
-            "Return JSON with found=true and the centre of " + (destination ? "it" : "that object") +
-            " as " + PointWording + ". If it is not visible, return found=false.";
+        var dialogue = new StringBuilder();
+        foreach (VisionMessage turn in conversation)
+            dialogue.Append(turn.role).Append(": ").AppendLine(turn.content);
+        string question = "Refine only the transfer DESTINATION in this same image, keeping the source unchanged. " +
+            "The previous destination label is \"" + label.Trim() + "\". Use the active dialogue below to recover its full " +
+            "description; a shortened label does not replace the user's color, part or spatial constraints. " +
+            "Latest explicit corrections override earlier details; preserve every unchanged destination requirement. " +
+            "Active dialogue:\n" + dialogue + "\n" + SpatialRelationPolicy +
+            (droneNote.Length > 0 ? droneNote + " " : string.Empty) +
+            (pointingNote.Length > 0 ? pointingNote + " " : string.Empty) +
+            "If it is a numbered box without a requested subregion, return the centre of its visible white number sign. " +
+            "Otherwise return a visible point INSIDE the exact requested destination part or region, satisfying all " +
+            "color and spatial qualifiers. A rim, border or side is not the whole object's centre. Avoid occluding toys. " +
+            "Return JSON with found=true and one point as " + PointWording +
+            ". If that destination or region is not visible, return found=false.";
         JObject answer = null;
         yield return AskAboutImage(question, base64Image, PointSchema(), reply => answer = reply);
-        string kind = destination ? "DESTINATION" : "OBJECT";
         if (answer == null)
         {
-            Debug.LogWarning("[SceneVision] Precise " + kind + " location failed; keeping the task point.");
+            Debug.LogWarning("[SceneVision] Precise DESTINATION location failed; keeping the task point.");
             yield break;
         }
         try
         {
             if (answer.Value<bool?>("found") != true || !TryReadPoint(answer, out float x, out float y))
             {
-                Debug.Log("[SceneVision] Precise " + kind + " location did not find \"" + label + "\"; keeping the task point.");
+                Debug.Log("[SceneVision] Precise DESTINATION location did not find \"" + label + "\"; keeping the task point.");
                 yield break;
             }
-            Debug.Log("[SceneVision] Precise " + kind + " point for \"" + label + "\": (" +
-                (destination ? result.destinationX + ", " + result.destinationY : result.objectX + ", " + result.objectY) +
-                ") -> (" + x + ", " + y + ")");
-            if (destination) { result.destinationX = x; result.destinationY = y; }
-            else { result.objectX = x; result.objectY = y; }
+            Debug.Log("[SceneVision] Precise DESTINATION point for \"" + label + "\": (" + result.destinationX + ", " +
+                result.destinationY + ") -> (" + x + ", " + y + ")");
+            result.destinationX = x;
+            result.destinationY = y;
         }
         catch (System.Exception exception)
         {
-            Debug.LogWarning("[SceneVision] Precise " + kind + " location returned invalid JSON (" + exception.Message + "); keeping the task point.");
+            Debug.LogWarning("[SceneVision] Precise DESTINATION location returned invalid JSON (" + exception.Message + "); keeping the task point.");
         }
     }
 
 
-    void HandleDecision(VisionCommandResult result, string userCommand, CapturedView capturedView)
+    void HandleDecision(VisionCommandResult result, string userCommand, CapturedView capturedView,
+        CapturedView? supplementaryDestinationView)
     {
-        objectLabel = pinnedSource != null ? (objectLabel == NotSelected ? FriendlyName(pinnedSource) : objectLabel)
-            : string.IsNullOrEmpty(result.objectLabel) ? NotSelected : result.objectLabel;
-        destinationLabel = pinnedDestination != null ? FriendlyName(pinnedDestination)
-            : string.IsNullOrEmpty(result.destinationLabel) ? NotSelected : result.destinationLabel;
-        result.objectLabel = objectLabel;
-        result.destinationLabel = destinationLabel;
+        if (SilentExecution && !result.canExecute)
+        {
+            LogCommandCannotExecute(userCommand, string.IsNullOrWhiteSpace(result.reason)
+                ? "No executable target was resolved in the no-feedback condition." : result.reason);
+            return;
+        }
+        objectLabel = string.IsNullOrEmpty(result.objectLabel) ? NotSelected : result.objectLabel;
+        destinationLabel = string.IsNullOrEmpty(result.destinationLabel) ? NotSelected : result.destinationLabel;
         PublishTaskStatus("Model decision: " + result.reason);
         if (!result.canExecute)
         {
-            // A correction the model cannot work out is asked about only where the drone answers (not While Working).
             if (correctionStep && (!CorrectionAnswers || !WantsClarification(result)))
-            {
                 LogCommandCannotExecute(userCommand, result.reason);
-                return;
-            }
-            // Show the candidates with the drone when any were found; otherwise ask in words.
-            if (WantsClarification(result) && tour.Count > 0)
-                BeginTour(result);
             else if (WantsClarification(result))
                 BeginClarification(result);
             else
                 LogCommandCannotExecute(userCommand, result.reason);
             return;
         }
-
-        CapturedView sourceView = pinnedSource != null && hasPinnedSourceRegionView
-            ? pinnedSourceRegionView : capturedView;
-        if (!SourceSelectionInsideRegion(sourceView, pinnedSource, result.objectX, result.objectY) &&
-            !TryPrepareRegionExecution(result, userCommand, sourceView))
-        {
-            LogCommandCannotExecute(userCommand, "The selected object point is outside the pointing selection region.");
-            return;
-        }
-
         if (debugOverlay != null)
         {
-            debugOverlay.ShowModelPoints(new Vector2(result.objectX, result.objectY),
-                new Vector2(result.destinationX, result.destinationY));
-            if (pinnedSource != null && (float.IsNaN(result.objectX) || float.IsNaN(result.objectY)))
-                debugOverlay.ShowMessage("Executing selected source: " + pinnedSource.name + "; destination: " + destinationLabel);
+            var objectPoint = new Vector2(result.objectX, result.objectY);
+            if (supplementaryDestinationView.HasValue)
+                debugOverlay.ShowCorrectionPoint(true, objectPoint);
+            else
+                debugOverlay.ShowModelPoints(objectPoint, new Vector2(result.destinationX, result.destinationY));
+            if (result.objectPointAdjusted)
+                debugOverlay.ShowRetriedSourcePoint(new Vector2(result.rawObjectX, result.rawObjectY), objectPoint);
         }
-
-        Debug.Log("Object normalized coordinate: " + result.objectX + ", " + result.objectY);
-        Debug.Log("Destination normalized coordinate: " + result.destinationX + ", " + result.destinationY);
         if (robotMove == null)
         {
-            Debug.LogError("The drone is no longer available. Task cancelled.");
             LogCommandCannotExecute(userCommand, "The drone is no longer available.");
             return;
         }
-
-        // A target the user picked from the drone's candidates is used as it is; only the other one is raycast.
-        RaycastHit objectHit = default;
-        bool objectFound = pinnedSource != null ||
-            RaycastFromVLM(result.objectX, result.objectY, "OBJECT", capturedView, null, out objectHit);
-        // The whole toy, whichever of its parts the ray hit.
-        Rigidbody sourceBody = pinnedSource != null ? pinnedSource.GetComponent<Rigidbody>()
-            : objectFound ? WholeBody(objectHit.collider) : null;
-        if (pinnedSource == null && (sourceBody == null || sourceBody.isKinematic) &&
-            TryPrepareRegionExecution(result, userCommand, capturedView))
-        {
-            objectFound = true;
-            sourceBody = pinnedSource.GetComponent<Rigidbody>();
-        }
-        if (pinnedSource == null && PointsWithRayOnly && RayToyUsable && !capturedView.HasSelectionRegion)
-        {
-            // The model's point is on no toy: the one the ray rested on. On another toy, far from it: the words named that
-            // one (TrustRay took it where it was close).
-            if (sourceBody == null || sourceBody.isKinematic)
-            {
-                PinRayToy(result);
-                objectFound = true;
-                sourceBody = pinnedSource.GetComponent<Rigidbody>();
-            }
-            else if (sourceBody.transform != rayToy)
-                LogInteraction("ray_overruled", "ray on " + rayToy.name + ", model chose " + sourceBody.name + " for \"" + result.objectLabel + "\"");
-        }
-        // A destination the user picked from the candidates, or a box named by its number: no ray needed.
-        Transform fixedDestination = pinnedDestination;
-        Vector3 fixedPoint = pinnedDestinationPoint;
-        Transform namedBox = pinnedDestination == null ? NumberedBox(result.destinationLabel) : null;
-        if (namedBox != null && TryBoxFloor(namedBox, sourceBody != null ? sourceBody.transform : null, out RaycastHit namedFloor))
-        {
-            fixedDestination = namedBox;
-            fixedPoint = namedFloor.point;
-            Debug.Log("[SceneVision] Destination \"" + result.destinationLabel + "\" is " + namedBox.name +
-                ": placing on its inside floor at " + fixedPoint + ", without the model's point.");
-        }
-        // Always inspect both points, even when the source cannot be picked up. The destination ray looks
-        // past the toy being moved, which may stand in front of its box.
-        RaycastHit destinationHit = default;
-        bool destinationFound = fixedDestination != null ||
-            RaycastFromVLM(result.destinationX, result.destinationY, "DESTINATION", capturedView,
-                sourceBody != null && !sourceBody.isKinematic ? sourceBody.transform : null, out destinationHit);
-        // A ray that hits a box's number sign, side or rim means that box: put the object on its inside floor.
-        // A hit on the inside floor itself keeps the exact VLM point.
-        if (fixedDestination == null && destinationFound && TryBoxOf(destinationHit.collider, out Transform hitBox) &&
+        bool objectFound = RaycastFromVLM(result.objectX, result.objectY, "OBJECT", capturedView, null, out RaycastHit objectHit);
+        Rigidbody sourceBody = objectFound ? WholeBody(objectHit.collider) : null;
+        bool destinationFound = RaycastFromVLM(result.destinationX, result.destinationY, "DESTINATION", supplementaryDestinationView ?? capturedView,
+            sourceBody != null && !sourceBody.isKinematic ? sourceBody.transform : null, out RaycastHit destinationHit);
+        // A visually hit sign, side or rim belongs to that tray; never resolve a box from its spoken label.
+        if (destinationFound && TryBoxOf(destinationHit.collider, out Transform hitBox) &&
             TryBoxFloor(hitBox, sourceBody != null ? sourceBody.transform : null, out RaycastHit boxFloor) &&
             !(destinationHit.normal.y >= 0.5f && destinationHit.point.y <= boxFloor.point.y + 0.05f))
         {
-            Debug.Log("[SceneVision] Destination ray hit " + hitBox.name + "/" + destinationHit.collider.name +
-                "; placing on the box's inside floor at " + boxFloor.point + ".");
             destinationHit = boxFloor;
             if (debugOverlay != null)
-                debugOverlay.ShowRaycastResult(false, new Ray(boxFloor.point + Vector3.up * 0.5f, Vector3.down), true, boxFloor,
-                    hitBox.name + " (inside)");
+                debugOverlay.ShowRaycastResult(false, new Ray(boxFloor.point + Vector3.up * 0.5f, Vector3.down), true,
+                    boxFloor, hitBox.name + " (inside)");
         }
-        if (objectFound)
-            objectHitName = pinnedSource != null ? pinnedSource.name : HitRootName(objectHit);
-        if (destinationFound)
-            destinationHitName = fixedDestination != null ? fixedDestination.name : HitRootName(destinationHit);
+        if (objectFound) objectHitName = HitRootName(objectHit);
+        if (destinationFound) destinationHitName = HitRootName(destinationHit);
         PublishTaskStatus("Object and destination raycasts checked.");
         if (!objectFound)
         {
             LogCommandCannotExecute(userCommand, "The selected object could not be reached by a scene raycast.");
             return;
         }
-
-        Debug.Log("VLM OBJECT resolved to " +
-            (pinnedSource != null ? "the candidate the user chose" : "collider: " + objectHit.collider.transform.name) +
-            (sourceBody != null
-                ? "; whole toy: " + sourceBody.transform.name
-                : "; no Rigidbody"));
-        // A correction that keeps the toy the drone holds: held, it is kinematic for now.
-        bool heldToy = correctionStep && pinnedSource != null && pinnedSource == taskSource;
+        bool heldToy = correctionStep && sourceBody != null && sourceBody.transform == taskSource && IsHeld(taskSource);
         if (sourceBody == null || (sourceBody.isKinematic && !heldToy))
         {
-            Debug.LogWarning("Hit object is not pickable: " + objectHitName);
-            LogCommandCannotExecute(userCommand, "The selected object is not pickable (requires a non-kinematic Rigidbody).");
+            LogCommandCannotExecute(userCommand, "The selected object is not pickable (requires a non-kinematic Rigidbody). Hit: " + objectHitName + ".");
             return;
         }
-        if (pinnedSource == null && rejectedTargets.Contains(sourceBody.transform))
-        {
-            if (correctionStep && !CorrectionAnswers)
-            {
-                LogCommandCannotExecute(userCommand, "The model chose the toy the user had said no to.");
-                return;
-            }
-            Debug.Log("[SceneVision] The model picked " + sourceBody.name + ", which the user already turned down; asking again.");
-            BeginClarification(new VisionCommandResult
-            {
-                needsClarification = true,
-                question = "That is the one you said no to. Which one do you want? Please describe it."
-            });
-            return;
-        }
-
         if (!destinationFound)
         {
             LogCommandCannotExecute(userCommand, "The selected destination could not be reached by a scene raycast.");
             return;
         }
-
-        // Things can only be put down on a surface that faces up, not on a wall or the side of a box.
-        if (fixedDestination == null && destinationHit.normal.y < 0.5f)
+        if (IsSceneFloor(destinationHit.collider))
+        {
+            LogCommandCannotExecute(userCommand, "The destination point still reaches the room floor after localization.");
+            return;
+        }
+        if (destinationHit.normal.y < 0.5f)
         {
             LogCommandCannotExecute(userCommand, "The destination point is on the side of " + WholeObject(destinationHit.collider).name +
                 ", not on a surface to put things on. Please say the destination again.");
             return;
         }
-
         Transform source = sourceBody.transform;
-        // Group compound furniture and boxes, but static destinations need no Rigidbody.
-        Transform destination = fixedDestination != null ? fixedDestination : WholeObject(destinationHit.collider);
-        Vector3 placePoint = fixedDestination != null ? fixedPoint : destinationHit.point;
-        Debug.Log("VLM DESTINATION resolved to: " + destination.name);
-        Debug.Log("Parsed command targets - object: " + source.name +
-            "; destination: " + destination.name);
-        // A correction changes the running task (or does it again after the task) instead of starting a new one.
+        Transform destination = WholeObject(destinationHit.collider);
+        Vector3 placePoint = destinationHit.point;
         if (correctionStep)
         {
             commandExecutionStarted = true;
@@ -1593,20 +1689,11 @@ public partial class SceneVision : MonoBehaviour
             return;
         }
         if (TryStartRobotTask(source, destination, placePoint, out string reason))
-        {
             commandExecutionStarted = true;
-            Debug.Log("Starting robot task...");
-        }
         else
-        {
-            Debug.LogWarning("Robot task not started: " + reason);
             LogCommandCannotExecute(userCommand, reason);
-        }
     }
 
-
-    // Hands a resolved object and destination to the drone; spoken and gesture commands both end here. So does the
-    // study's planned mistake, on a trial's first task: another toy or box than the one given (see BeginTrial).
     bool TryStartRobotTask(Transform source, Transform destination, Vector3 placePoint, out string reason)
     {
         if (source == destination || destination.IsChildOf(source))
@@ -1619,7 +1706,7 @@ public partial class SceneVision : MonoBehaviour
             reason = "The robot is already handling another object.";
             return false;
         }
-        if (TakePlannedError(source, destination, placePoint, out Transform wrongToy, out Transform wrongBox, out Vector3 wrongPoint,
+        if (!PredefinedTrialActive && TakePlannedError(source, destination, placePoint, out Transform wrongToy, out Transform wrongBox, out Vector3 wrongPoint,
             out string error))
         {
             string keptObject = objectLabel, keptObjectHit = objectHitName, keptPlace = destinationLabel, keptPlaceHit = destinationHitName;
@@ -1680,12 +1767,16 @@ public partial class SceneVision : MonoBehaviour
 
     bool StartTask(Transform source, Transform destination, Vector3 placePoint, out string reason)
     {
+        ClearCompletedPlaceFeedback();
         RegisterRobotEvents();
         activeObjectDescription = TargetDescription(objectLabel, objectHitName);
-        activeDestinationDescription = TargetDescription(destinationLabel, destinationHitName);
+        activeDestinationDescription = ResolvedPlaceDescription(destination);
         trackingAvatarTask = true;
+        string previousTaskInput = taskInputId;
+        FreezeTaskInput();
         if (!robotMove.TryStartTask(source, destination, placePoint))
         {
+            taskInputId = previousTaskInput;
             trackingAvatarTask = false;
             reason = string.IsNullOrWhiteSpace(robotMove.LastTaskError)
                 ? "Drone rejected the task. Check its hierarchy and flight space."
@@ -1695,6 +1786,7 @@ public partial class SceneVision : MonoBehaviour
         // Kept so a stare at the drone can reopen this task's conversation. The display stays empty while it
         // works, so reading it is never mistaken for a stare.
         RememberTask(source, destination, placePoint);
+        RecordPredefinedTaskStarted(source, destination);
         LogInteraction("task_started", activeObjectDescription + " -> " + activeDestinationDescription);
         DroneDialogUI display = Dialog();
         if (display != null)
@@ -1788,6 +1880,18 @@ public partial class SceneVision : MonoBehaviour
         return WholeObject(hit.collider).name;
     }
 
+    // Box interiors are valid surfaces; the room's Floor and root ground Plane are not transfer destinations.
+    bool IsSceneFloor(Collider collider)
+    {
+        if (collider == null || TryBoxOf(collider, out _)) return false;
+        Rigidbody body = WholeBody(collider);
+        if (body != null && !body.isKinematic) return false;
+        for (Transform part = collider.transform; part != null; part = part.parent)
+            if (Regex.IsMatch(part.name, @"^(?:floor|ground|plane)(?:$|[ _.(])", RegexOptions.IgnoreCase))
+                return true;
+        return false;
+    }
+
     // The box a hit belongs to, if any: a static object (no movable Rigidbody) whose whole object is named as a box.
     bool TryBoxOf(Collider collider, out Transform box)
     {
@@ -1799,37 +1903,6 @@ public partial class SceneVision : MonoBehaviour
             return false;
         box = whole;
         return true;
-    }
-
-    // "box 3", "box number three", "the third box": the scene's box with that number (Grid_Unit_03), or null. Such a
-    // destination needs neither a point from the model nor a second, precise question: it is that box.
-    private static readonly Regex NumberedBoxLabel = new Regex(
-        @"^\s*(?:(?:into|in|inside|to|onto)\s+)?(?:the\s+)?(?:box(?:\s+number|\s+no\.?)?\s*#?\s*(?<n>\w+)|(?<n>\w+)\s+box)\s*[.!]?\s*$",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-    private static readonly string[] CardinalWords =
-        { "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve" };
-    private static readonly string[] OrdinalWords =
-        { "zeroth", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth" };
-
-    Transform NumberedBox(string label)
-    {
-        if (string.IsNullOrEmpty(boxNamePrefix) || string.IsNullOrWhiteSpace(label))
-            return null;
-        Match match = NumberedBoxLabel.Match(label);
-        if (!match.Success)
-            return null;
-        string word = match.Groups["n"].Value.ToLowerInvariant();
-        int number = int.TryParse(Regex.Replace(word, "(st|nd|rd|th)$", string.Empty), out int digits) ? digits
-            : System.Array.IndexOf(CardinalWords, word) > 0 ? System.Array.IndexOf(CardinalWords, word)
-            : System.Array.IndexOf(OrdinalWords, word);
-        if (number <= 0)
-            return null;
-        foreach (GameObject root in gameObject.scene.GetRootGameObjects())
-            if (root.name.StartsWith(boxNamePrefix, System.StringComparison.Ordinal) &&
-                int.TryParse(root.name.Substring(boxNamePrefix.Length), out int boxNumber) && boxNumber == number &&
-                root.GetComponent<Rigidbody>() == null)
-                return root.transform;
-        return null;
     }
 
     // The middle of a box's inside floor (or the top of whatever already lies there), seen from straight above.
@@ -1877,9 +1950,13 @@ public partial class SceneVision : MonoBehaviour
         string label,
         CapturedView capturedView,
         Transform ignore,
-        out RaycastHit hit
+        out RaycastHit hit,
+        int captureId = 0
     )
     {
+        hit = default;
+        if (!(x >= 0f && x <= CoordinateScale && y >= 0f && y <= CoordinateScale))
+            return false;
         float viewportX =
             x / CoordinateScale;
 
@@ -1921,7 +1998,7 @@ public partial class SceneVision : MonoBehaviour
                 found = true;
             }
         }
-        if (debugOverlay != null)
+        if (debugOverlay != null && (captureId == 0 || debugOverlay.IsShowingCapture(captureId)))
             debugOverlay.ShowRaycastResult(label == "OBJECT", ray, found, hit, found ? WholeObject(hit.collider).name : null);
         if (found)
         {
@@ -1940,7 +2017,7 @@ public partial class SceneVision : MonoBehaviour
             return true;
         }
         Debug.LogWarning(
-            label + " raycast hit nothing within " + RaycastDistance + " metres. Drone task cancelled."
+            label + " raycast hit nothing within " + RaycastDistance + " metres."
         );
         return false;
     }

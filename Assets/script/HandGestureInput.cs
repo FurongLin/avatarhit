@@ -7,7 +7,7 @@ using UnityEngine.XR;
 
 // Hand gestures for commanding the drone without speech (VoiceManager's Command Input: Gesture, or Voice And Gesture),
 // read from the scene's OVRHand + OVRSkeleton (the Hand Tracking building blocks): an index finger pointing, an open
-// palm raised toward the drone, and thumbs up / down, with either hand. Poses are judged from joint positions only
+// palm raised toward the drone, with either hand. Poses are judged from joint positions only
 // (how far each finger is bent, which way the palm faces), so they suit any hand size and either skeleton format.
 // Pointing is easier to keep than to start, and outlasts a moment of unsure tracking (a finger hidden behind the hand),
 // so the ray does not drop out; the ray goes through an adaptive filter, steady while the finger rests and quick when
@@ -38,7 +38,12 @@ public class HandGestureInput : MonoBehaviour
     public bool showPointer = true;
     [Tooltip("Show a bright horizontal floor ring centred where the pointing ray intersects the configured floor plane.")]
     public bool showSelectionRegion;
-    [Range(1f, 30f)] public float selectionRegionHalfAngleDegrees = 15f;
+    public const float DefaultSelectionRegionRadiusMeters = .5f;
+    [Tooltip("Fixed world-space radius of the floor ring in metres, independent of pointing distance.")]
+    [Min(.015f)] public float selectionRegionRadiusMeters = DefaultSelectionRegionRadiusMeters;
+    // Retained only for scenes saved before the ring used a fixed world-space radius.
+    [HideInInspector] public float selectionRegionHalfAngleDegrees = 15f;
+    public float SelectionRegionRadiusMeters => Mathf.Max(.015f, selectionRegionRadiusMeters);
     [Tooltip("World-space height of the room floor used to project the pointing ray. The KidsRoom floor top is at 0.03 m.")]
     public float selectionFloorHeight = 0.03f;
 
@@ -47,7 +52,7 @@ public class HandGestureInput : MonoBehaviour
     [Range(10f, 80f)] public float palmFacingDegrees = 45f;
     [Tooltip("The palm counts as raised up to this far below the eyes, in metres (the shoulders are about 0.25 m below).")]
     [Range(0f, .8f)] public float raisedBelowEyes = .35f;
-    [Tooltip("A raised palm, thumbs up or thumbs down must be held this long to count, in seconds.")]
+    [Tooltip("A raised palm must be held this long to count, in seconds.")]
     [Range(.1f, 2f)] public float holdSeconds = .4f;
 
     [Header("Hands and controllers")]
@@ -57,11 +62,11 @@ public class HandGestureInput : MonoBehaviour
     public bool handsWithControllers = true;
 
     [Header("Testing without tracked hands")]
-    [Tooltip("F1 raised palm, F2 (hold) point, F4 thumbs up, F5 thumbs down. F2 points along a tracked hand's index " +
+    [Tooltip("F1 raised palm, F2 (hold) point. F2 points along a tracked hand's index " +
         "finger, else from a tracked controller, else follows the mouse in a flat Game view, else the head.")]
     public bool simulateWithKeys = true;
 
-    public event Action PalmRaised, ThumbsUp, ThumbsDown;
+    public event Action PalmRaised;
     // Every recognised gesture by name, for display.
     public event Action<string> Recognized;
     // Native request/recovery diagnostics; VoiceManager writes these into the study event log.
@@ -79,7 +84,7 @@ public class HandGestureInput : MonoBehaviour
     // A ray that stands in for a pointing hand until it is cleared, for automated tests.
     public Ray? ScriptedPointing { get; set; }
 
-    enum Pose { None, RaisedPalm, Point, ThumbUp, ThumbDown }
+    enum Pose { None, RaisedPalm, Point }
     enum Joint { Wrist, ThumbBase, ThumbTip, IndexBase, IndexTip, MiddleBase, MiddleTip, RingBase, RingTip, LittleBase, LittleTip }
     const int JointCount = 11;
 
@@ -102,12 +107,12 @@ public class HandGestureInput : MonoBehaviour
     };
     static readonly OVRInput.Controller[] Controllers = { OVRInput.Controller.RTouch, OVRInput.Controller.LTouch };
 
-    // Degrees a finger is bent away from the line wrist-knuckle: straight below StraightBend, curled above CurledBend.
-    const float StraightBend = 30f, LooseStraightBend = 40f, CurledBend = 60f;
+    // Degrees a finger is bent away from the line wrist-knuckle: straight below these palm thresholds.
+    const float StraightBend = 30f, LooseStraightBend = 40f;
     // Pointing starts with the index straighter than PointStraight and the other fingers curled past PointCurled, and
     // lasts while they stay within KeepStraight / KeepCurled: a finger that relaxes a little keeps its ray.
     const float PointStraight = 35f, PointCurled = 50f, KeepStraight = 50f, KeepCurled = 35f;
-    const float FingersUpDegrees = 65f, ThumbDegrees = 45f, ThumbClearance = .03f;
+    const float FingersUpDegrees = 65f;
     // A pose that drops out for less than ReleaseSeconds is still held; pointing also outlasts this long a hand the
     // tracking is unsure of, with its ray held still.
     const float ReleaseSeconds = .3f, UnsureSeconds = .5f;
@@ -410,7 +415,7 @@ public class HandGestureInput : MonoBehaviour
 
     // ---------- Poses ----------
 
-    // What the hand shows, from its joints: a palm raised toward the target, a pointing index finger, thumbs up or down.
+    // What the hand shows, from its joints: a palm raised toward the target or a pointing index finger.
     // pointing: the hand pointed until now, and keeps pointing within looser limits.
     static Pose Classify(Vector3[] at, bool right, Vector3 eye, Vector3 target, float facingDegrees, float belowEyes, bool pointing)
     {
@@ -418,15 +423,6 @@ public class HandGestureInput : MonoBehaviour
         float ring = Bend(at, Joint.RingBase, Joint.RingTip), little = Bend(at, Joint.LittleBase, Joint.LittleTip);
         float straight = pointing ? KeepStraight : PointStraight, curled = pointing ? KeepCurled : PointCurled;
         if (index < straight && middle > curled && ring > curled && little > curled) return Pose.Point;
-        bool othersCurled = middle > CurledBend && ring > CurledBend && little > CurledBend;
-        if (index > CurledBend && othersCurled)
-        {
-            Vector3 thumb = at[(int)Joint.ThumbTip] - at[(int)Joint.ThumbBase];
-            float rise = at[(int)Joint.ThumbTip].y - at[(int)Joint.IndexBase].y;
-            if (rise > ThumbClearance && Vector3.Angle(thumb, Vector3.up) <= ThumbDegrees) return Pose.ThumbUp;
-            if (rise < -ThumbClearance && Vector3.Angle(thumb, Vector3.down) <= ThumbDegrees) return Pose.ThumbDown;
-            return Pose.None;
-        }
         if (index < StraightBend && middle < StraightBend && ring < LooseStraightBend && little < LooseStraightBend)
         {
             Vector3 wrist = at[(int)Joint.Wrist];
@@ -484,8 +480,6 @@ public class HandGestureInput : MonoBehaviour
         switch (pose)
         {
             case Pose.RaisedPalm: Notify("palm raised", PalmRaised); break;
-            case Pose.ThumbUp: Notify("thumbs up", ThumbsUp); break;
-            case Pose.ThumbDown: Notify("thumbs down", ThumbsDown); break;
         }
     }
 
@@ -554,7 +548,7 @@ public class HandGestureInput : MonoBehaviour
 
     public bool IsPointing => TryGetPointingRay(out _);
 
-    // The hand shows a gesture (points, a raised palm, a thumb): PanelPointers gives it no ray then.
+    // The hand shows a gesture (points or a raised palm): PanelPointers gives it no ray then.
     public bool IsGesturing(OVRHand source)
     {
         foreach (Hand hand in hands)
@@ -590,10 +584,10 @@ public class HandGestureInput : MonoBehaviour
         DrawPointer();
     }
 
-    public void ConfigureSelectionRegion(bool show, float halfAngleDegrees, float floorHeight)
+    public void ConfigureSelectionRegion(bool show, float radiusMeters, float floorHeight)
     {
         showSelectionRegion = show;
-        selectionRegionHalfAngleDegrees = Mathf.Clamp(halfAngleDegrees, 1f, 30f);
+        selectionRegionRadiusMeters = Mathf.Max(.015f, radiusMeters);
         selectionFloorHeight = floorHeight;
         if (!show && selectionRing != null)
             selectionRing.enabled = false;
@@ -620,12 +614,11 @@ public class HandGestureInput : MonoBehaviour
         return true;
     }
 
-    void UpdateSelectionRing(Vector3 center)
+    void UpdateSelectionRing(Vector3 center, float? recordedRadius = null)
     {
         if (selectionRing == null)
         {
-            Shader shader = Shader.Find("Sprites/Default");
-            if (!shader) shader = Shader.Find("Universal Render Pipeline/Unlit");
+            Shader shader = Resources.Load<Shader>("PointingSelectionRing");
             if (!shader) return;
             GameObject holder = new GameObject("Point Selection Region");
             holder.layer = 0;
@@ -641,10 +634,7 @@ public class HandGestureInput : MonoBehaviour
             selectionRing.startColor = selectionRing.endColor = new Color(.12f, 1f, .08f, 1f);
         }
 
-        Transform eye = Eye;
-        Vector3 origin = eye ? eye.position : center;
-        float distance = Vector3.Distance(origin, center);
-        float radius = Mathf.Max(.015f, distance * Mathf.Tan(selectionRegionHalfAngleDegrees * Mathf.Deg2Rad));
+        float radius = recordedRadius ?? SelectionRegionRadiusMeters;
         selectionRing.widthMultiplier = .04f;
         Vector3 ringCenter = center + Vector3.up * .012f;
         for (int i = 0; i < selectionRing.positionCount; i++)
@@ -690,26 +680,35 @@ public class HandGestureInput : MonoBehaviour
 
     // For a VLM picture, optionally show the ray in magenta; the selection-region strategy hides it and keeps its floor
     // projection for the visible green circle. Tracked hands turn opaque. keepInSight keeps a target visible by stopping
-    // the ray short (when shown) and hiding a hand in front. False when no hand points now.
-    public bool BeginPointingPicture(Camera camera, Bounds? keepInSight, bool showRay, out Vector3 end, out bool hit)
+    // the ray short (when shown) and hiding a hand in front. A speech recording can supply a region after pointing ends.
+    public bool BeginPointingPicture(Camera camera, Bounds? keepInSight, bool showRay, out Vector3 end, out bool hit,
+        Vector3? recordedRegionCenter = null, float recordedRegionRadius = 0f)
     {
         end = default;
         hit = false;
-        if (inPicture || !TryGetPointingRay(out Ray ray)) return false;
-        if (!beam) CreateBeam();
+        bool hasRecordedRegion = recordedRegionCenter.HasValue && recordedRegionRadius > 0f;
+        Ray ray = default;
+        if (inPicture || (!hasRecordedRegion && !TryGetPointingRay(out ray))) return false;
+        if (!beam && !hasRecordedRegion) CreateBeam();
         inPicture = true;
         keptBeamOn = beam != null && beam.enabled;
-        // Keep the real ray endpoint for interpretation, and its floor projection for the visible region ring.
-        beamFrom = ray.origin;
-        beamTo = PointerEnd(ray, out beamHit);
-        if (showSelectionRegion && TryGetPointingFloorPoint(ray, out Vector3 floorPoint))
-            UpdateSelectionRing(floorPoint);
-        else if (selectionRing != null)
-            selectionRing.enabled = false;
-        if (showRay && beam != null && keptBeamOn && beamShownFrame >= Time.frameCount - 1)
+        if (hasRecordedRegion)
+        {
+            end = recordedRegionCenter.Value;
+            UpdateSelectionRing(end, recordedRegionRadius);
+        }
+        else
+        {
+            // Keep the real ray endpoint for interpretation and its floor projection for the visible ring.
             beamFrom = ray.origin;
-        end = beamTo;
-        hit = beamHit;
+            beamTo = PointerEnd(ray, out beamHit);
+            if (showSelectionRegion && TryGetPointingFloorPoint(ray, out Vector3 floorPoint))
+                UpdateSelectionRing(floorPoint);
+            else if (selectionRing != null)
+                selectionRing.enabled = false;
+            end = beamTo;
+            hit = beamHit;
+        }
         keptStartWidth = beam != null ? beam.startWidth : 0f;
         keptEndWidth = beam != null ? beam.endWidth : 0f;
         keptStartColor = beam != null ? beam.startColor : Color.white;
@@ -719,7 +718,7 @@ public class HandGestureInput : MonoBehaviour
         keptDotColor = cursorMaterial != null ? cursorMaterial.color : Color.white;
         Rect clear = default;
         bool keepClear = keepInSight.HasValue && TryPictureRect(camera, keepInSight.Value, out clear);
-        if (showRay && beam != null)
+        if (showRay && !hasRecordedRegion && beam != null)
         {
             Vector3 drawnTo = beamTo;
             bool lineShown = !keepClear || TryStopShort(camera, beamFrom, beamTo, clear, out drawnTo);
@@ -814,6 +813,13 @@ public class HandGestureInput : MonoBehaviour
     {
         if (!inPicture) return;
         inPicture = false;
+        if (selectionRing != null)
+        {
+            if (showSelectionRegion && TryGetPointingFloorPoint(out Vector3 floorPoint))
+                UpdateSelectionRing(floorPoint);
+            else
+                selectionRing.enabled = false;
+        }
         int uiLayer = Mathf.Max(0, LayerMask.NameToLayer("UI"));
         if (beam)
         {
@@ -921,8 +927,6 @@ public class HandGestureInput : MonoBehaviour
         if (simulateWithKeys && keys != null)
         {
             if (keys.f1Key.wasPressedThisFrame) Raise(Pose.RaisedPalm);
-            if (keys.f4Key.wasPressedThisFrame) Raise(Pose.ThumbUp);
-            if (keys.f5Key.wasPressedThisFrame) Raise(Pose.ThumbDown);
             if (!simulatedPointing && keys.f2Key.isPressed)
             {
                 simulatedPointing = true;

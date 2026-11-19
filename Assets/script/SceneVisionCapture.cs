@@ -8,28 +8,60 @@ using UnityEngine.Rendering;
 // renders the view (the headset's camera is never retargeted, which made the headset flicker), the pixels come back
 // from the GPU a few frames later (AsyncGPUReadback) and the JPEG and its Base64 are made on a worker thread. Only the
 // render itself runs in the frame; the coroutines then act on the model's answer on the main thread again.
-// With the study's "capture at release", VoiceManager has the view taken the moment the trigger is let go; it goes to
-// the model only if those words turn out to be a command for it (FindObject with spoken), so a head turned while
-// Whisper transcribes loses nothing. With voice and gestures together (HandAndRayInView), the pictures show the user's
-// hand and pointing ray, drawn plainly but clear of what they point at, which has to stay visible, and the model is told
-// what they are and what the ray hits; as people point at what they mean while they speak, a picture is also taken
-// whenever the finger rests on a toy or box while the trigger is held, and the words go to the model with that one.
+// Each accepted command or reply renders a new frame when its target search begins.
 public partial class SceneVision
 {
+    public sealed class SpokenView : System.IDisposable
+    {
+        private ViewCapture capture;
+        internal SpokenPointingRegion? PointingRegion { get; }
+
+        internal SpokenView(ViewCapture capture, SpokenPointingRegion? region)
+        {
+            this.capture = capture;
+            PointingRegion = region;
+        }
+
+        internal ViewCapture TakeCapture()
+        {
+            ViewCapture owned = capture;
+            capture = null;
+            return owned;
+        }
+
+        public void Dispose() => TakeCapture()?.Drop();
+    }
+
+    public readonly struct SpokenPointingRegion
+    {
+        public readonly Vector3 center;
+        public readonly float radius, halfAngle;
+
+        public SpokenPointingRegion(Vector3 center, float radius, float halfAngle)
+        {
+            this.center = center;
+            this.radius = radius;
+            this.halfAngle = halfAngle;
+        }
+    }
+
     // One image of the user's view: the rays of the camera that took it, where the drone was, and once ready the JPEG
     // as Base64. Its render texture lives until the image is shown on the debug panel or dropped. pointing: the user's
     // hand and ray are in it (pointingNote tells the model; pointedTarget is what the ray hit).
-    private sealed class ViewCapture
+    internal sealed class ViewCapture
     {
         public CapturedView view;
         public string droneNote, pointingNote = string.Empty;
         public bool pointing, pointedIsBox;
         public Transform pointedTarget;
         public bool selectionRegionActive;
+        public bool regionFromSpeechRelease, takenOnTalkRelease, pointingHit;
         public Vector3 selectionRegionCenter;
+        public Vector3 pointingEndpoint;
         public float selectionRegionHalfAngle;
         public float takenAt;
         public RenderTexture texture;
+        public int imageId;
         public Task<string> encoding;
         public string base64, error;
         bool readBack, dropped;
@@ -40,6 +72,11 @@ public partial class SceneVision
         public void OnReadback(AsyncGPUReadbackRequest request)
         {
             readBack = true;
+            if (dropped)
+            {
+                DestroyTexture();
+                return;
+            }
             if (request.hasError)
                 error = "the GPU did not return the image";
             else
@@ -49,8 +86,6 @@ public partial class SceneVision
                 encoding = Task.Run(() => System.Convert.ToBase64String(
                     ImageConversion.EncodeArrayToJPG(pixels, GraphicsFormat.R8G8B8A8_UNorm, width, height, 0, JpegQuality)));
             }
-            if (dropped)
-                DestroyTexture();
         }
 
         // Called each frame while waiting, on the main thread.
@@ -84,104 +119,53 @@ public partial class SceneVision
     }
 
     private const int JpegQuality = 80;
-    // A view held at the trigger's release goes with the words only if they arrive within this many seconds.
-    private const float HeldViewSeconds = 30f;
-
     private Camera snapshotCamera;
-    // The view held at the last release of the trigger, and the one claimed by the words now being worked on.
-    private ViewCapture heldView, stepView;
-    // Taken while the trigger was held, the finger resting on a toy / on a box; and what it rested on for the last one.
-    private ViewCapture toyView, boxView;
-    private Transform pictureTarget;
-    // The user holds a trigger to talk (VoiceManager: NoteTalkPressed / NoteTalkReleased).
+    // Only the active request owns this capture. VoiceManager owns an unclaimed release frame until submission.
+    private ViewCapture stepView;
+    private SpokenPointingRegion? stepPointingRegion;
     private bool talking;
 
-    // Set by the user study (UserStudy strategies): with voice and gestures, the pictures for the model show the hand and
-    // the ray; and say in words where the ray ends.
     public bool HandAndRayInView { get; set; } = true;
     public bool RayEndInWords { get; set; } = true;
 
     bool ShowsPointingToModel => speechWithGestures && gestures != null && HandAndRayInView;
 
-    // Set by VoiceManager, the moment the trigger is let go (study strategy "capture at release").
-    public void HoldViewForSpeech()
+    public SpokenView CaptureSpokenView()
     {
         if (!isActiveAndEnabled || captureCamera == null)
-            return;
-        ViewCapture taken = TakeCapture(out string failure);
-        if (taken == null)
-        {
-            Debug.LogWarning("[SceneVision] Could not hold the view at the trigger's release: " + failure);
-            return;
-        }
-        heldView?.Drop();
-        heldView = taken;
+            return null;
+        SpokenPointingRegion? region = GetSpokenPointingRegion();
+        ViewCapture capture = TakeCapture(out string failure, region, takenOnTalkRelease: true);
+        if (capture == null)
+            Debug.LogWarning("[SceneVision] Release frame unavailable. " + failure);
+        return capture != null || region.HasValue ? new SpokenView(capture, region) : null;
     }
 
-    // The view for the words of an utterance: one taken while the finger rested on a toy as they were spoken (on a box
-    // where the words are about a place, not a thing: "put the bear there"), else the one held at the trigger's release.
-    // Null when there is none, or it is old.
-    ViewCapture ClaimHeldView(string words)
+    public SpokenPointingRegion? GetSpokenPointingRegion()
     {
-        bool place = words != null && PlaceDeixis.IsMatch(words) && !ToyDeixis.IsMatch(words);
-        ViewCapture claimed = (place ? boxView ?? toyView : toyView ?? boxView) ?? heldView;
-        foreach (ViewCapture other in new[] { heldView, toyView, boxView })
-            if (other != null && other != claimed)
-                other.Drop();
-        heldView = toyView = boxView = null;
-        pictureTarget = null;
-        if (claimed != null && Time.realtimeSinceStartup - claimed.takenAt > HeldViewSeconds)
-        {
-            claimed.Drop();
-            claimed = null;
-        }
-        return claimed;
+        if (!ShowsPointingToModel || !UsePointingSelectionRegion || captureCamera == null ||
+            !gestures.TryGetPointingFloorPoint(out Vector3 center))
+            return null;
+        if (gestures.TryGetPointingRay(out Ray ray) && NearestVisionHit(ray, out RaycastHit hit) &&
+            TryBoxOf(hit.collider, out _))
+            return null;
+        float radius = gestures.SelectionRegionRadiusMeters;
+        return new SpokenPointingRegion(center, radius, RegionHalfAngle(captureCamera.transform.position, center, radius));
     }
 
-    // While the trigger is held: a picture each time the finger has rested SteadyPointSeconds on a toy or box it did not
-    // rest on before, so the model sees the hand pointing even if it was lowered before the trigger was let go.
-    void UpdatePointingPictures()
-    {
-        if (!talking || !ShowsPointingToModel || hoveredTarget == null || hoveredTarget == pictureTarget || gestures.HandMoving ||
-            Time.time - hoverSince < SteadyPointSeconds || !gestures.IsPointing)
-            return;
-        ViewCapture taken = TakeCapture(out string failure);
-        if (taken == null)
-        {
-            Debug.LogWarning("[SceneVision] Could not take the pointing picture: " + failure);
-            return;
-        }
-        pictureTarget = hoveredTarget;
-        if (hoveredBox)
-        {
-            boxView?.Drop();
-            boxView = taken;
-        }
-        else
-        {
-            toyView?.Drop();
-            toyView = taken;
-        }
-    }
-
-    void DropPointingPictures()
-    {
-        toyView?.Drop();
-        boxView?.Drop();
-        toyView = boxView = null;
-        pictureTarget = null;
-    }
+    // Keep the existing log column as an equivalent angle; the world-space radius controls the ring.
+    static float RegionHalfAngle(Vector3 eye, Vector3 center, float radius) =>
+        Mathf.Atan2(radius, Vector3.Distance(eye, center)) * Mathf.Rad2Deg;
 
     void DropCaptures()
     {
-        heldView?.Drop();
         stepView?.Drop();
-        heldView = stepView = null;
-        DropPointingPictures();
+        stepView = null;
+        stepPointingRegion = null;
     }
 
     // Renders the user's view now into a texture of its own and asks the GPU for its pixels; null (and why) on failure.
-    ViewCapture TakeCapture(out string failure)
+    ViewCapture TakeCapture(out string failure, SpokenPointingRegion? spokenRegion = null, bool takenOnTalkRelease = false)
     {
         failure = null;
         Camera eye = captureCamera;
@@ -195,8 +179,8 @@ public partial class SceneVision
         bool pointing = false;
         bool regionActive = false;
         Vector3 regionCenter = Vector3.zero;
-        float regionAngle = PointingSelectionRegionHalfAngleDegrees;
-        RecordSelectionRegion(false, Vector3.zero, 0f, 0f);
+        float regionRadius = 0f, regionAngle = 0f;
+        UserStudy predefinedStudy = FindFirstObjectByType<UserStudy>();
         try
         {
             texture.Create();
@@ -213,6 +197,7 @@ public partial class SceneVision
             // The model sees the toys' own colours, not the pointing highlight; with the region strategy it sees the
             // user's hand and landing ring, without the ray (the render below is synchronous).
             highlight.Suspend();
+            predefinedStudy?.SuspendPredefinedHighlight();
             Vector3 rayEnd = Vector3.zero;
             bool rayHit = false;
             Transform aimedAt = null;
@@ -220,14 +205,29 @@ public partial class SceneVision
             bool hasFloorPoint = false;
             if (ShowsPointingToModel)
             {
-                FindAimedAt(out aimedAt, out aimedAtBox);
-                hasFloorPoint = UsePointingSelectionRegion && gestures.TryGetPointingFloorPoint(out regionCenter);
-                pointing = gestures.BeginPointingPicture(camera, aimedAt != null && TrySeenBounds(aimedAt, out Bounds seen) ? seen : (Bounds?)null,
-                    !UsePointingSelectionRegion, out rayEnd, out rayHit);
-                if (pointing && hasFloorPoint && !aimedAtBox)
+                if (spokenRegion.HasValue && UsePointingSelectionRegion)
                 {
+                    SpokenPointingRegion recorded = spokenRegion.Value;
+                    pointing = gestures.BeginPointingPicture(camera, null, false, out rayEnd, out rayHit,
+                        recorded.center, recorded.radius);
+                    regionCenter = recorded.center;
+                    regionRadius = recorded.radius;
+                    regionAngle = recorded.halfAngle;
+                    hasFloorPoint = true;
                     regionActive = true;
-                    regionAngle = Mathf.Clamp(PointingSelectionRegionHalfAngleDegrees, 1f, 30f);
+                }
+                else
+                {
+                    FindAimedAt(out aimedAt, out aimedAtBox);
+                    hasFloorPoint = UsePointingSelectionRegion && gestures.TryGetPointingFloorPoint(out regionCenter);
+                    pointing = gestures.BeginPointingPicture(camera, aimedAt != null && TrySeenBounds(aimedAt, out Bounds seen) ? seen : (Bounds?)null,
+                        !UsePointingSelectionRegion, out rayEnd, out rayHit);
+                    regionActive = pointing && hasFloorPoint && !aimedAtBox;
+                    if (regionActive)
+                    {
+                        regionRadius = gestures.SelectionRegionRadiusMeters;
+                        regionAngle = RegionHalfAngle(camera.transform.position, regionCenter, regionRadius);
+                    }
                 }
             }
             if (GraphicsSettings.currentRenderPipeline != null)
@@ -242,20 +242,20 @@ public partial class SceneVision
                 camera.Render();
             var capture = new ViewCapture
             {
-                view = new CapturedView(camera, regionActive, regionCenter, regionAngle,
-                    robotMove != null ? robotMove.transform : null,
-                    returnedToy != null && IsHeld(returnedToy) ? returnedToy : taskSource),
+                view = new CapturedView(camera, regionActive, regionCenter, regionRadius,
+                    robotMove != null ? robotMove.transform : null),
                 droneNote = DescribeDrone(camera),
                 selectionRegionActive = regionActive,
+                regionFromSpeechRelease = regionActive && spokenRegion.HasValue,
+                takenOnTalkRelease = takenOnTalkRelease,
                 selectionRegionCenter = regionCenter,
                 selectionRegionHalfAngle = regionAngle,
                 takenAt = Time.realtimeSinceStartup,
-                texture = texture
+                texture = texture,
+                imageId = texture.GetInstanceID()
             };
-            if (pointing)
+            if (pointing || capture.regionFromSpeechRelease)
                 DescribePointing(capture, camera, aimedAt, aimedAtBox, rayEnd, rayHit, hasFloorPoint);
-            else
-                RecordSelectionRegion(false, Vector3.zero, 0f, 0f);
             AsyncGPUReadback.Request(texture, 0, TextureFormat.RGBA32, capture.OnReadback);
             return capture;
         }
@@ -272,7 +272,55 @@ public partial class SceneVision
             if (pointing)
                 gestures.EndPointingPicture();
             highlight.Resume();
+            predefinedStudy?.ResumePredefinedHighlight();
         }
+    }
+
+    IEnumerator FinishInitialCapture(System.Action<ViewCapture> done, string command)
+    {
+        ViewCapture capture = stepView;
+        bool ready = false;
+        if (capture != null)
+            yield return FinishCapture(capture, ok => ready = ok, reportFailure: false);
+        if (!ready)
+        {
+            capture = stepView = TakeCapture(out string failure, stepPointingRegion);
+            if (capture == null)
+            {
+                LogCommandCannotExecute(command, failure);
+                done(null);
+                yield break;
+            }
+            yield return FinishCapture(capture, ok => ready = ok);
+        }
+        stepView = null;
+        if (ready)
+            LogInteraction("view", capture.takenOnTalkRelease ? "fresh image captured at talk release for this utterance" :
+                "fresh image captured at vision step for this input");
+        done(ready ? capture : null);
+    }
+
+    void UseCaptureForModel(ViewCapture capture, bool recordSourceRegion = true)
+    {
+        droneNote = capture.droneNote;
+        pointingNote = capture.pointingNote;
+        if (recordSourceRegion)
+        {
+            RecordSelectionRegion(capture.selectionRegionActive, capture.selectionRegionCenter,
+                capture.selectionRegionHalfAngle, capture.view.SelectionRegionRadius);
+            if (capture.selectionRegionActive)
+                LogInteraction("selection_region", "center=" + capture.selectionRegionCenter.ToString("F3") + "; halfAngleDeg=" +
+                    capture.selectionRegionHalfAngle.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) +
+                    "; radiusM=" + capture.view.SelectionRegionRadius.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) +
+                    "; visibleTarget=" + (capture.pointedTarget ? capture.pointedTarget.name : "unknown") +
+                    "; physicsHit=" + (capture.pointingHit ? "yes" : "no") + "; physicsEndpoint=" +
+                    capture.pointingEndpoint.ToString("F3") + "; basis=" +
+                    (capture.regionFromSpeechRelease ? "talk-release" : "capture-time"));
+        }
+        if (capture.pointing)
+            LogInteraction("pointing_in_view", (capture.pointedTarget != null ? capture.pointedTarget.name : "nothing") +
+                (capture.pointedIsBox ? " (box)" : string.Empty));
+        RecordModelRequestContext(capture, destinationOnly: !recordSourceRegion);
     }
 
     void RecordSelectionRegion(bool active, Vector3 center, float halfAngle, float radius)
@@ -333,6 +381,8 @@ public partial class SceneVision
         capture.pointing = true;
         capture.pointedTarget = target;
         capture.pointedIsBox = isBox;
+        capture.pointingEndpoint = end;
+        capture.pointingHit = hit;
         string where = string.Empty;
         if (RayEndInWords)
         {
@@ -346,21 +396,11 @@ public partial class SceneVision
             "thin magenta line from the fingertip is the pointing ray. ";
         if (capture.selectionRegionActive)
         {
-            float radius = Vector3.Distance(camera.transform.position, capture.selectionRegionCenter) *
-                Mathf.Tan(capture.selectionRegionHalfAngle * Mathf.Deg2Rad);
-            RecordSelectionRegion(true, capture.selectionRegionCenter, capture.selectionRegionHalfAngle, radius);
-            capture.pointingNote = "[Note: the bright green floor circle is centred where the user's pointing ray intersects " +
-                "the floor and shows a broad search area, not an exact selection. Its size stays the same during corrections. " +
-                "No pointing ray is shown. Choose a movable toy whose floor footprint is inside the circle, using the spoken description " +
-                "and all later corrections to distinguish nearby toys. A foreground toy does not become the target just because it blocks the centre. " +
-                "Do not select a toy outside the circle. The floor intersection only centres the region; " +
-                "it is not the selected object. If no suitable toy is inside the region, report that it cannot be identified. " +
-                "The hand and circle are visual cues, not objects in the room.]";
-            LogInteraction("selection_region", "center=" + capture.selectionRegionCenter.ToString("F3") + "; halfAngleDeg=" +
-                capture.selectionRegionHalfAngle.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) +
-                "; radiusM=" + radius.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) +
-                "; visibleTarget=" + (target ? target.name : "unknown") + "; physicsHit=" + (hit ? "yes" : "no") +
-                "; physicsEndpoint=" + end.ToString("F3"));
+            capture.pointingNote = "[Note: the bright green floor circle marks the user's broad search area " +
+                (capture.regionFromSpeechRelease ? "at the release of the trigger for this utterance. " : "for this image. ") +
+                "Start searching inside the circle, and look elsewhere in the visible image when the spoken description fits a toy there better. " +
+                "Use any later corrections to distinguish nearby toys. The circle can be drawn across toys to make its boundary visible. " +
+                "Treat the green line as a pointing cue, and use each toy's actual shape and color to identify it.]";
         }
         else if (UsePointingSelectionRegion && !hasFloorPoint)
             capture.pointingNote = hit && target != null && isBox
@@ -400,7 +440,7 @@ public partial class SceneVision
     }
 
     // Waits for the JPEG of a capture; false (reported as the reason the command cannot go on) when it failed.
-    IEnumerator FinishCapture(ViewCapture capture, System.Action<bool> done)
+    IEnumerator FinishCapture(ViewCapture capture, System.Action<bool> done, bool reportFailure = true, bool showPreview = true)
     {
         while (!capture.Done)
         {
@@ -410,13 +450,15 @@ public partial class SceneVision
         }
         if (capture.error != null)
         {
-            Debug.LogError("Scene capture failed. Command cancelled: " + capture.error);
-            LogCommandCannotExecute(currentCommand, "Scene capture failed: " + capture.error);
+            if (reportFailure)
+                LogCommandCannotExecute(currentCommand, "Scene capture failed: " + capture.error);
+            else
+                Debug.LogWarning("[SceneVision] Using a fresh view after capture failed. " + capture.error);
             capture.Drop();
             done(false);
             yield break;
         }
-        if (debugOverlay != null && capture.texture != null)
+        if (showPreview && debugOverlay != null && capture.texture != null)
             debugOverlay.ShowCapture(capture.texture, captureCamera);
         capture.Drop();
         done(true);

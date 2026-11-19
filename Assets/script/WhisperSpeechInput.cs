@@ -62,6 +62,12 @@ public class WhisperSpeechInput : MonoBehaviour
     public event Action<string> Transcribed;
     // The words so far of the utterance being spoken; its Transcribed follows with the whole, more careful text.
     public event Action<string> PartialTranscribed;
+    // Identity and captured level for the synchronous callback currently being delivered. These stay attached to
+    // their original utterance when another press starts before a transcription returns.
+    public int CallbackUtteranceId { get; private set; }
+    public float CallbackPeak { get; private set; }
+    public string CallbackError { get; private set; } = string.Empty;
+    public event Action CaptureRestarting;
 
     // Set by VoiceManager: with PushToTalk, an utterance starts when Talking is set (with the moment of sound just
     // before) and ends a moment after it is cleared, pauses included; no other sound is sent.
@@ -108,18 +114,24 @@ public class WhisperSpeechInput : MonoBehaviour
     float silence, speechTime, releasedFor, noiseFloor = 0.005f, sincePartial;
     // Utterances are numbered as they start; a partial transcript is dropped once its utterance has its final one.
     int utteranceNumber, finishedThrough;
+    float utterancePressPeak;
+    readonly Dictionary<int, float> pendingUtterancePeaks = new Dictionary<int, float>();
 
     void OnEnable() => StartCoroutine(Run());
 
     void OnDisable()
     {
+        CaptureRestarting?.Invoke();
         StopAllCoroutines();
         StopMicrophone();
         partialInFlight = false;
         finishedThrough = utteranceNumber;
         // Close an open utterance and any request still in flight, so listeners are not left waiting.
-        if (speaking) { speaking = false; Transcribed?.Invoke(string.Empty); }
-        for (; pendingRequests > 0; pendingRequests--) Transcribed?.Invoke(string.Empty);
+        if (speaking) { speaking = false; PublishTranscription(string.Empty, utteranceNumber, utterancePressPeak); }
+        foreach (var pending in new List<KeyValuePair<int, float>>(pendingUtterancePeaks))
+            PublishTranscription(string.Empty, pending.Key, pending.Value);
+        pendingUtterancePeaks.Clear();
+        pendingRequests = 0;
     }
 
     public void Restart()
@@ -134,11 +146,12 @@ public class WhisperSpeechInput : MonoBehaviour
     public void ReopenMicrophone()
     {
         if (!isActiveAndEnabled || !recording) return;
+        CaptureRestarting?.Invoke();
         if (speaking)
         {
             speaking = false;
             finishedThrough = utteranceNumber;
-            Transcribed?.Invoke(string.Empty);
+            PublishTranscription(string.Empty, utteranceNumber, utterancePressPeak);
         }
         StopMicrophone();
         StartMicrophone();
@@ -365,15 +378,20 @@ public class WhisperSpeechInput : MonoBehaviour
             if (PushToTalk ? !Talking : loudFrames < 3) return;
             speaking = true;
             silence = releasedFor = sincePartial = 0f;
+            utterancePressPeak = talking ? level : 0f;
             speechTime = loudFrames * frameTime;
             utterance.Clear();
             foreach (float[] earlier in preRoll) utterance.AddRange(earlier);
             preRoll.Clear();
             utteranceNumber++;
+            CallbackUtteranceId = utteranceNumber;
+            CallbackPeak = utterancePressPeak;
+            CallbackError = string.Empty;
             SpeechStarted?.Invoke();
             return;
         }
         utterance.AddRange(frame);
+        if (talking) utterancePressPeak = Mathf.Max(utterancePressPeak, level);
         if (loud) { silence = 0f; speechTime += frameTime; }
         else silence += frameTime;
         releasedFor = PushToTalk && !Talking ? releasedFor + frameTime : 0f;
@@ -395,26 +413,29 @@ public class WhisperSpeechInput : MonoBehaviour
         if (speechTime < (PushToTalk ? Mathf.Min(minSpeech, MinPushSpeech) : minSpeech))
         {
             finishedThrough = utteranceNumber;
-            Transcribed?.Invoke(string.Empty);
+            PublishTranscription(string.Empty, utteranceNumber, utterancePressPeak);
             return;
         }
         int keep = Mathf.Clamp(utterance.Count - Mathf.FloorToInt(Mathf.Max(0f, silence - KeptTrailingSilence) * sampleRate), 0, utterance.Count);
-        StartCoroutine(Transcribe(utterance.GetRange(0, keep).ToArray(), keep / (float)sampleRate, utteranceNumber));
+        StartCoroutine(Transcribe(utterance.GetRange(0, keep).ToArray(), keep / (float)sampleRate, utteranceNumber, utterancePressPeak));
     }
 
-    IEnumerator Transcribe(float[] samples, float seconds, int number)
+    IEnumerator Transcribe(float[] samples, float seconds, int number, float pressPeak)
     {
         pendingRequests++;
+        pendingUtterancePeaks[number] = pressPeak;
         float started = Time.realtimeSinceStartup;
         byte[] wav = null;
         yield return Encode(samples, result => wav = result);
         string text = null;
-        yield return Recognize(wav, false, result => text = result);
+        string failure = string.Empty;
+        yield return Recognize(wav, false, result => text = result, error => failure = error);
         pendingRequests = Mathf.Max(0, pendingRequests - 1);
+        pendingUtterancePeaks.Remove(number);
         finishedThrough = Mathf.Max(finishedThrough, number);
         Debug.Log("[Whisper] " + seconds.ToString("F1") + " s of speech -> " + (Time.realtimeSinceStartup - started).ToString("F2") +
             " s: \"" + text + "\"");
-        Transcribed?.Invoke(text ?? string.Empty);
+        PublishTranscription(text ?? string.Empty, number, pressPeak, failure);
     }
 
     IEnumerator TranscribePartial(float[] samples, int number)
@@ -426,11 +447,24 @@ public class WhisperSpeechInput : MonoBehaviour
         yield return Recognize(wav, true, result => text = result);
         partialInFlight = false;
         if (number > finishedThrough && !string.IsNullOrEmpty(text))
+        {
+            CallbackUtteranceId = number;
+            CallbackPeak = number == utteranceNumber ? utterancePressPeak : 0f;
+            CallbackError = string.Empty;
             PartialTranscribed?.Invoke(text);
+        }
+    }
+
+    void PublishTranscription(string text, int number, float peak, string error = null)
+    {
+        CallbackUtteranceId = number;
+        CallbackPeak = peak;
+        CallbackError = error ?? string.Empty;
+        Transcribed?.Invoke(text);
     }
 
     // The text of a WAV, empty for silence or noise; quick decodes greedily (for partial transcripts).
-    IEnumerator Recognize(byte[] wav, bool quick, Action<string> done)
+    IEnumerator Recognize(byte[] wav, bool quick, Action<string> done, Action<string> failed = null)
     {
         string query = "/transcribe?language=en" + (quick ? "&beam=1" : string.Empty) +
             "&prompt=" + UnityWebRequest.EscapeURL(vocabularyPrompt ?? "");
@@ -438,6 +472,7 @@ public class WhisperSpeechInput : MonoBehaviour
         {
             if (request.result != UnityWebRequest.Result.Success)
             {
+                failed?.Invoke(request.error ?? "The transcription request failed.");
                 Debug.LogWarning("[Whisper] Transcription failed: " + request.error + " " + request.downloadHandler?.text);
                 serverReady = request.result != UnityWebRequest.Result.ConnectionError;
                 if (!serverReady) Status = "Whisper server stopped: use Resume Voice to restart it";
@@ -454,6 +489,7 @@ public class WhisperSpeechInput : MonoBehaviour
             }
             catch (Exception exception)
             {
+                failed?.Invoke("The speech service returned an unreadable response: " + exception.Message);
                 Debug.LogWarning("[Whisper] Bad server reply: " + exception.Message);
                 done(string.Empty);
             }

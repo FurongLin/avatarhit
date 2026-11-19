@@ -4,6 +4,20 @@
 
 > **文档范围 / Scope:** Current behavior and setup notes. Values read from `Assets/Scenes/1.unity` describe that scene only; code defaults may differ. `ProjectSettings/EditorBuildSettings.asset` now lists `Assets/Scenes/1.unity` first and retains `SampleScene`. 静态文件核对日期：2026-11-09（未进入 Unity Play Mode）。
 
+> **逐次重新定位更新（2026-11-18）：** 候选框、候选列表、巡游确认、编号选候选和旧视觉证据 / 固定目标缓存已删除。每条搬运指令及描述性回答使用本句采集的图像，VLM 根据图像和完整任务语义定位一个最可能的目标；多个匹配物体不再触发候选列表。无法定位仍记录失败，不恢复场景猜选或按箱号查对象。拇指上 / 下的同意、拒绝和取消，以及 F4 / F5 仿真已删除；语音 / 面板控制、指向和掌心停止保留。完成验收 yes、明确继续 / 停止 / 取消仍是控制操作，不重新抓取。旧候选机制的删除过程见[单目标重新捕获记录](修改记录/2026-11-18_FreshTargetPerReply/README.md)。
+
+> **Fresh target search (2026-11-18):** Candidate boxes, lists, tours, numbered candidate choices and cached visual evidence / pinned targets have been removed. The VLM uses the frame captured for each transfer command or descriptive reply and the active task context to locate one target. Failure does not trigger a scene-object estimate or numbered-box lookup. Thumbs-up / thumbs-down commands and F4 / F5 simulation are removed; pointing, palm stop, voice and panel controls remain. Completion acceptance and explicit continue / stop / cancel remain control actions rather than new grasps. See the [candidate-removal record](修改记录/2026-11-18_FreshTargetPerReply/README.md).
+
+> **当前实验更新（2026-11-18）：** 正式实验保留参与者编号驱动的三条件顺序，任务改为 X / Y / Z 三套、每套五个不同类别，每会话共 15 个不同目标。任务套装与条件顺序独立轮换，避免某个条件固定使用某套任务；地图按用户红框并集内收并保留同类近邻。配置、目标名单、布局与验证范围见[本轮记录](修改记录/2026-11-18_StudyLayoutTaskSets/README.md)。预设目标仍只提供英文指令、高亮和结果指标，不强制模型选错。每条件后问卷为 Trust 14 题、Control 5 题及后置 Raw TLX 6 题，共 25 题，复用本机 HTML。第三份条件后问卷保存后，在头显完成四道比较题即可结束 Unity 实验。五道双语开放题可凭参与者编号在独立网页填写。目标玩具同时使用贴合模型的青色发光轮廓和上方青色箭头；目的箱的箱口矩形框和箭头均为黄色。
+
+> **当前选择流程更新（2026-11-18）：** 已删除纠正结果的场景属性重排、模型定位失败后的场景枚举估计，以及口头 / 模型箱号直接映射场景对象的代码与开关。box N 需由 VLM 从图像定位；无反馈仍静默，失败只记录。指向选区、VLM 逐次单目标匹配、语音结果验收和正常像素到实体转换保留；选区现为固定世界半径 0.5 m，不再使用旧 15° 随距离放大的模式。详见[删除范围与验证记录](修改记录/2026-11-18_RemoveSelectionShortcuts/README.md)与下方当前指向设置。
+
+> **重新选择更新（2026-11-18）：** 历史拒绝黑名单及拒绝对象坐标提示已取消；后续明确描述仍可重新选择同一物体。当前又删除了旧候选列表及其 back / 编号 / yes 选择流程，描述性回答统一重新截图定位；没有有效任务上下文的裸 yes 不凭空生成搬运任务。历史拒绝过滤的删除证据见[重新选择记录](修改记录/2026-11-18_RemoveRejectedToyBlacklist/README.md)，最新流程见上方单目标重新捕获记录。
+
+> **Reselection update (2026-11-18):** Historical rejection blacklists and rejected-object coordinates were removed. A later explicit description may select the same toy again. The subsequent fresh-search update also removes candidate lists and their back / number / yes selection path; descriptive replies now reacquire the target from a new image. A bare yes without valid task context does not invent a transfer.
+
+> **任务追溯更新（2026-11-17）：** 新试次日志与同一离线 HTML 保存每次任务原文、用户最终输入、首次选择和后续实际选择轨迹；最后实际选择与准备执行、错物放回及放置成功分别读取。缺失数据保持缺失，Debug reset 的不同尝试分别关联。详见[任务追溯记录](修改记录/2026-11-17_TaskTrace/README.md)与[日志字段说明](实验日志字段中文说明.md)。
+
 ## 目录 / Contents
 
 - [语音识别 / Speech recognition](#语音识别本地-whisper--speech-recognition-local-whisper)
@@ -28,46 +42,133 @@
 | `medium.en` | ~3.9 s | ~0.9 GB | 真人识别不够准时再换 / switch if real speech needs it |
 | `large-v3-turbo` | ~4.7 s | ~0.9 GB | 在本机 CPU 上太慢 / too slow on this CPU |
 
-`vocabularyPrompt`（Leon、颜色、玩具名、box number …）显著减少唤醒词和物体名的误识别。`microphoneName` 留空时：在 Quest（Link / Air Link）中自动使用头显麦克风 "Headset Microphone (Oculus Virtual Audio Device)"（`headsetMicrophone`），在 XR Simulator 或平面窗口中用 Windows 默认麦克风；填写后按名称匹配。Windows 默认录音设备通常是笔记本麦克风，Link 不会改它，戴头显说话时离笔记本太远听不到。语音面板状态行显示当前麦克风和音量条（达到识别阈值时半满），说话时音量条不动就是麦克风选错了。依赖：Python 3.14 + `faster-whisper`（已安装）。
+`vocabularyPrompt`（Leon、颜色、玩具名、box number …）显著减少唤醒词和物体名的误识别。`microphoneName` 留空时：在 Quest（Link / Air Link）中自动使用头显麦克风 "Headset Microphone (Oculus Virtual Audio Device)"（`headsetMicrophone`），在 XR Simulator 或平面窗口中用 Windows 默认麦克风；填写后按名称匹配。Windows 默认录音设备通常是笔记本麦克风，Link 不会改它，戴头显说话时离笔记本太远听不到。语音面板状态行显示当前麦克风和音量条（达到识别阈值时半满）；说话时不动应检查当前输入、静音、佩戴与 Link 连接，不能仅凭低电平断定设备选错或硬件损坏。依赖：Python 3.14 + `faster-whisper`（已安装）。
+
+**正式实验麦克风校验（2026-11-17）：** 每次 Experiment 在参与者登记之后、操作说明和 Trial 之前显示英文 **Microphone check**。页面显示当前设备、实时电平、录音 / 转写状态和本次最终转写；按住任一扳机或 F8，说 **“Microphone check”** 后松开。Continue 需本次实际录音有足够电平、收到本次非空最终转写，且当前没有录音 / 转写进行中；参与者核对显示确为自己所说后点击 Continue。没有跳过校验的入口。键入、Space 模拟、partial、旧请求或仅服务健康不能通过，也不会把校验话语计入任务 `user_input` / `command`、试次输入数组或机器人动作。测试短句与 Ready 提示的最新精简见[箱号反馈与提示记录](修改记录/2026-11-17_BoxFeedbackAndPrompts/README.md)。
+
+无声音时先短暂摘下头显再戴好，检查头显和 Windows 输入静音，点击 **Retry microphone / F7** 并重新按住说话；持续无声时重新连接 Quest Link 或请研究者检查。Retry 使用原配置设备，清除旧校验证据；校验期间摘戴 / 重开输入也需重新测试。Trial 中检测到静音时，即使正式模式隐藏普通任务状态，仍显示重戴提示、当前输入和 Retry microphone；它追加在原 Right / Menu 按钮之后，不确认结果、不暂停 / 取消机器人。具体行为与验证状态见[麦克风校验记录](修改记录/2026-11-17_MicrophoneCheck/README.md)。本轮不改变原语音阈值、默认设备或三种实验条件。
+
+Each formal session now requires a microphone check after participant registration and before the operating instructions. The panel shows the configured input, live level, recording status and fresh final transcription. Hold either trigger or F8, speak, then release; Continue requires recorded signal and a nonempty final response from this check, followed by participant confirmation. Test speech stays outside the robot task pipeline. A silent input shows rewear / mute / retry instructions even when ordinary trial status is hidden. Retry reconnects the configured input without changing robot actions or condition feedback.
+
+按用户要求，**每次调试先在 Edit Mode 编译并确认无错误，再进入 Play Mode**；重开 Editor 后重新核对编译结果。本轮已通过编译、独立校验逻辑和真实 Edit UI 检查，Play 仅验证了未通过时不能进入任务；尚未证明真实佩戴录音或完整成功链路恢复。退出 Play 曾发生 Unity 原生崩溃，原因尚未确定，范围与证据见[本轮验证记录](修改记录/2026-11-17_MicrophoneCheck/README.md)。
 
 ## 视觉模型：Ollama 与 Gemini / Vision Models: Ollama and Gemini
 
 **`Assets/Scenes/1.unity` 保存的视觉后端是 Ollama**：服务器 `http://100.95.127.29:11434`，模型 `qwen3.5:9b-q8_0`。该场景同时保存了 Gemini 模型名 `gemma-4-26b-a4b-it` 和空回退列表，但这些设置在选择 Ollama 时不生效。运行时可在 **Study UI Settings** 中切换后端、服务器和模型。
 
+Unity 当前输出的视觉截图为 **2304×1728（4:3）**，JPEG 质量 **80**；该尺寸两边均为 32 倍数，用于增加密集玩具的图像细节。Qwen3.5 的 Ollama 请求显式使用 **16K 上下文**（`options.num_ctx=16384`），为指令和对话留出空间；这是每请求选项，不持久修改服务器设置。/ Unity currently captures **2304×1728 (4:3)** images at **JPEG quality 80**, with both dimensions divisible by 32 to retain more detail among densely placed toys. Qwen3.5 Ollama requests explicitly use a **16K context** (`options.num_ctx=16384`) to leave room for instructions and dialogue; this per-request option does not persistently change the server settings.
+
+主场景的 **Ollama Thinking** 已启用。主决策、单目标重定位、精确点短问和纠正都由 `AskModel` 发送 `think: true`。定位和执行仍使用 `message.content` 中的结构化结果。单次 Ollama 请求超时为 120 秒。其他未设置该字段的场景默认关闭 Thinking。[Ollama Thinking 文档](https://docs.ollama.com/capabilities/thinking)
+
+**Ollama Thinking** is enabled in the main scene for `qwen3.5:9b-q8_0`. Initial decisions, target localization, refinement, and corrections use the shared `AskModel` path with `think: true`. The application reads the structured result from `message.content`. Each Ollama request has a 120-second timeout. Scenes without a saved setting default to Thinking off.
+
 注意区分场景值与代码默认值：`SceneVisionModel.cs` 新组件默认使用 Gemini、`gemini-3.6-flash`，并带有三个回退模型；该默认值不等于 `Assets/Scenes/1.unity` 当前保存的配置。本段参数仅对应 `1.unity`。
 
-Gemini API key 可在 <https://aistudio.google.com/apikey> 创建，保存到 `UserSettings/GeminiApiKey.txt`（已被 git 忽略，修改后无需重启），或设置环境变量 `GEMINI_API_KEY`。主决策、精确定位和候选列表请求共用 `SceneVisionModel.cs` 的 `AskModel`。Gemini 坐标采用原生格式：点 `[y, x]`、框 `[ymin, xmin, ymax, xmax]`，取值 0–1000；429 限流按服务端等待提示最多重试一次。Gemini 免费层的数据使用和配额以当前 AI Studio 设置为准；正式实验前应核对伦理审批，并固定实验模型配置。
+Gemini API key 可在 <https://aistudio.google.com/apikey> 创建，保存到 `UserSettings/GeminiApiKey.txt`（已被 git 忽略，修改后无需重启），或设置环境变量 `GEMINI_API_KEY`。主决策和精确定位请求共用 `SceneVisionModel.cs` 的 `AskModel`。Gemini 点坐标采用原生格式 `[y, x]`，取值 0–1000；旧候选框格式与请求已删除；429 限流按服务端等待提示最多重试一次。Gemini 免费层的数据使用和配额以当前 AI Studio 设置为准；正式实验前应核对伦理审批，并固定实验模型配置。
 
 **历史性能备注（2026-10-27 测试，不代表当前场景配置）：** `gemma-4-31b-it` 曾出现 503 和 500 错误；`gemma-4-26b-a4b-it` 在当天测试中较稳定；Gemini Flash 免费层当时触发每日配额；本地 Ollama `qwen3.5:4b` 速度较快，但一次将 "yellow robot" 定位到鸭子。视觉流程和策略详见 [识图策略_VLM.md](识图策略_VLM.md)，模型调整历史见日期修改记录。
 
 ## 无人机的提问与纠正 / Drone Questions and Corrections
 
+- **完成后的箱号反馈（2026-11-17）**：Post-hoc 的 Done / “Is it right?”、完成 / review 事件及事后纠正上下文使用真实完成里程碑保存的目的地箱名称，不用残留模型标签代替。例如模型标签写 box 8、实际执行目的地为 `Grid_Unit_02` 时，完成反馈显示 box 2；模型原始识别仍保留供分析。错物放回不形成最终完成快照，新的任务 / 重置清除旧快照。此处表示实际使用的目的地引用，稳定落箱仍另看 `placement_verified`。详见[箱号反馈修复](修改记录/2026-11-17_BoxFeedbackAndPrompts/README.md)。
 - **无人机显示 / Drone display**：`DroneDialogUI`（运行时自动加到无人机上）在无人机侧面显示对话气泡，在 UI 层上，不进 VLM 截图也不挡射线，按距离保持固定视角大小。任务进行中不显示文字，避免"读字"被当成凝视。
-- **候选巡游 / Candidate tour**：目标不明确时，`SceneVisionShowing.cs` 让模型列出最多 `maxCandidates`（3）个候选包围框，每个框 9 条射线投票确定物体（或盒子），无人机按可能性依次飞到候选上方、放下爪子指着它、转向用户，问物体时是 `Is this the "pink bear"?`，问箱子时是 "Is this the destination?"（箱子名写在下一行）。回答 yes / 序号（"number two"）→ 选定并直接执行（复用模型已给出的另一目标；目的地是编号箱子时立即起飞，不再问模型，其它目的地再做一次精确定位）；no / next → 下一个；描述 → 模型带着整段对话重新判断；cancel → 取消。全部否定后改为文字提问。
-- **凝视纠正 / Gaze correction**：在支持凝视停止的模式中，飞向物体途中（`FlyToSource`、`LowerClaw`），用户头部朝向对准无人机达到 `gazeDwellSeconds` 即停下、收爪、转向用户，问 "Is this the one you want?"（Quest 3 无眼动追踪，用头部朝向）。`Assets/Scenes/1.unity` 保存值为 3 s（`DroneMove.cs` 新组件代码默认值为 2 s）。下达指令后须先移开视线 0.5 s 才开始计时；看无人机下方的物体不算看无人机；`showGazeMeter` 控制 "Stop?" 进度条。回答 yes / continue → 继续；no 或描述 → 静默取消并按对话重新判断（被否定的物体不再被选）；等待期间不计超时。三个默认纠正实验条件会关闭凝视停下。
+- **逐次单目标定位 / Fresh single-target search**：每条搬运指令和描述性回答使用本次输入的图像，优先定位符合完整描述的玩具。来源点命中可搬玩具后直接采用该物体，选错物品是实验中可观察的选择错误。只有来源缺少坐标、坐标无效或未命中可搬玩具时，VLM 才在同图补找最符合描述的可搬玩具。目的地沿用当前指令或有效对话中的要求。已删除候选框、列表、巡游展示、框内投票、近邻球形射线及 yes / 编号固定候选。
+- **方位 / Spatial relations（2026-11-18）**：`SpatialRelationPolicy` 对全部玩具共用，不按 Car、Teddy、Duck、Robot 或 Flashlight 分设例外。未明确参照视角时，命名参考物与手持玩具的水平方位均从该截图的参与者视角判断：前方为参考物靠近参与者的一侧，后方为远侧，左右沿参与者的水平左右；允许横向错开，斜向描述需同时满足前后和左右。上下按实际竖直关系判断，不能仅用图片 y 坐标代替高度或地面深度。远近与最左 / 最右等最值、中间 / between、邻近及容器内外也需结合完整描述和有效比较范围判断。明确的 `you / your` 指无人机、`me / my` 指参与者；明确要求玩具自身正面、背面或朝向时，采用图中可见证据，不把模型轴当作正面，不凭类别猜测。手持玩具用当前位置及其地面投影作参照；拿起前后不自动更换方向定义。初始指令、补定位、纠正和目的地精化共用此规则，目的地精化同时保留有效对话、同图参照说明和用户指定子区域。规则覆盖不等于真实 VLM 方位准确率已通过验证。
+- The VLM first looks for a toy that fits the full description. When the source ray hits a pickable toy, the system uses that toy and retains the requested destination. A wrong hit is an observable selection error in the experiment. A missing or invalid point, or a ray that fails to hit a pickable toy, can trigger a second search for the closest visible match in the same image. One shared spatial policy applies to every toy category. Unqualified horizontal relations around a named or held landmark use the participant's viewpoint in that captured image: front is its nearer side, behind its farther side, and left/right follow the participant's horizontal sides. Diagonal relations retain both components. Height, distance and extrema, between/middle, proximity and inside/outside use their stated physical relation and comparison scope. Explicit user-relative, drone-relative or toy-facing wording takes priority; a toy's own facing needs visible evidence. A held toy uses its current position and ground reference with the same direction rules. Initial searches, localization, corrections and destination refinement share this policy; refinement retains the active dialogue, same-image reference notes and requested subregions. These prompt rules do not establish measured VLM accuracy.
+- **凝视纠正 / Gaze correction**：在支持凝视停止的模式中，飞向物体途中（`FlyToSource`、`LowerClaw`），用户头部朝向对准无人机达到 `gazeDwellSeconds` 即停下、收爪、转向用户，问 "Is this the one you want?"（Quest 3 无眼动追踪，用头部朝向）。`Assets/Scenes/1.unity` 保存值为 3 s（`DroneMove.cs` 新组件代码默认值为 2 s）。下达指令后须先移开视线 0.5 s 才开始计时；看无人机下方的物体不算看无人机；`showGazeMeter` 控制 "Stop?" 进度条。回答 yes / continue → 继续；no 或描述 → 按对话重新判断，不建立历史对象黑名单；等待期间不计超时。三个默认纠正实验条件会关闭凝视停下。
 
 ## 用户实验 / User Study
 
-**2026-11-10 问卷流程：** Experiment 在 Post-hoc、During (no feedback)、During (feedback) 各条件的全部试次结束后显示同一份 12 题、1–7 分问卷，全部作答并保存成功后才进入下一条件；Debug 不强制问卷。三个条件问卷保存后，在 VR 面板回答最终比较题 Q1–Q4，再到本机 `127.0.0.1` 网页填写必答开放题 Q5；全部 5 题保存成功后才显示 Experiment complete。网页填写期间保持 Unity 运行，当前面向 PC Editor / Link，不代表 Quest standalone 已验证。问卷独立保存至 `ExperimentData/Experiment/Questionnaires/`（构建版根目录为 `Application.persistentDataPath`，受 `logFolder` 配置影响），每份条件后问卷即时保存；参与者、会话和条件顺序元数据固定，题目不含认知负荷或 NASA-TLX。题目、使用方法及验证步骤见 [项目问卷说明](实验后问卷_项目定制.md)，CSV 22 字段见 [日志字段说明](实验日志字段中文说明.md)。
+### Latin Square 与预定义任务 / Latin Square and predefined tasks（2026-11-18）
 
-**Questionnaire flow (2026-11-10):** Experiment requires the same twelve-item, seven-point questionnaire after each correction condition; every item must be answered and successfully saved before continuing. Debug keeps its existing flow. After all three condition forms are saved, participants answer comparative Q1–Q4 in VR, then complete required free-text Q5 in a browser on the same computer. The loopback page (`127.0.0.1`) requires Unity to remain running; this is the PC Editor / Link workflow, not verified Quest standalone support. Experiment completes only after all five comparative answers are saved. Each completed form is an independent CSV under `ExperimentData/Experiment/Questionnaires/`, relative to `Application.persistentDataPath` in a build and configurable through `logFolder`. Metadata preserves the participant, session, condition and experienced order. No cognitive workload or NASA-TLX questions are included. See the [questionnaire and test steps](实验后问卷_项目定制.md) and [CSV field guide](实验日志字段中文说明.md).
+每次选择 **Experiment** 都先填写参与者序号，只接受正整数；可用实体键盘，或屏幕数字键盘配合鼠标 / 原有 VR 面板指针。确认前不开始正式会话、不打开该参与者的实验日志。序号规范为 `P01`、`P02` 等匿名 ID，编号和实际顺序在会话开始时固定；重新开始 Experiment 需要重新填写。Debug 保留自由选择条件的菜单。
 
-**2026-11-09 当前流程更新：** Play 后首先显示 **Debug / Experiment** 两个选项。Debug 保留条件选择菜单、语音状态面板和 VLM 识图调试层；VLM 截图预览固定在房间左侧墙面。Experiment 先显示实验总介绍，再逐页介绍全部条件的操作方法，随后自动按 `Condition Order` 执行，不出现条件选择菜单。每组完成后自动切换到下一条件的操作说明，按 Start 继续；`breakSeconds` 作为此页 Start 的最短等待时间。任务中隐藏进度 / 状态文字，保留 End experiment / Right 结果按钮与无人机的 `DroneDialogUI` 对话气泡。单次任务完成后仍显示不带次数的 Continue 页面，全部条件结束后显示 Experiment complete。所有运行时 UI 使用英文。项目定制的条件后问卷见 [实验后问卷_项目定制.md](实验后问卷_项目定制.md)，流程修改见 [顺序引导流程记录](修改记录/2026-11-09_Experiment顺序引导流程.md)。
+当前正式入口顺序为 **参与者登记 → Microphone check → 总操作说明 → 首条件说明与练习 → 首条件五任务与问卷 → 下一条件说明与练习**，按冻结顺序完成三个条件。每种情景各一个练习，紧邻该条件的正式任务，不再集中提前做完。校验失败或尚未收到本次有效最终转写时，Continue 不可用；Back 可返回登记，不能绕过校验进入练习或任务。每次重新开始 Experiment 需重新校验，各条件仍须完成其对应练习。校验与练习不改变下表的正式条件顺序，详见[麦克风校验](修改记录/2026-11-17_MicrophoneCheck/README.md)。
 
-**Current flow update (2026-11-09):** Play starts with **Debug / Experiment**. Debug keeps free condition selection and voice/VLM diagnostics; the screenshot preview stays on the left wall. Experiment presents an overview and every condition's instructions before the trials, then follows a snapshot of `Condition Order` automatically without a condition menu. At each transition it selects the next condition and repeats its instructions; Start waits at least `breakSeconds`. Trial status text stays hidden while End experiment, result confirmation and the drone dialogue remain available. Individual trials use Continue; the full sequence ends on Experiment complete. Runtime UI is English. See the [flow change record](修改记录/2026-11-09_Experiment顺序引导流程.md) and [project questionnaire](实验后问卷_项目定制.md).
+本轮 **A = Post-hoc**、**B = During (no feedback)**、**C = During (feedback)**。参与者序号 `n` 采用 `((n - 1) % 3) + 1` 分配行号：
+
+| Latin Square 行 | 参与者序号示例 | 正式实验条件顺序 |
+| --- | --- | --- |
+| Row 1 | 1、4、7… | A → B → C |
+| Row 2 | 2、5、8… | C → A → B |
+| Row 3 | 3、6、9… | B → C → A |
+
+正式实验的三条件顺序直接取该表，覆盖主场景中旧的非空 `conditionOrder`；不再使用原来的六排列轮换。Debug 仍可使用 Inspector 条件菜单，自由调试。当前任务分为 X / Y / Z 三套，每套各有一个 Teddy、Car、Flashlight、Robot、Duck 目标；每条件只做分配到的五项，三条件合计 15 个不同目标。套内使用冻结的配置顺序。
+
+任务套装分配与上表的条件先后独立。参与者 1–3 的固定条件 A/B/C 分别使用 X/Y/Z，4–6 使用 Y/Z/X，7–9 使用 Z/X/Y，之后每九人重复。套装行号为 `((n - 1) / 3) % 3` 的整数除法结果；与三个条件顺序交叉成九种安排。编号确认后在会话开始时冻结映射，途中更改源编号不重标当前会话。Debug 的 A/B/C 固定对应 X/Y/Z，切换条件即可检查各套。详见[任务名单与分配](修改记录/2026-11-18_StudyLayoutTaskSets/任务名单与分配.md)。
+
+`UserStudy.usePredefinedTasks` 默认开启；`predefinedTaskSequence` 指定 JSON TextAsset，留空读取 [Assets/Resources/PredefinedTasks.json](Assets/Resources/PredefinedTasks.json)。当前 `schemaVersion: 2` 保留顶层 `trials`，每项为 `trialId`、英文 `instruction`、`targetToyPath`、`destinationBoxPath`，另有 `taskSetId`（X/Y/Z）及 `toyCategory`。预检要求三套各五类各一、共 15 个不同目标；整体校验后冻结引用，不覆盖 Inspector 原 `commandsPerCondition`。旧 `schemaVersion: 1` 继续按共享序列读取，不重写旧数据。路径从场景根开始，以 `/` 分隔并区分大小写；缺失目标、重名歧义、不可搬目标或不可用箱面阻止开始。旧 `wrongToyPath` 仍被忽略，不自动挑错或将预期答案替换成执行目标。
+
+本轮地图使用用户确认的全部红框区域：中央区与前方整宽区域的并集；玩具完整旋转占地须在边界内，箱体夹缝及后方禁放，实际站位和无人机起点保持原位。按用户反馈取消无人机脚下人为设置的空区，以实际碰撞体和高度相交检查为准。位置及朝向错位混排，同类参考圈计数包含被指向目标自身；“至少三个同类候选”等于目标加至少两个其他同类。此前按旧 15° 模式的几何验收为 400/400 件参考圈内同类至少三个，其中 251/400 件同色同类至少三个；这些数量结论不适用于当前固定半径光圈。几何圈内不代表无遮挡、真实指向必然圈入或模型一定误选；布局、最终目标和当时验证范围以[本轮记录](修改记录/2026-11-18_StudyLayoutTaskSets/README.md)为准。
+
+每次 Trial 和 Debug 重试恢复保存的玩具布局与物理状态，机器人沿原取消 / 悬停逻辑留在当前位置，下一任务不返回统一起点。清除前一任务标记后，**贴合模型的青色发光轮廓和上方青色箭头**共同持续标记当前 Target Toy；箭头恢复原有形状与尺寸，随目标模型顶部移动，玩具悬浮圆环保持取消；**黄色箱口矩形框和箭头**继续标记预定义 Destination Box。两者在 Debug 与 Experiment 都显示。目的地标记曾于 2026-11-18 从琥珀色统一改为亮品红色，见[颜色调整记录](修改记录/2026-11-18_DestinationHighlightContrast/README.md)；当前箱口框和箱子箭头均改为黄色。主场景箱框按箱口内部几何绘制，不随编号标牌或箱内物体扩大；不跟随模型临时选择的其它目的地。标记不永久改写原模型材质，也不改变刚体、碰撞体或抓放方式；VLM 截图期间两种标记一同隐藏并在渲染后恢复。完成、失败、重置、切换或退出会清除两种标记。
+
+Ready 与任务 HUD 共同显示 **`Target toy: Car (3)`** 形式的当前目标对象精确名称及原英文任务指令，便于参与者核对发光轮廓对应的玩具；这里的名称读取预定义目标，只用于任务提示和指标，不作为感知输入。Ready 的辅助提示为 **“The glowing outline and arrow mark your target. Put it in the marked box.”** 按 **Start task / F6** 只是开放当前试次的原语音 / 手势交互；参与者仍需按住扳机或 F8 下达指令，系统不自动选 Wrong 或 Target。高亮自动读取既有任务配置，无需新增 Inspector 配置；Destination 的 CSV / HTML 字段继续使用原 schema。目的地箱标记的原始实现见[目的地箱高亮记录](修改记录/2026-11-17_DestinationHighlight/README.md)，其中旧玩具圆环已由青色发光轮廓替代，玩具上方箭头现已恢复并与轮廓同时显示；旧短文案见[箱号反馈与提示记录](修改记录/2026-11-17_BoxFeedbackAndPrompts/README.md)。
+
+预定义 Target / Box 用于指令、视觉提示和正确性指标，不参与模型选择或纠正目标的真值守卫。首次可能自然选对，也可能误选；没有发生纠正也可按原条件完成，不再要求每个 Trial 必须抓错或必须纠正。话语、指向、VLM、自然错误后放回与 follow-up 保留；语言目标选择已改为逐次新图定位，旧候选确认流程删除。Post-hoc 仍在动作完成后检查 / 纠正；During (no feedback) 仍不因纠正停下、转向或回答；During (feedback) 仍由扳机触发暂停、转向与反馈。原松爪及受阻释放行为保持。
+
+Debug 显示 Trial、预期 Target / Box、实际来源与状态，保留 Previous / Reset / Next（Page Up / Home / Page Down）；Experiment 隐藏开发按钮。CSV 保留统一会话时钟、实际里程碑、`trial_attempt`，并追加 `participant_number`、`latin_square_row`、`condition_order`。`placement_s` 表示正常松爪，`placement_verified` 是独立只读落箱核验，不能互相替代。
+
+**当前问卷更新（2026-11-19）：** 保留情境化 Trust 14 题（0–100%，步长 10%）和 Perceived Control 5 题（1–7），在其后追加 NASA-TLX 六个标准维度（0–100，步长 5），共 **25 题**，版本 `TPSHRI14-PC5-RTLX6-Drone-20261119-v1`。A/B/C 每条件五个正式 Trial 后复用现有网页填写，全部回答并实际保存成功后进入下一条件。T9/T11/T14 使用 `100 - 原始分`，PC3 使用 `8 - 原始分`；TLX Performance 的 Perfect = 0、Failure = 100，已为高分高负荷方向，不再反向。Trust、Control 与无权重 Raw TLX 六维均值分别计算，不合总分、不生成原版加权 TLX。第 15 个正式任务及第三份条件后问卷完成后，回答头显内四道比较题。前三道已答时，选择第四道偏好题并成功保存便结束 Unity 实验。五道双语开放题可通过 `Start-StudyQuestionnaire.cmd` 独立填写。头显比较版本为 `Drone-Comparative-Choices-20261119-v2`，网页版本为 `Drone-Comparative-Written-20261119-v2`。完整资料为 5 份 CSV、84 条回答（75 + 4 + 5）。原始答案、计分结果和六维 TLX 原始分保留，旧 19 题 / HDI-12 / SoAS-13 按版本独立读取、不补零。Trust / Control 仍明确是任务情境化改编。完整题目、来源和字段见[问卷说明](实验后问卷_项目定制.md)与[日志说明](实验日志字段中文说明.md)。
+
+**Current update (2026-11-18):** Participant registration assigns condition order ABC, CAB or BCA by `(n - 1) % 3`; A is Post-hoc, B is During without feedback and C is During with feedback. The task configuration now contains three matched sets X/Y/Z, each with one Teddy, Car, Flashlight, Robot and Duck trial. Each condition uses five assigned tasks, so a session has 15 distinct targets. The task-set mapping rotates independently: participants 1–3 use A=X/B=Y/C=Z, 4–6 use A=Y/B=Z/C=X, and 7–9 use A=Z/B=X/C=Y; the nine schedules repeat. Assignment freezes at session start. Debug maps A/B/C to X/Y/Z for inspection. JSON schema 2 adds `taskSetId` and `toyCategory` to each flat trial entry and validates three sets of five unique targets; schema 1 remains supported as a shared sequence. Trial IDs and event details retain the set and frozen assignment without changing the CSV schema. All 400 toys have been staggered within the union of the user-approved central and front areas, outside box gaps and rear areas, and saved in the main scene. The artificial empty circle beneath the drone was removed; actual collider and height overlap checks apply. In the earlier 15-degree layout check, all 400 reference circles contained at least three same-type toys including the target, and 251 contained at least three of the same colour and type. These counts do not apply to the current fixed-radius ring. Unity compilation, 100 Edit Mode task checks and 42 schedule checks passed; these geometric checks do not establish equal difficulty, real VLM error rates or successful grasps. No Play Mode, XR Simulator or Quest test was run for that layout update; those results do not validate the subsequent toy-outline update. Same-type circle counts include the target and are geometric checks rather than guarantees of visibility or VLM errors. See the [layout and allocation record](修改记录/2026-11-18_StudyLayoutTaskSets/README.md) and [task list](修改记录/2026-11-18_StudyLayoutTaskSets/任务名单与分配.md). A cyan glowing outline follows the target toy model together with the restored cyan arrow above it. The arrow keeps its original shape and size and follows the top of the model; the floating toy ring stays removed; the destination box uses a yellow rim frame and arrow. Both cues remain hidden during model capture and restore afterward, without permanently rewriting the original model materials. Ready and the task HUD show the exact target object name, such as `Target toy: Car (3)`, alongside the original English instruction so participants can check the highlighted object. This task cue is not passed into perception. Ready says, "The glowing outline and arrow mark your target. Put it in the marked box." Start enables normal participant input and does not select a scripted wrong object or inject the expected answer into perception. Trial resets, condition differences, release behavior and questionnaire timing remain. The same HTML template now collects Trust / Perceived Control followed by six Raw TLX items after each condition, for 25 required items. After the third condition form, the participant answers four comparison questions in VR. Saving the final preference selection completes the Unity session. The participant answers five bilingual written questions separately using the local questionnaire launcher and the same participant number. The full record has five CSVs and 84 answers. Earlier 19-item, HDI and SoAS records remain separate by version. Earlier dated descriptions below are historical context.
+
+### 每条件前纠正练习 / Correction practice before each condition（2026-11-19）
+
+Experiment 按参与者已经冻结的 Latin Square 条件顺序执行，每个条件均为**英文操作说明 → 对应纠正练习 → 该条件五个正式任务 → 25 题问卷**，保存后进入下一条件说明与练习。三次练习分别紧邻各自条件，不再在全部 15 个正式任务前集中完成；Debug 不强制练习。
+
+三个情景复用同一个独立练习目标 **`Car (1)`**，不占用正式 15 个目标；每次练习及重试前恢复玩具布局。说明会明确告知：机器人将演示把这辆车送往 **box 1**，参与者应将它纠正到标记的 **box 2**。Post-hoc 需等机器人完成后纠正，最终再说 yes 或按 Right；During (no feedback) 需在执行中按住扳机说纠正，机器人继续移动且不转向、不回答；During (feedback) 则由扳机暂停并转向参与者，收到纠正后继续。错过时机或执行失败可重试同一个练习，只有实际发生纠正、最终执行任务指向标记玩具和标记箱时才完成该情景；Post-hoc 还需完成结果确认。
+
+练习的示范启动接口只接收实际演示玩具与初始目的箱，不接收正确目的箱。期望箱只用于参与者说明、视觉标记及练习完成核对，不作为 VLM 的答案或场景快捷定位。练习使用原有语音、指向、图像定位和纠正执行路径；正式任务仍由参与者指令及感知选择目标，不注入预设错误，也不要求必须纠正。正式条件的结束时机和反馈差异保持，没有新增放下后的纠正宽限。
+
+练习不增加正式完成次数或条件轮次，不写入正式 commands CSV，不生成正式 `trial_uid`，也不触发条件问卷。练习事件使用 `practice_*` 标识，正式 trial 列留空，避免混入 15 个任务的指标。仅改变练习时点；正式每条件仍为五项，条件后各填一份 25 题，最后一份比较表。
+
+练习对象和两个箱子由[练习配置](Assets/Resources/CorrectionPractice.json)提供。总介绍及各次练习说明保持简短：只说明目标、何时按住扳机说纠正，以及本情景是否有反馈或需要确认。
+
+After registration, the live microphone check and general controls, Experiment follows the participant's frozen Latin Square order. Each condition runs its English operating instructions, its correction practice, its five formal tasks, and then its 25-item questionnaire. Saving the questionnaire leads to the next condition's instructions and practice; the three practices are no longer grouped before all formal tasks. Debug does not require them. Each practice resets the same independent `Car (1)` demonstration: the robot starts toward box 1 and the participant corrects it to the marked box 2. Post-hoc accepts corrections after completion and requires a final yes / Right confirmation. During without feedback accepts corrections while moving without turning or replying; During with feedback stops and turns when the trigger is pressed, then continues after the correction. Missed or failed attempts can retry the same task. Completion requires an actual correction and a final executed task to the marked toy and box, plus confirmation for Post-hoc. The demonstration API receives only the initial task, never the expected box; corrections use normal speech, pointing and image localization. Practices do not increment formal trial or run counts, write formal commands rows, create formal `trial_uid` values or trigger questionnaires. Their events use `practice_*` names with blank formal trial fields. Formal target selection, correction timing, feedback and completion rules remain unchanged; no post-placement grace period is added.
+
+### 任务、输入与选择轨迹 / Task, input and selection trace（2026-11-17）
+
+每次尝试有独立 `trial_uid`，将同一条试次 CSV、事件和 HTML 时间线对应起来；Debug reset 或重新开始 Trial 不与旧尝试合并。同一 Trial 内的纠正、放回和 follow-up 仍属于同次尝试。`task_instruction` 固定保存该次显示的任务原文；预期 `target_toy` / `destination_box` 与实际 `initial_*` / `final_*` 分开，便于区分首次自然误选和后来改正。
+
+`user_inputs_json` 按发生顺序保存最终语音转写、键入或显式模拟输入，含原文、处理后的命令、来源、唯一输入 ID、时刻和处理状态。同一句话说两次是两次输入；同一输入的处理结果更新不重复增加原话。原文是识别器返回的最终文本，不是录音逐字人工校对稿。被忽略的输入仍带原因，例如未按说话键、无唤醒词、面板期间、机器人忙或 Post-hoc 工作期间不接受纠正。早期 partial-stop 和纯手势另记为 `input_signal`，系统纠正详情和模型解释不充当用户话语。
+
+`selection_history_json` 按顺序保留选择、纠正意图、错物放回和执行状态，并与相关输入 ID、模型 / 指向上下文关联。`final_source_*` / `final_destination_*` 来自最后有实际任务执行证据的目标快照；仅仅准备 follow-up、把错物放回或启动失败不会改成“已执行新目标”。`final_selection_status` 说明该目标的状态，不能替代抓取、释放、Trial 完成或 `placement_verified`。对象抓起后换父节点不改变日志中的原场景身份；已经观察到的来源 / 目的地销毁时，终止记录保留其身份并更新失败状态。首次名称与正确性也在首次执行时冻结。旧 `moved` 摘要仅完成试次填写，未完成尝试的实际选择读取 `final_*` 和轨迹。
+
+同一离线 `ExperimentData/Analysis/condition_dashboard.html` 的任务详情显示任务、输入原文 / 处理状态和选择轨迹；新 CSV 中明确的 `[]` 表示没有记录到输入 / 选择，旧日志缺少追溯字段则标为不可用或有限历史证据。报告按 `trial_uid` 关联新尝试；旧数据只在 UTC 窗口足以区分尝试时显示可恢复事件，不重构未记录的话语或实际执行。任务保存后更新报告，浏览器刷新查看；CSV 始终为数据依据。
+
+这些记录可用于比较误选与话语描述、输入时机、指向、模型定位、用户确认及纠正的关系。历史记录中的候选估计仍按原事件读取；当前已移除场景枚举估计。它们不会直接给出因果结论；缺失标签、未执行意图与自然错误不能互相替代。新字段、事件及验证范围见[日志字段说明](实验日志字段中文说明.md)与[任务追溯记录](修改记录/2026-11-17_TaskTrace/README.md)。
+
+Each new attempt has its own `trial_uid`, task instruction, ordered final input records and selection history in the commands CSV and the same offline report. Raw final transcription is kept separately from the processed command; synthetic partial-stop signals, gestures, model explanations and correction diagnostics are not presented as words spoken by the participant. The last actual task selection is distinct from intended follow-ups, returning a wrong object, grasp success and placement verification. Reset attempts stay separate. Missing legacy evidence remains unavailable rather than being inferred from expected answers. These observations support analysis of associations with errors; they do not establish causation.
+
+**当前无反馈条件（2026-11-18）：** During (no feedback) 从第一条指令到试次结束都保持静默：不问 “which one”、不要求确认、不巡游展示候选，也不因纠正而暂停或转向参与者。语言指令和描述性答复须从本次截图取得可用视觉定位，圈外有效命中也可执行。来源没有有效物理命中时，VLM 可在本次截图中补找最相近的来源。仍无法确认有效命中时，记录失败原因。其它条件保留必要提问和反馈，但也不再生成或巡游确认候选。`get` / `Can you get…` 仍作为搬运动作和新任务识别，否定动作不触发搬运。11 月 11 日的估计执行与两侧墙外移 0.7 m 是[历史修改记录](修改记录/2026-11-11_NoFeedbackGetAndWalls/修改说明.md)，其中估计执行已被[本轮删除](修改记录/2026-11-18_RemoveSelectionShortcuts/README.md)取代。
+
+**Current no-feedback behavior (2026-11-18):** During (no feedback) stays silent throughout each trial: no clarification questions, confirmations, candidate tours, or stopping / turning to hear a correction. Transfer commands and descriptive replies require usable model grounding in the image captured for that input. Valid hits outside the pointing ring can execute. If the source produces no usable physical hit, the VLM can look for a close match in that image, and the system logs a failure if it still cannot validate a hit. Other conditions retain necessary questions and feedback, without candidate generation or tours. The scene-estimate behavior in the November 11 record is historical and has been removed. A numbered-box description must now be located in the image; its number alone does not resolve a scene object. See the [removal record](修改记录/2026-11-18_RemoveSelectionShortcuts/README.md).
+
+**当前项目问卷流程（2026-11-19）：** Experiment 在 A = Post-hoc、B = During (no feedback)、C = During (feedback) 各条件的对应练习和五个正式任务之后，在原本机 HTML 页面填写同一份 25 题，依次为 Trust、Control、NASA-TLX 三个分区；三组分别计分，TLX 采用 Raw TLX 六维均值。Debug 不强制练习或问卷。三个条件后问卷保存后，在 VR 面板回答四道单选。前三道已答时，选择第四道 “Which interaction method would you prefer to use in a real-world situation?” 并保存成功后，Unity 显示 Experiment complete。运行 `Start-StudyQuestionnaire.cmd` 后，在独立网页输入同一参与者编号；若有多次符合条件的会话，从列表选择本次会话。五道中英双语开放题均为必答，每题最多 4,000 字符。这份网页问卷可在 Unity 关闭后填写并保存。每条件后的 25 题在 Unity 运行期间填写。每份完整问卷即时独立保存至 `ExperimentData/Experiment/Questionnaires/`（构建版根目录为 `Application.persistentDataPath`，受 `logFolder` 配置影响），元数据固定。结构版本 2 仍为 26 列，TLX 原始分和六维均值复用现有字段；`condition_id` A/B/C 不等于体验位置 `condition_position`。题目、文献来源及验证步骤见[问卷说明](实验后问卷_项目定制.md)，CSV 字段见[日志说明](实验日志字段中文说明.md)。
+
+**Current questionnaire flow (2026-11-19):** After each condition's practice and five formal tasks, Experiment uses the same 25 required items in the existing local HTML: 14 contextualized Trust items rated 0–100% in 10% steps, five Perceived Control items rated 1–7, and six NASA-TLX items rated 0–100 in steps of 5. T9, T11 and T14 score as 100 minus the raw answer; PC3 scores as 8 minus the raw answer. Performance is anchored Perfect = 0 and Failure = 100 and is not reversed. Trust, Control and the unweighted six-item Raw TLX mean remain separate, with no combined score or pairwise-weighted TLX. Every item must be answered and successfully saved before continuing. Debug keeps its existing flow. After the 15th formal task and the third condition form, the participant answers four multiple-choice comparison questions in VR. Once the first three are answered, selecting an answer to the fourth question (“Which interaction method would you prefer to use in a real-world situation?”) saves the VR comparison and shows Experiment complete. Run `Start-StudyQuestionnaire.cmd` to open the separate questionnaire, enter the same participant number, and select the correct session if several appear. The five bilingual written questions are required and each answer can be up to 4,000 characters. The written questionnaire works after Unity closes. Keep Unity running during each condition’s 25-item questionnaire. The full record has five CSVs and 84 answers. CSV schema 2 retains its 26 columns; all six TLX raw ratings and the Raw TLX mean are preserved. Earlier 19-item, HDI and SoAS forms remain separate by version, with no invented missing TLX data. Trust / Control wording remains identified as contextualized. See the [questionnaire, source references and test steps](实验后问卷_项目定制.md) and [CSV field guide](实验日志字段中文说明.md).
+
+**2026-11-09 历史流程更新：** Play 后首先显示 **Debug / Experiment** 两个选项。Debug 保留条件选择菜单、语音状态面板和 VLM 识图调试层；VLM 截图预览固定在房间左侧墙面。Experiment 先显示实验总介绍，再逐页介绍全部条件的操作方法，随后自动按 `Condition Order` 执行，不出现条件选择菜单。每组完成后自动切换到下一条件的操作说明，按 Start 继续；`breakSeconds` 作为此页 Start 的最短等待时间。任务中隐藏进度 / 状态文字，保留 End experiment / Right 结果按钮与无人机的 `DroneDialogUI` 对话气泡。单次任务完成后仍显示不带次数的 Continue 页面，全部条件结束后显示 Experiment complete。所有运行时 UI 使用英文。项目定制的条件后问卷见 [实验后问卷_项目定制.md](实验后问卷_项目定制.md)，流程修改见 [顺序引导流程记录](修改记录/2026-11-09_Experiment顺序引导流程.md)。
+
+**Historical flow update (2026-11-09):** Play starts with **Debug / Experiment**. Debug keeps free condition selection and voice/VLM diagnostics; the screenshot preview stays on the left wall. Experiment presents an overview and every condition's instructions before the trials, then follows a snapshot of `Condition Order` automatically without a condition menu. At each transition it selects the next condition and repeats its instructions; Start waits at least `breakSeconds`. Trial status text stays hidden while End experiment, result confirmation and the drone dialogue remain available. Individual trials use Continue; the full sequence ends on Experiment complete. Runtime UI is English. See the [flow change record](修改记录/2026-11-09_Experiment顺序引导流程.md) and [project questionnaire](实验后问卷_项目定制.md).
 
 > **2026-11-04 起的默认实验：三个纠正条件**（详见 [2026-11-04 修改记录](修改记录/修改记录_2026-11-04.md)）。研究问题：纠正的时机和助手的反馈方式如何影响用户纠正助手错误时的控制感、效率和偏好。三个条件都用 **语音 + 手势**：
-> - **事后纠正**（Post-hoc，菜单名 Correct afterwards）：无人机工作时不听（按扳机无效）；完成后问 "Done! Is it right?"，参与者说 yes / 竖拇指 / 按 Right √ 确认，或按住扳机说要改什么，无人机重新执行（错的玩具先放回原处）。
-> - **过程中纠正、无反馈**（During, no feedback，Correct on the way）：工作时按住扳机说纠正，无人机不停、不转向、不回答，途中直接改目标。
+> - **事后纠正**（Post-hoc，菜单名 Correct afterwards）：无人机工作时不听（按扳机无效）；完成后问 "Done! Is it right?"，参与者说 yes / 按 Right √ 确认，或按住扳机说要改什么，无人机重新执行（错的玩具先放回原处）。
+> - **过程中纠正、无反馈**（During, no feedback，Correct on the way）：整个试次不提问、不巡游确认候选；初始指令有可执行目标时直接尽力选择并执行。工作时按住扳机说纠正，无人机不停、不转向、不回答，途中直接改目标。
 > - **过程中纠正、有反馈**（During, feedback，Stop and correct）：按下扳机无人机立刻停下并转向参与者，松开并识别出话后说 "OK, box 5!"，按新目标继续。
 >
-> 纠正可以说号码（"no, box five"）、指着说（"there"、"this one"），或逐步补充描述（"the brown bear" → "the one in the middle"）。当前大圈策略保留前几轮描述，优先核对目标可见表面的实际命中；若定位未取得目标，默认开启的 `Execute Best Region Candidate On Miss` 会在大圈内估计一个实际可搬候选并继续执行，另记估计事件，不能当成已验证命中。识别和判断有延迟：条件 2、3 里听懂时玩具已放下、或任务已完成而话还没处理完的纠正，会在完成后重新执行（试次等它处理完再结束）。三个条件都关闭凝视停下和举掌停下。当前实现见 [Teddy (4) 确认修复与站位恢复](修改记录/2026-11-09_Teddy4确认修复与用户站位恢复.md)。
+> 纠正可以说号码（"no, box five"）、指着说（"there"、"this one"），或逐步补充描述（"the brown bear" → "the one in the middle"）。大圈策略保留前几轮描述，来源纠正的 VLM 每次只给一个主点；模型辅助点字段、提示要求和 2/3 投票均已删除。原主点一旦有效命中可搬玩具并通过本句拒绝检查即可采用；MISS / 地面命中先作下述有限局部微调，微调失败才同图向 VLM 请求新主点，仍最多两问（初次加重试一次）。每次合法主点都实际射线检查并保留 HIT / MISS，失败也保留诊断。当前这句 no / another 的拒绝规则保持，程序不按类别、材质颜色或方向枚举替代玩具，也不使用预设任务答案替代感知。箱号只作为视觉描述；同时改变来源和目的箱时，对同一张图先定位箱子、再定位玩具，全部通过后一次应用，任一步失败保留原任务。晚到纠正仍按原时机处理；三个条件都关闭凝视停下和举掌停下。此前删除范围见[删除记录](修改记录/2026-11-18_RemoveSelectionShortcuts/README.md)。
+
+来源主点只有 MISS 或命中房间 `Floor` / 地面 `Plane` 时，才用同图冻结视角在主点附近 **4px / 8px 两圈、最多 16 根普通细射线**重新发射，采用首个实际命中的可搬玩具；px 指实际截图像素。原主点已命中有效玩具时不微调换物体。微调不读取预设答案、不按标签或类别枚举对象，不投票、不用 SphereCast，失败后才同图重问 VLM。日志保留原始 raw 主点、adjusted 微调点、偏移和实际目标，微调命中不作为原生模型命中；Debug 只显示最终一个落点，并列显示 raw / adjusted 文字，失败诊断保留。地面也不能作为编号箱的有效目的地，需同图重定位。箱内底板仍归属正确箱子并正常执行；可搬 `Airplane` 玩具不按地面 `Plane` 识别。
+
+The VLM returns one primary point per source correction, with no auxiliary points or 2-of-3 vote. A valid raw hit is adopted subject to the current utterance's rejection. Only a MISS or room Floor / ground Plane hit triggers local adjustment: ordinary thin rays at 4px and 8px around the raw point, using the same frozen image view, at most 16 rays and the first actual pickable hit. These are screenshot pixels, not normalized coordinate units. There is no label/category object enumeration, voting, SphereCast or predefined-answer input. If local adjustment fails, the VLM is asked again on the same image, still at most two model questions including the first. Logs retain raw / adjusted points, pixel offset and actual target; an adjusted hit is not recorded as a native model hit. Debug shows one final point with raw / adjusted text, retaining failure diagnostics. Ground is invalid for a numbered-box destination; a box bottom board remains valid, and a movable Airplane is not ground Plane. The three conditions' correction timing remains unchanged.
 >
 > 麦克风：头显摘下一段时间再戴上后，经 Link 的头显麦克风可能只传静音（11-04 日志），快速摘戴一次即恢复。戴上头显后会自动重开麦克风；按扳机却没声音时，左侧 Menu 面板会提示参与者摘戴一次，日志记 `microphone_silent` / `microphone_reopened` / `microphone_ok`。条件顺序在 `UserStudy.conditionOrder` 手动设置（留空 = 按被试编号轮换 6 种顺序），每个条件 5 个 trial，条件之间有休息面板（`breakSeconds`）。每个 trial 可在 Post Hoc / During No Feedback / During With Feedback Tasks 中设置可选的计划错误（Wrong Toy / Wrong Box）。下面描述的 Voice / Gesture / Voice + Gesture 三个输入条件**代码全部保留**，只是默认不在菜单上，加回 Condition Order 即可恢复。
 >
-> **Since 2026-11-04 the default study has three correction conditions**, all with voice and pointing: post-hoc (not heard while working; checked and redone afterwards), during without feedback (heard while working; no stop, no turn, no answer; target changed on the way) and during with feedback (the trigger stops it, it turns to the user, carries on toward the corrected target when let go). Order: `UserStudy.conditionOrder`; Experiment switches automatically to the next instruction page, with a minimum rest set by `breakSeconds`; Debug uses a break panel. Planned errors per trial are optional. The input conditions below remain available when added to the order.
+> **Since 2026-11-04 the default study has three correction conditions**, all with voice and pointing: post-hoc (not heard while working; checked and redone afterwards), during without feedback (silent throughout the trial, including initial source selection; no clarification or candidate tour; corrections heard without stopping or turning) and during with feedback (the trigger stops it, it turns to the user, carries on toward the corrected target when let go). Order: `UserStudy.conditionOrder`; Experiment switches automatically to the next instruction page, with a minimum rest set by `breakSeconds`; Debug uses a break panel. Planned errors per trial are optional. The input conditions below remain available when added to the order.
 
-`VoiceManager.commandInput` 默认为 **Ask At Start**：进入 Play 后由 `UserStudy` 接管，在参与者面前显示 Debug / Experiment 选择面板，触碰按钮或按 1 / 2。Debug 进入条件菜单，可自由选择、继续或重做某一条件，最多显示四项；Change mode 返回入口。Experiment 进入总介绍和全部条件的操作介绍，只提供 Continue / Begin experiment，然后从配置的第一条件开始，按顺序自动进入下一条件的说明页。Experiment 使用开始时固定的完整顺序，支持六种不同条件，不受 Debug 四个按钮的限制。按钮支持指尖、手柄前端、面板射线、鼠标和对应键盘按键。
+`VoiceManager.commandInput` 默认为 **Ask At Start**：进入 Play 后由 `UserStudy` 接管，在参与者面前显示 Debug / Experiment 选择面板，触碰按钮或按 1 / 2。Debug 进入条件菜单，可自由选择、继续或重做某一条件，最多显示四项；Change mode 返回入口。Experiment 先登记参与者并完成真实麦克风校验，再显示总操作说明，随后按冻结的三条件顺序逐个执行：本条件说明、对应纠正练习、五个正式任务、25 题问卷；问卷保存后进入下一条件说明与练习。按钮支持指尖、手柄前端、面板射线、鼠标和对应键盘按键。
 
 - 每个条件 `commandsPerCondition`（5）次命令。三个默认纠正条件先显示对应说明；旧的 Voice / Gesture / Voice + Gesture 输入条件仍保留原来的说明卡或互动教程（摆出指向手势 → 指一个玩具 → 指一个箱子，每一步检测到做对了才进入下一步，练习时无人机不动，可跳过）。按 Start 开始。
 - 无人机报告 "Task completed" 才算完成一次：完成面板显示 Continue 和下一次的指令（如有），按 Continue 才开始下一次；任务运行期间不显示 trial 数或状态文字。失败、取消、被拒绝不计数，继续当前这一次。面板显示期间说的命令不执行（显示 "Not now"）。
@@ -90,42 +191,25 @@ Gemini API key 可在 <https://aistudio.google.com/apikey> 创建，保存到 `U
 
 **射线按面板 / Rays on the panels**（`PanelPointers`，物体 VoiceManager）：和 Quest 系统菜单一样，拿在手里的手柄发出 Meta 的射线（`OVRRayHelper` 预制体），指着面板按钮扣扳机就按下；空手用系统的手部射线，拇指和食指捏合就按下。指着按钮时按钮变亮，射线末端有光标。手柄射线一直显示（`controllerRayAlways`，可关成只在面板上显示）；手的射线只在指到面板时显示，而且手在做指向、举掌、竖拇指时没有射线，所以手势条件里指玩具时看起来和以前一样。防误触延迟同样适用。手柄模型（Meta 的 `OVRControllerPrefab`）已放在 Camera Rig 的 LeftControllerInHandAnchor / RightControllerInHandAnchor 下。射线、光标和手柄模型都在 UI 层，不进 VLM 截图。
 
-`VoiceManager.commandInput` defaults to **Ask At Start**. Play begins with Debug / Experiment. Debug offers free condition selection with diagnostics. Experiment presents an overview and all condition instructions, starts the first configured condition and switches to the next condition's operating instructions automatically. Its trial status stays hidden while End experiment, result confirmation and the drone dialogue remain visible. The default order is post-hoc correction, correction while working without feedback, then stop and correct; older input conditions can be added to `conditionOrder`. Each condition has `commandsPerCondition` (5) trials. Individual trials advance with Continue; all conditions end on Experiment complete. End experiment requires confirmation and retains completed logs; choosing Experiment again starts a fresh sequence. Event and command logs go to the project root in the Editor and `Application.persistentDataPath` in a build, with a second CSV copy using Chinese headers. Keys: 1 / 2 at startup, 1 / 2 / 3 / 4 for Debug conditions, F6 / F7 for panel buttons, F9 twice to exit. Hold a controller trigger or F8 while speaking. With **Point With Ray Only** and the selection region active, a green floor ring replaces the visible pointing ray; the model chooses a matching source inside it. See the [flow change record](修改记录/2026-11-09_Experiment顺序引导流程.md), [Chinese log field guide](实验日志字段中文说明.md) and [VLM strategy note](识图策略_VLM.md).
+`VoiceManager.commandInput` defaults to **Ask At Start**. Play begins with Debug / Experiment. Debug offers free condition selection with diagnostics. Experiment presents an overview and all condition instructions, starts the first configured condition and switches to the next condition's operating instructions automatically. Its trial status stays hidden while End experiment, result confirmation and the drone dialogue remain visible. The default order is post-hoc correction, correction while working without feedback, then stop and correct; older input conditions can be added to `conditionOrder`. Each condition has `commandsPerCondition` (5) trials. Individual trials advance with Continue; all conditions end on Experiment complete. End experiment requires confirmation and retains completed logs; choosing Experiment again starts a fresh sequence. Event and command logs go to the project root in the Editor and `Application.persistentDataPath` in a build, with a second CSV copy using Chinese headers. Keys: 1 / 2 at startup, 1 / 2 / 3 / 4 for Debug conditions, F6 / F7 for panel buttons, F9 twice to exit. Hold a controller trigger or F8 while speaking. With **Point With Ray Only** and the selection region active, a green ring projected onto the floor replaces the visible ray and draws in front of toys. The model prioritizes matches inside the ring and can choose a valid target elsewhere in the view. See the [flow change record](修改记录/2026-11-09_Experiment顺序引导流程.md), [Chinese log field guide](实验日志字段中文说明.md) and [VLM strategy note](识图策略_VLM.md).
 
 VLM 调试截图面板使用场景锚点 `Vision Panel Anchor`：当前位于 KidsRoom 左内墙前约 13 cm（世界坐标 `(-4.38, 2.9, -1.86)`，朝向房间），头显和桌面模拟器都固定在此处。/ The VLM diagnostic preview is pinned to `Vision Panel Anchor`, about 13 cm inside the KidsRoom left wall at world position `(-4.38, 2.9, -1.86)`, facing into the room, in both headset and desktop modes.
 
 ## 手势指令：只用指向 / Gesture Commands: Pointing Only
 
-> 以下为旧的 Gesture 输入条件说明（代码保留，默认不在菜单中）；当前默认实验使用上文所述的三个纠正条件。
+旧的 Gesture-only 输入条件仍保留，默认实验使用语音加指向的三个纠正条件。纯指向模式可依次指玩具和箱子执行；这不属于语言答复缓存。手指追踪、指向稳定性、面板指针以及按配置触发的掌心停止继续使用。
 
-手势条件不开麦克风、不启动 Whisper；`HandGestureInput`（运行时加到 VoiceManager 上）读取手部追踪 Building Block 的 `OVRHand` + `OVRSkeleton`，`SceneVisionGestures.cs` 走与语音相同的任务入口（`TryStartRobotTask` → `DroneMove`），执行、完成反馈和凝视纠正都不变。目标直接由手指射线确定，不向 VLM 发截图。滑动手势已删除。
+**拇指上 / 下不再是命令。** 已删除识别姿势、事件订阅、yes / no / continue / cancel 映射以及 F4 / F5 键盘仿真。键盘模拟只保留 F2 指向、F1 举掌；手柄扳机 / F8 说话、语音与面板的确认和取消不受影响。
 
-| 步骤 | 手势 | 无人机 |
-| --- | --- | --- |
-| 提问 | 不需要手势：空闲时无人机自己转向用户 | "Which one do you want?" |
-| 选玩具 | 食指伸直、其余三指弯曲；射线从指尖沿食指射出。玩具上方出现 "?" 和进度条，手指保持不动 `pointDwellSeconds`（场景中 0.8 s）填满即选中，变成 "√" | "Where should I put the duck?" |
-| 选箱子 | 指向箱子，出现 "↓" 和进度条，填满即开始任务 | 立即执行，之后与语音任务相同 |
-| 改选 | 选箱子前指向另一个玩具 = 换玩具；倒大拇指 = 取消重来 | |
-| 回答 / 停下 | 竖大拇指 = continue / yes；倒大拇指 = cancel / no。任务中凝视 2 s 或掌心朝无人机举手（`palmStopsTask`）会停下，然后指向另一个玩具或箱子 = 改任务 | 与说出这些词相同 |
+语音 + 指向时，松开扳机当刻拍下本句有效指向圈和视野，转写完成后用该图定位来源。绿圈沿地板投影，在参与者视野和截图中叠绘于玩具前方。初始指令和纠正都优先搜索圈内，圈外命中可搬玩具也可执行。当前绿圈为**固定世界半径 0.5 m、直径 1 m**，由 `UserStudy.selectionRegionRadiusMeters` 调节，下限 **0.015 m**；不随眼睛或手指到落点的距离变化，初始指令、纠正及松手截图使用相同实际半径。线宽固定 **4 cm**，地板高度为 **0.03 m**；仍要求射线向下投影，且落点在射线起点 **10 m** 内，否则不显示圈。旧 `selectionRegionHalfAngleDegrees` 字段隐藏保留，仅兼容旧场景序列化，不再控制大小。没有可用的松手截图时，在开始搜索时现场截图。
 
-- 射线：只要手在指向，就显示从指尖沿食指的光束，指到可选目标时变黄，碰到东西的地方有一个光点。`pointingRay` 默认 `IndexFinger`（`EyeThroughFingertip` 更跟随视线，不建议使用）。容差（只在指向辅助 NearMiss 时用）：玩具 `pointToleranceDegrees`（5°），箱子 `boxSnapDegrees`（10°）。
-- 稳定性（2026-11-04）：指向手势"进入严、保持松"（开始：食指 < 35°、其余三指 > 50°；保持：食指 < 50°、其余 > 35°）；手部追踪短暂不确定时保持指向 0.5 s；射线经 One Euro 自适应滤波（`HandGestureInput.pointerSteadiness`，静止时 0.2 s）；射线从目标上滑出不到 `SceneVision.pointGraceSeconds`（0.25 s）仍算停在上面；只有指向手的射线以 > 120°/s 转动才算"扫过"。手指能下命令的条件里，手柄射线只在指到面板时显示。
-- 高亮（2026-11-04，`TargetHighlight`）：手指停在的玩具或箱子本身变黄并轻闪（进度越满越亮），选中的玩具变绿并亮闪一下，作为目的地的箱子也闪一下；截图给视觉模型时自动去掉高亮。
-- 防误选：提问后 0.5 s 才开始计时；选中玩具后手指仍停在它上面时，不会选中它旁边或后面的箱子；被拒绝的箱子要等手指移开才能再选；手快速移动时不计时；练习完成后要等手放下，才开始下一轮练习；无人机停下等纠正时，指向一律改任务（不当作回答）；无人机还在思考时不接受指向选择。
-- 不显示射线时：取离手指方向最近（`guessToleranceDegrees`，15°）的目标，日志里记 "nearest, N deg off"；射线穿过目标时记 "hit"。选错的玩具在选箱子前改指即可，语音模式下也可以说 "no"；箱子选错时，说 stop、举手或凝视，然后指向正确的箱子。
-- 无手部追踪时（如 XR Simulator）用键盘测试（`simulateWithKeys`）：F2（按住）指向，射线沿已追踪手的食指，否则从手柄发出，平面 Game 视图中跟随鼠标，最后才用头部朝向；F1 举掌、F4 竖拇指、F5 倒拇指。面板按钮也可以用手柄前端触碰。自动测试可设 `HandGestureInput.ScriptedPointing`。
-- 编辑器里经 Link 看不到手时，确认头显已开启手部追踪，并在 Meta Quest Link 电脑端 设置 → Beta 中打开 Developer Runtime Features。
+日志 `selection_region_radius_m` 表示实际半径；`selection_region_half_angle_deg` 保留原列名，改为捕获 / 松手时按 `atan2(半径, 眼到圈心的三维距离)` 换算的等效半角（度），不参与尺寸控制。旧固定半角模式的角度和圈内同类数量结论不能直接与当前固定半径模式混同比较，详见[日志字段说明](实验日志字段中文说明.md)。
 
-**语音 + 手势**：两种方式都可以用，也可以组合：
-- 说话时手指停留（≥ 0.3 s）的玩具或箱子，代替话里的 "this / it" 和 "here / there"（例如按住扳机说 "put this there"、"put this into box 3"、"put the bear there"）。玩具和箱子都指了就不调用 VLM，直接执行；只指了一样就把它固定，另一样交给 VLM。话里说了具体名字（没有 this / there）时不采用手指，以免手随意停在别处造成误操作。
-- 用指向选中玩具后，无人机问 "Where should I put…? or tell me"，这时按住扳机说 "box 2" 即可。
-- 无人机用语言提问（包括候选巡游）时，指向一个玩具或箱子并保持 `pointDwellSeconds`（0.8 s），即作为回答。
-- 说话期间手指的选择会暂停（最多 8 s），等话说完，再按话的意思处理。
-- **语音 + 手势 / Point With Ray Only**：不靠手指停留来选玩具。当前启用 Pointing Selection Region 时，参与者看不到射线，而会在射线与地板的交点看到水平绿圈；默认半角 **15°**、可调 **1–30°**，圈线宽 4 cm。初始模糊描述可选择圈内最可能匹配的玩具；纠正继续使用同一大圈，累计描述并优先核对多处可见表面的实际命中。`Execute Best Region Candidate On Miss` 默认开启：有效搬运请求的目的地已明确、圈内有实际可搬候选时，模型漏定位也会估计一个候选并执行；类别作为优先依据，再按候选到圈心的 XZ 距离选择，估计可能错误并单独记录。该逻辑不读取实验预期答案，也不通过缩圈提高准确率。用户已确认的候选以实际物体及其候选截图检查圈内归属；原始指令中明确的目的箱保持固定，空白上下文中的单独 yes 不会生成新任务。关闭选区后才按 Show Pointing Ray 显示射线。详见 [当前修改记录](修改记录/2026-11-09_Teddy4确认修复与用户站位恢复.md)。
-- **发给视觉模型的截图显示手和指向提示**（`UserStudy.handAndRayInView`，默认开）：启用指向选区时，截图和参与者视野都显示地板落点绿圈、不显示射线；选区关闭时截图才显示细洋红射线。说话时手指停稳就截图；模型根据绿圈或射线提示理解“这个 / 那里”，必要时参考图中射线命中坐标（`rayEndInWords`）。日志记 `pointing_in_view`。/ The capture shows the hand and, when enabled, a bright 4 cm horizontal ring centred at the ray's floor intersection without the ray; otherwise it shows the thin magenta ray.
-- 用指向选中玩具后说 "no"（或 "not that one"）= 放弃这个玩具，无人机重新问 "Which one?"。
+若松手图中无法定位所说的箱子，使用配对的当前视野补找箱子。来源仍在松手图中定位，每端的坐标用输出该坐标的相机图像解析。语音完成验收 yes、明确 continue、stop、cancel 仍按其控制含义处理。
 
-Gesture conditions open no microphone. Pointing only: when free, the drone asks "Which one do you want?"; point at a toy and hold still until the bar over it fills (`pointDwellSeconds`, 0.8 s in the scene), then point at a box the same way to start the task; pointing at another toy first changes the choice; thumbs up / down answer questions. The beam runs from the fingertip along the index finger whenever a hand points. Guards: the dwell starts 0.5 s after a question; no box is chosen while the finger still rests on the chosen toy; a refused box needs the finger to leave it first. Without tracked hands, F2 points from a tracked hand's index finger, else a controller, else the mouse, else the head. With voice as well, what the finger rests on while speaking stands for "this / it" and "here / there" (both shown: no VLM call); pointing also answers the drone's spoken questions, and after a toy is chosen by pointing, "box 2" without "Leon" answers "Where should I put it?".
+Gesture-only mode still permits live pointing to choose a toy and then a box. For hold-to-talk commands and replies, the frame captured on trigger release supplies the source view and any visible pointing ring. The ring draws in front of toys in both the participant view and the model image. Its fixed world radius defaults to 0.5 m (1 m diameter), configured by `UserStudy.selectionRegionRadiusMeters` with a 0.015 m minimum. Initial commands, corrections and release captures use the same physical radius, independent of eye or fingertip distance; the line stays 4 cm wide on the configured 0.03 m floor plane, within the existing 10 m projection reach. The hidden legacy half-angle field only preserves scene compatibility. The logged half-angle is now `atan2(radius, captured eye-to-centre distance)` in degrees; the radius column records physical size. Earlier 15° layout counts and angle-based logs do not directly describe this fixed-radius mode. The ring indicates where to search first. A valid hit outside the ring can execute on an initial command or a correction. A paired current view can locate a requested box missing from the release view. Coordinates are resolved against the camera for each image. Without a usable release capture, the search captures a current frame. Confirmation of a completed result and explicit continue / stop / cancel commands remain control actions.
+
+以下为 **2026-10-27 历史验证**，其中候选巡游、拇指取消、固定旧实体或旧截图的结论不代表当前已删除功能仍可用，也不替代本轮验证：
 
 - 已验证（2026-10-27，XR Simulator，用脚本模拟指向和语音输入）：三个条件的菜单、教程、计数与 Continue、Menu 退出后继续、玩具复位、面板期间拒绝命令、手势选玩具和箱子并执行、倒拇指取消、"put this there" 直接执行、"put this into box 6"（固定玩具，VLM 找箱子）、用指向回答候选巡游、指向后用语音回答箱子、被拒绝的箱子不重复尝试、两个日志文件。之后又验证：不显示射线时偏 9° 仍猜中最近的玩具并记 pointing_error、改指后记 pointing_changed 与 toy_correct / box_correct；没有 "Leon" 的命令被忽略、按扳机后被接受；任务中说 "Stop." 停下并用指向改箱子（不再触发多余的视觉请求）；思考中说 "Stop." 取消；指向选中后说 "no" 重新提问。尚未在头显中用真手、真扳机和真麦克风测试。
 - 按住扳机说话、手柄 + 手同时识别、射线按面板（2026-10-27）：编辑模式测试通过（按住才录、按住时停顿不切句、松开 0.25 s 后结束、超长分段、旧模式不变；按住时命令不需要 "Leon"、只说 "Leon" 被忽略；面板射线命中按钮 / 背景 / 背面 / 两块面板取近的；射线长度、光标、材质、UI 层）。Play 模式和头显里还没测试（扳机、捏合、Multimodal 只能在真机上试）。
@@ -183,14 +267,11 @@ All values below are set in the Inspector of the named object in `1.unity`; chan
 | Voice Tasks / Gesture Tasks / Voice And Gesture Tasks | 空 | 旧的三个输入条件，同上 |
 | ★ Show Pointing Ray | 开 | 常规指向条件是否显示指尖射线；启用“射线单独指向 + 指向选区”时，参与者视野里改为落点绿圈、不画射线 |
 | ★ Show Pointing Target | 开 | 选中前显示 ? / ↓ 标签和进度条；关掉后只在选中后显示 √ |
-| ★ Point With Ray Only（Strategies） | 开 | 语音 + 手势时手指只表达指向，不靠停留选中。启用指向选区后，隐藏射线并在真实落点画绿圈；VLM 只可选圈内匹配的玩具。 |
-| Pointing Selection Region | 开，半角 15°（可调 1–30°），圈线宽 4 cm | `UserStudy.usePointingSelectionRegion`、`selectionRegionHalfAngleDegrees`、`selectionFloorHeight`；需同时启用 Point With Ray Only 与 Hand And Ray In View。绿圈在地板上，以射线与地板平面的交点为中心，半径随视点到中心的距离增大；初始和纠正使用相同半角，纠正不会自动缩圈。KidsRoom 地板高度为 0.03 m；若射线没有向下交点，不显示圈或射线 |
-| Allow Initial Region Guess | 开 | `UserStudy.allowInitialRegionGuess`；只在大圈内的初始请求允许从多个匹配玩具中选最可能的一项，前提是动作和目的地明确；关闭后保留原有歧义追问规则。该开关不注入错误，也不读取任务预期目标来代替模型选择 |
-| Execute Best Region Candidate On Miss | 开 | `UserStudy.executeBestRegionCandidateOnMiss`；有效搬运请求有明确目的地和大圈内实际候选时，来源定位失败改为估计执行。优先名称类别，再选到圈心 XZ 距离最近的可搬玩具；纠正估计会排除被否定或当前待更换来源。估计可能错误，事件与已验证命中分开记录 |
+| ★ Point With Ray Only（Strategies） | 开 | 语音 + 手势时用手指表达指向。启用指向选区后，隐藏射线并在真实落点画绿圈。VLM 优先搜索圈内匹配的玩具，圈外有效命中也可执行。 |
+| Pointing Selection Region | 开，固定世界半径 0.5 m / 直径 1 m，圈线宽 4 cm | `UserStudy.usePointingSelectionRegion`、`selectionRegionRadiusMeters`（下限 0.015 m）、`selectionFloorHeight`；需同时启用 Point With Ray Only 与 Hand And Ray In View。绿圈以射线与地板平面的交点为中心，叠绘于玩具前方，大小不随眼睛或手指距离变化。初始、纠正和松手截图共用实际半径。KidsRoom 地板高度为 0.03 m；无向下交点或交点超过射线起点 10 m 时不显示圈或射线。旧半角字段隐藏保留，仅作序列化兼容 |
 | Hide Trial Status Text | 开（代码默认） | Experiment 任务期间清空 HUD 标题 / 状态文字，保留 End experiment 和结果确认按钮；Debug 显示状态文字 |
-| ★ Hand And Ray In View（Strategies） | 开 | 语音 + 手势时，发给视觉模型的截图里显示手；选区开启时截图也显示落点绿圈、不显示射线。说话时手指停稳就截图；关 = 截图只有房间 |
+| ★ Hand And Ray In View（Strategies） | 开 | 语音 + 手势时，发给视觉模型的截图里显示手；选区开启时截图也显示落点绿圈、不显示射线。每条有效输入开始搜索时现场截图；关 = 截图只有房间 |
 | Ray End In Words（Strategies） | 开 | 另外用文字告诉模型射线末端在图中的坐标 |
-| Ray Agrees Degrees（SceneVision） | 5 | 仅在关闭指向选区时，旧的射线一致性规则会参考此角度；开启选区时，模型在圈内选玩具，射线不覆盖模型结果 |
 | Reopen Microphone When Put On（Strategies） | 开 | 戴上头显 1.5 s 后重新打开麦克风（经 Link 头显休眠后麦克风可能只传静音）；关 = 只在按键没声音后重开 |
 | Panel Placement | (0, -0.1, 0.5) | 主面板出现的位置，相对眼睛的右、上、前（米） |
 | Menu Button Placement | (-0.3, -0.13, 0.45) | Menu 按钮出现的位置 |
@@ -241,8 +322,8 @@ All values below are set in the Inspector of the named object in `1.unity`; chan
 | Show Pointer | 开 | 射线显示；实验中由 UserStudy 的 Show Pointing Ray 覆盖 |
 | Palm Facing Degrees | 45° | 举掌时手心朝向无人机的允许偏差 |
 | Raised Below Eyes | 0.35 m | 手掌低于眼睛多少以内仍算举起 |
-| Hold Seconds | 0.4 s | 举掌、竖 / 倒拇指要保持多久 |
-| Simulate With Keys | 开 | 键盘模拟：F1 举掌、F2 指向、F4 / F5 竖 / 倒拇指 |
+| Hold Seconds | 0.4 s | 举掌要保持多久；拇指命令已删除 |
+| Simulate With Keys | 开 | 键盘模拟：F1 举掌、F2 指向；F4 / F5 已删除 |
 | ★ Hands With Controllers | 开 | 一只手拿手柄时另一只空手也被识别（Meta Multimodal）；关 = 手和手柄整体切换 |
 
 ### 射线按面板：`PanelPointers`（物体 VoiceManager）
@@ -264,14 +345,12 @@ All values below are set in the Inspector of the named object in `1.unity`; chan
 | ★ Guess Tolerance Degrees | 15° | 不显示射线时，取多少度内离手指方向最近的玩具或箱子 |
 | Point To Boxes Only | 开 | 只能指向编号箱子作为目的地 |
 | Palm Stops Task | 开（基础场景值） | 任务中掌心朝无人机举手可让它停下；三个默认纠正实验条件运行时会关闭此行为 |
-| Show Candidates With Drone | 开 | 目标不明确时，无人机飞过去逐个问 `Is this the "…"?` / "Is this the destination?" |
-| Max Candidates | 3 | 最多展示几个候选 |
 | Vision Backend | Ollama | `Assets/Scenes/1.unity` 保存值；代码新组件默认是 Gemini |
 | Ollama Server / Model | `http://100.95.127.29:11434` / `qwen3.5:9b-q8_0` | `1.unity` 当前配置；Study UI Settings 可切换 |
 | Gemini Model / Fallback Models | `gemma-4-26b-a4b-it` / 空 | `1.unity` 保存的备选配置；选 Ollama 时不使用 |
 | Gemini Thinking Level | low | low 最快 |
 | Gemini Timeout Seconds | 25 | 请求超时（秒） |
-| Refine Points With Short Questions | 开 | 再问一次精确位置：更准，稍慢。目的地是编号箱子（"box 3"、"box three"、"the third box"、"box number 3"）时不问：直接放进 `Grid_Unit_03` 的箱底，每条命令省一次请求 |
+| Refine Points With Short Questions | 开 | 在本次图像上追加目的地位置短问。有效的来源命中直接保留，编号箱也通过图像定位。 |
 | Show Vision Debug | 关（`1.unity`） | 调试叠加层（截图、模型选的点）；需要排查时再打开 |
 | Box Name Prefix | Grid_Unit_ | 箱子物体名的前缀 |
 
@@ -290,7 +369,6 @@ All values below are set in the Inspector of the named object in `1.unity`; chan
 | Max Grasp Attempts | 3 | 抓取失败最多重试几次 |
 | State Timeout / Task Timeout | 25 / 150 s | 单个步骤 / 整个任务的超时 |
 | Return Home After Task | 关 | 关：完成后原地升高等待；开：飞回起点 |
-| Show Clearance | 0.6 m | 展示候选时机身离物体顶的距离 |
 | Manual Control | 开 | 空闲时用键盘手动飞（I/K/J/L/U/O/R/F/G） |
 
 ### 无人机飞行：`ClawDrone`（物体 ClawDroneRobot）

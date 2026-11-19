@@ -38,7 +38,7 @@ public class VisionDebugOverlay : MonoBehaviour
     private Text titleText;
     // Each image sent to the VLM gets the next number, so a new one shows as new even when the view did not change.
     private int captureNumber;
-    private readonly System.Collections.Generic.List<GameObject> candidateMarks = new System.Collections.Generic.List<GameObject>();
+    private int captureImageId;
     private Canvas objectWorldMarker;
     private Canvas destinationWorldMarker;
     private Vector3 objectHitPoint;
@@ -56,6 +56,7 @@ public class VisionDebugOverlay : MonoBehaviour
         {
             snapshotTexture = new RenderTexture(image.width, image.height, 0, RenderTextureFormat.ARGB32) { name = "VLM image preview" };
             Graphics.Blit(image, snapshotTexture);
+            captureImageId = image.GetInstanceID();
             snapshotImage.texture = snapshotTexture;
             snapshotImage.enabled = true;
             captureNumber++;
@@ -87,18 +88,24 @@ public class VisionDebugOverlay : MonoBehaviour
             return;
         try
         {
-            // A point without its source image would be misleading.
-            if (snapshotTexture == null || !IsFinite(objectCoords) || !IsFinite(destinationCoords))
-            {
-                objectPoint.gameObject.SetActive(false);
-                destinationPoint.gameObject.SetActive(false);
-                messageText.text = "No valid VLM points to display on the frozen image.";
-                return;
-            }
-            SetImagePoint(objectPoint, objectCoords);
-            SetImagePoint(destinationPoint, destinationCoords);
-            objectCoordinates.text = "O  Object VLM: " + FormatImagePoint(objectCoords) + " / 0-1000";
-            destinationCoordinates.text = "D  Destination VLM: " + FormatImagePoint(destinationCoords) + " / 0-1000";
+            // Each returned point is independent. A missing destination must not hide a usable
+            // source point (or vice versa), and neither point may appear without its own image.
+            bool hasImage = snapshotTexture != null;
+            bool sourceValid = hasImage && IsImageCoordinate(objectCoords);
+            bool destinationValid = hasImage && IsImageCoordinate(destinationCoords);
+            objectPoint.gameObject.SetActive(sourceValid);
+            destinationPoint.gameObject.SetActive(destinationValid);
+            if (sourceValid) SetImagePoint(objectPoint, objectCoords);
+            if (destinationValid) SetImagePoint(destinationPoint, destinationCoords);
+            objectCoordinates.text = sourceValid
+                ? "O  Object VLM: " + FormatImagePoint(objectCoords) + " / 0-1000"
+                : "O  Object VLM: no legal image point";
+            destinationCoordinates.text = destinationValid
+                ? "D  Destination VLM: " + FormatImagePoint(destinationCoords) + " / 0-1000"
+                : "D  Destination VLM: no legal image point";
+            messageText.text = !hasImage ? "No frozen source image; VLM points are hidden."
+                : sourceValid || destinationValid ? "VLM image points are predictions; physics hit results appear below."
+                : "No legal VLM image points were returned.";
         }
         catch (System.Exception exception)
         {
@@ -106,23 +113,68 @@ public class VisionDebugOverlay : MonoBehaviour
         }
     }
 
+    // A localization retry replaces one point on the same frozen image. Keep the other
+    // endpoint's coordinates and physics result; the caller checks the capture ID first.
+    public void ShowModelPoint(bool isObject, Vector2 coordinates)
+    {
+        if (!CanShow() || !EnsureDisplay())
+            return;
+        ClearWorldMarker(isObject);
+        RectTransform marker = isObject ? objectPoint : destinationPoint;
+        Text coordinateText = isObject ? objectCoordinates : destinationCoordinates;
+        Text resultText = isObject ? objectResult : destinationResult;
+        string label = isObject ? "O  Object" : "D  Destination";
+        string rayLabel = isObject ? "Object" : "Destination";
+        bool valid = snapshotTexture != null && IsImageCoordinate(coordinates);
+        marker.gameObject.SetActive(valid);
+        if (valid) SetImagePoint(marker, coordinates);
+        coordinateText.text = valid ? label + " VLM: " + FormatImagePoint(coordinates) + " / 0-1000"
+            : label + " VLM: no legal image point";
+        resultText.text = valid ? rayLabel + " raycast: waiting for physics result"
+            : rayLabel + " raycast: no legal image point";
+        resultText.color = isObject ? ObjectColor : DestinationColor;
+        messageText.text = snapshotTexture == null ? "No frozen source image; VLM points are hidden."
+            : "VLM image points are predictions; physics hit results appear below.";
+    }
+
+    // Only the ray actually used is marked. Keep its offset from the VLM prediction
+    // explicit so the local retry is never presented as another model-generated point.
+    public void ShowRetriedSourcePoint(Vector2 modelCoords, Vector2 rayCoords)
+    {
+        if (!CanShow() || !EnsureDisplay() || snapshotTexture == null ||
+            !IsImageCoordinate(modelCoords) || !IsImageCoordinate(rayCoords))
+            return;
+        ShowModelPoint(true, rayCoords);
+        objectCoordinates.text = "O  Ray retry: " + FormatImagePoint(rayCoords) + " | VLM: " + FormatImagePoint(modelCoords);
+        messageText.text = "Source marker shows the local pixel ray retry, not a new VLM prediction.";
+    }
+
     public void ShowCorrectionPoint(bool isObject, Vector2 coordinates)
     {
-        if (!CanShow() || !EnsureDisplay() || snapshotTexture == null || !IsFinite(coordinates))
+        if (!CanShow() || !EnsureDisplay() || snapshotTexture == null || !IsImageCoordinate(coordinates))
             return;
+        ClearWorldMarker(true);
+        ClearWorldMarker(false);
         SetImagePoint(isObject ? objectPoint : destinationPoint, coordinates);
         (isObject ? destinationPoint : objectPoint).gameObject.SetActive(false);
-        if (isObject)
-        {
-            objectCoordinates.text = "O  Verified correction: " + FormatImagePoint(coordinates) + " / 0-1000";
-            destinationCoordinates.text = "D  Destination unchanged";
-        }
-        else
-        {
-            destinationCoordinates.text = "D  Correction: " + FormatImagePoint(coordinates) + " / 0-1000";
-            objectCoordinates.text = "O  Object unchanged";
-        }
+        objectCoordinates.text = isObject
+            ? "O  VLM correction: " + FormatImagePoint(coordinates) + " / 0-1000"
+            : "O  Source unchanged (not shown on this image)";
+        destinationCoordinates.text = isObject
+            ? "D  Destination unchanged (not shown on this image)"
+            : "D  VLM correction: " + FormatImagePoint(coordinates) + " / 0-1000";
+        objectResult.text = isObject ? "Object correction ray: waiting for physics result"
+            : "Source ray: not checked on this destination image";
+        objectResult.color = ObjectColor;
+        destinationResult.text = isObject ? "Destination ray: not checked on this source image"
+            : "Destination correction ray: waiting for physics result";
+        destinationResult.color = DestinationColor;
+        messageText.text = "VLM correction point is a prediction; it is not a verified target.";
     }
+
+    // The caller keeps the original texture's ID even after GPU readback releases it.
+    // Points from a source image must not be drawn over a later destination-only capture.
+    public bool IsShowingCapture(int imageId) => imageId != 0 && imageId == captureImageId && snapshotTexture != null;
 
     public void ShowRaycastResult(bool isObject, Ray ray, bool found, RaycastHit hit, string wholeName = null)
     {
@@ -177,46 +229,6 @@ public class VisionDebugOverlay : MonoBehaviour
         }
     }
 
-    // The model's candidate boxes on the image, numbered as it listed them: green for those the drone shows, red for
-    // those left out; outcomes say which toy (or nothing) each one reached.
-    public void ShowCandidateBoxes(System.Collections.Generic.IList<Rect> boxes, System.Collections.Generic.IList<string> outcomes,
-        System.Collections.Generic.IList<bool> kept)
-    {
-        if (!CanShow() || !EnsureDisplay())
-            return;
-        try
-        {
-            ClearCandidateMarks();
-            if (snapshotTexture == null)
-                return;
-            var summary = new System.Text.StringBuilder();
-            for (int i = 0; i < boxes.Count; i++)
-            {
-                Rect box = boxes[i];
-                Color color = kept[i] ? GoodColor : BadColor;
-                RectTransform frame = CreateRect("Candidate " + (i + 1), snapshotImage.rectTransform,
-                    new Vector2(Mathf.Max(4f, box.width * ImageSize.x / 1000f), Mathf.Max(4f, box.height * ImageSize.y / 1000f)));
-                SetTopLeft(frame, new Vector2(box.xMin * ImageSize.x / 1000f, -box.yMin * ImageSize.y / 1000f));
-                AddEdge(frame, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 2f), color);
-                AddEdge(frame, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 2f), color);
-                AddEdge(frame, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(2f, 0f), color);
-                AddEdge(frame, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(2f, 0f), color);
-                CreateText("Number", frame, (i + 1).ToString(), 14, new Vector2(0f, 17f), new Vector2(20f, 18f), color);
-                candidateMarks.Add(frame.gameObject);
-                summary.Append(i == 0 ? string.Empty : "\n").Append(i + 1).Append(kept[i] ? " shown: " : " left out: ").Append(outcomes[i]);
-            }
-            objectCoordinates.text = boxes.Count == 0 ? "No candidates from the VLM" : "Candidates (model boxes on the image):";
-            destinationCoordinates.text = string.Empty;
-            objectResult.text = summary.ToString();
-            objectResult.color = Color.white;
-            destinationResult.text = string.Empty;
-        }
-        catch (System.Exception exception)
-        {
-            Debug.LogWarning("Vision debug candidates: " + exception.Message);
-        }
-    }
-
     public void ShowMessage(string message)
     {
         if (CanShow() && EnsureDisplay())
@@ -225,9 +237,9 @@ public class VisionDebugOverlay : MonoBehaviour
 
     public void ClearDisplay()
     {
+        captureImageId = 0;
         ClearWorldMarker(true);
         ClearWorldMarker(false);
-        ClearCandidateMarks();
         if (snapshotImage != null)
         {
             snapshotImage.texture = null;
@@ -402,7 +414,7 @@ public class VisionDebugOverlay : MonoBehaviour
             new Vector2(6f, -4f), new Vector2(258f, 38f), color);
         if (isObject)
         {
-            string bodyText = pickupName != null ? "Grabs whole toy: " + ShortText(pickupName, 16) : "Rigidbody: NO (cannot pick up)";
+            string bodyText = pickupName != null ? "Hit Rigidbody: " + ShortText(pickupName, 16) : "Rigidbody: NO (cannot pick up)";
             CreateText("Pickup Rigidbody", labelPanel, bodyText, 13,
                 new Vector2(6f, -44f), new Vector2(258f, 20f), pickupName != null ? GoodColor : BadColor);
         }
@@ -514,27 +526,6 @@ public class VisionDebugOverlay : MonoBehaviour
         return viewCamera != null ? viewCamera : Camera.main;
     }
 
-    private void ClearCandidateMarks()
-    {
-        foreach (GameObject mark in candidateMarks)
-            if (mark != null)
-                Destroy(mark);
-        candidateMarks.Clear();
-    }
-
-    // One side of a candidate's outline: stretched along the frame between the anchors, size thick across it.
-    private void AddEdge(RectTransform frame, Vector2 anchorMin, Vector2 anchorMax, Vector2 size, Color color)
-    {
-        RectTransform edge = CreateRect("Edge", frame, size);
-        edge.anchorMin = anchorMin;
-        edge.anchorMax = anchorMax;
-        edge.pivot = new Vector2(0.5f, 0.5f);
-        edge.anchoredPosition = Vector2.zero;
-        Image bar = edge.gameObject.AddComponent<Image>();
-        bar.color = color;
-        bar.raycastTarget = false;
-    }
-
     private void ClearWorldMarker(bool isObject)
     {
         Canvas marker = isObject ? objectWorldMarker : destinationWorldMarker;
@@ -585,6 +576,11 @@ public class VisionDebugOverlay : MonoBehaviour
     {
         return !float.IsNaN(point.x) && !float.IsInfinity(point.x) &&
             !float.IsNaN(point.y) && !float.IsInfinity(point.y);
+    }
+
+    private bool IsImageCoordinate(Vector2 point)
+    {
+        return IsFinite(point) && point.x >= 0f && point.x <= 1000f && point.y >= 0f && point.y <= 1000f;
     }
 
     private bool IsFinite(Vector3 point)

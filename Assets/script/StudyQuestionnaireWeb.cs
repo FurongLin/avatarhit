@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -7,15 +9,15 @@ using System.Text;
 using System.Threading;
 using UnityEngine;
 
-// The final comment is typed in a browser on the same computer. Network workers only queue text;
-// UserStudy receives it on Unity's main thread and confirms the actual CSV save before HTTP success.
+// Workers queue condition ratings. UserStudy receives them on Unity's main thread and
+// confirms the CSV save before HTTP success.
 [DisallowMultipleComponent]
 public sealed class StudyQuestionnaireWeb : MonoBehaviour
 {
-    public event Action<string> ResponseReceived;
+    public event Action<IReadOnlyDictionary<string, int>> RatingsReceived;
     public string Url { get; private set; } = string.Empty;
 
-    const int MaxBodyBytes = 65536, MaxTextCharacters = 4000;
+    const int MaxBodyBytes = 65536;
     const string ResourceName = "StudyQuestionnaireWebTemplate";
     ServerState server;
     StudyQuestionnaireResponse currentResponse;
@@ -23,12 +25,12 @@ public sealed class StudyQuestionnaireWeb : MonoBehaviour
 
     sealed class Submission
     {
-        public readonly string Text;
+        public readonly IReadOnlyDictionary<string, int> Ratings;
         public readonly ManualResetEventSlim Completed = new ManualResetEventSlim(false);
         public bool Dispatched, Saved, Finished;
         public string Message = string.Empty;
 
-        public Submission(string text) { Text = text; }
+        public Submission(IReadOnlyDictionary<string, int> ratings) { Ratings = ratings; }
     }
 
     sealed class ServerState
@@ -37,6 +39,7 @@ public sealed class StudyQuestionnaireWeb : MonoBehaviour
         public HttpListener Listener;
         public Thread Acceptor;
         public string Token, Origin, Page;
+        public IReadOnlyList<StudyQuestionnaireQuestion> Questions;
         public volatile bool Closed;
         public Submission Pending;
         public bool Saved;
@@ -44,24 +47,18 @@ public sealed class StudyQuestionnaireWeb : MonoBehaviour
         public DateTime CloseAfterUtc;
     }
 
-    // Call on the main thread after Q1-Q4 have been answered. Reopening the same form retains its URL.
-    public bool TryOpen(StudyQuestionnaireResponse response, out string error)
+    // The condition form opens after its last trial. Reopening retains the URL.
+    public bool TryOpen(StudyQuestionnaireResponse response, out string error, bool openBrowser = true)
     {
         error = string.Empty;
-        if (response == null || !response.IsComparative || response.IsSaved)
+        if (response == null || response.IsComparative || response.IsSaved)
         {
-            error = "The final questionnaire is not available for a comment.";
-            return false;
-        }
-        for (int i = 0; i < 4; i++)
-        {
-            if (response.GetOption(i) >= 0) continue;
-            error = "Please answer the four comparison questions first.";
+            error = "The questionnaire is not available.";
             return false;
         }
         if (server != null && !server.Closed && ReferenceEquals(currentResponse, response))
         {
-            Application.OpenURL(Url);
+            if (openBrowser) Application.OpenURL(Url);
             return true;
         }
 
@@ -70,7 +67,7 @@ public sealed class StudyQuestionnaireWeb : MonoBehaviour
         try
         {
             TextAsset asset = Resources.Load<TextAsset>(ResourceName);
-            if (asset == null) throw new InvalidOperationException("The comment page is missing from Resources.");
+            if (asset == null) throw new InvalidOperationException("The questionnaire page is missing from Resources.");
             string token;
             using (RandomNumberGenerator random = RandomNumberGenerator.Create())
             {
@@ -98,7 +95,8 @@ public sealed class StudyQuestionnaireWeb : MonoBehaviour
                     started = new ServerState
                     {
                         Listener = listener, Token = token, Origin = origin,
-                        Page = asset.text.Replace("__QUESTION_TEXT__", WebUtility.HtmlEncode(response.Questions[4].Text))
+                        Page = BuildPage(asset.text, response),
+                        Questions = response.Questions
                     };
                     break;
                 }
@@ -108,7 +106,7 @@ public sealed class StudyQuestionnaireWeb : MonoBehaviour
                     lastError = exception;
                 }
             }
-            if (started == null) throw new IOException("The local comment page could not start.", lastError);
+            if (started == null) throw new IOException("The local questionnaire page could not start.", lastError);
             ServerState state = started;
             state.Acceptor = new Thread(() => AcceptRequests(state)) { IsBackground = true, Name = "Study questionnaire browser" };
             server = state;
@@ -118,14 +116,14 @@ public sealed class StudyQuestionnaireWeb : MonoBehaviour
             restoredBackground = false;
             Application.runInBackground = true;
             state.Acceptor.Start();
-            Application.OpenURL(Url);
+            if (openBrowser) Application.OpenURL(Url);
             return true;
         }
         catch (Exception exception)
         {
             if (server == null && started != null) Stop(started);
             Close();
-            error = "Could not open the local comment page: " + exception.Message;
+            error = "Could not open the local questionnaire page: " + exception.Message;
             return false;
         }
     }
@@ -148,8 +146,7 @@ public sealed class StudyQuestionnaireWeb : MonoBehaviour
         if (pending == null) return;
         try
         {
-            Action<string> handler = ResponseReceived;
-            if (handler != null) handler(pending.Text);
+            if (RatingsReceived != null) RatingsReceived(pending.Ratings);
             else Complete(false, "The experiment is not ready to save. Please return to it and try again.");
         }
         catch (Exception exception)
@@ -159,7 +156,7 @@ public sealed class StudyQuestionnaireWeb : MonoBehaviour
         }
     }
 
-    // Call from ResponseReceived after the CSV write; a received POST alone never means saved.
+    // Call after the CSV write; a received POST alone never means saved.
     public void Complete(bool saved, string message)
     {
         ServerState state = server;
@@ -277,10 +274,10 @@ public sealed class StudyQuestionnaireWeb : MonoBehaviour
             }
             if (context.Request.ContentLength64 > MaxBodyBytes)
             {
-                ReplyJson(context, 413, false, "Please keep your comment within 4,000 characters.");
+                ReplyJson(context, 413, false, "This submission is too large.");
                 return;
             }
-            string text;
+            Dictionary<string, string> fields;
             using (var body = new MemoryStream())
             {
                 byte[] buffer = new byte[2048];
@@ -289,20 +286,31 @@ public sealed class StudyQuestionnaireWeb : MonoBehaviour
                 {
                     if (body.Length + read > MaxBodyBytes)
                     {
-                        ReplyJson(context, 413, false, "Please keep your comment within 4,000 characters.");
+                        ReplyJson(context, 413, false, "This submission is too large.");
                         return;
                     }
                     body.Write(buffer, 0, read);
                 }
-                text = ReadText(Encoding.UTF8.GetString(body.ToArray()));
+                fields = ReadFields(Encoding.UTF8.GetString(body.ToArray()));
             }
-            if (string.IsNullOrWhiteSpace(text) || text.Length > MaxTextCharacters)
+            if (fields.Count != state.Questions.Count)
             {
-                ReplyJson(context, 400, false, string.IsNullOrWhiteSpace(text)
-                    ? "Please enter a comment before submitting." : "Please keep your comment within 4,000 characters.");
+                ReplyJson(context, 400, false, "Please answer all " + state.Questions.Count + " questions before submitting.");
                 return;
             }
-            var submission = new Submission(text);
+            var ratings = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (StudyQuestionnaireQuestion question in state.Questions)
+            {
+                if (!fields.TryGetValue(question.Id, out string value) ||
+                    !int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int rating) ||
+                    !question.IsValidRating(rating))
+                {
+                    ReplyJson(context, 400, false, "Please select a valid answer for " + question.Id + ".");
+                    return;
+                }
+                ratings.Add(question.Id, rating);
+            }
+            var submission = new Submission(ratings);
             bool alreadySaved, alreadyPending;
             string savedReceipt;
             lock (state.Gate)
@@ -341,19 +349,70 @@ public sealed class StudyQuestionnaireWeb : MonoBehaviour
         }
     }
 
-    static string ReadText(string body)
+    static Dictionary<string, string> ReadFields(string body)
     {
-        string text = null;
+        var fields = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (string field in body.Split('&'))
         {
             int equals = field.IndexOf('=');
-            if (equals < 0) continue;
+            if (equals < 0) throw new InvalidDataException("Invalid answer field.");
             string key = Uri.UnescapeDataString(field.Substring(0, equals).Replace('+', ' '));
-            if (key != "text") continue;
-            if (text != null) throw new InvalidDataException("Duplicate comment field.");
-            text = Uri.UnescapeDataString(field.Substring(equals + 1).Replace('+', ' '));
+            if (fields.ContainsKey(key)) throw new InvalidDataException("Duplicate answer field.");
+            fields.Add(key, Uri.UnescapeDataString(field.Substring(equals + 1).Replace('+', ' ')));
         }
-        return text;
+        return fields;
+    }
+
+    static string BuildPage(string template, StudyQuestionnaireResponse response)
+    {
+        var content = new StringBuilder();
+        content.Append("<div class=\"meta\"><span>Participant ID: ")
+            .Append(WebUtility.HtmlEncode(response.ParticipantId)).Append("</span><span>Condition ")
+            .Append(WebUtility.HtmlEncode(response.ConditionId)).Append(": ")
+            .Append(WebUtility.HtmlEncode(response.Condition)).Append("</span></div>");
+        string category = null;
+        for (int index = 0; index < response.QuestionCount; index++)
+        {
+            StudyQuestionnaireQuestion question = response.Questions[index];
+            if (category != question.Category)
+            {
+                bool trust = question.Category == "Trust", tlx = question.Category == "NASA-TLX";
+                if (category != null) content.Append("</section>");
+                category = question.Category;
+                content.Append("<section><h2>").Append(WebUtility.HtmlEncode(category)).Append("</h2><p>")
+                    .Append(WebUtility.HtmlEncode(trust ? StudyQuestionnaireData.TrustInstruction
+                        : tlx ? StudyQuestionnaireData.NasaTlxInstruction : StudyQuestionnaireData.ControlInstruction))
+                    .Append("</p><p class=\"scale-help\">")
+                    .Append(trust ? "0%–100%, in steps of 10%." : tlx
+                        ? "0–100, in steps of 5. Performance runs from Perfect (0) to Failure (100)."
+                        : "1 = Strongly disagree; 7 = Strongly agree.").Append("</p>");
+            }
+            content.Append("<fieldset><legend>").Append(question.Id).Append(". ").Append(WebUtility.HtmlEncode(question.Text));
+            if (question.ReverseScored) content.Append(" <span class=\"reverse\">(Reverse)</span>");
+            content.Append("</legend>");
+            if (question.Category == "NASA-TLX")
+                content.Append("<p class=\"scale-help\">").Append(WebUtility.HtmlEncode(question.LowerAnchor))
+                    .Append(" (0) → ").Append(WebUtility.HtmlEncode(question.UpperAnchor)).Append(" (100)</p>");
+            content.Append("<div class=\"rating-options\">");
+            for (int rating = question.Minimum; rating <= question.Maximum; rating += question.Step)
+            {
+                string number = rating.ToString(CultureInfo.InvariantCulture);
+                content.Append("<label title=\"").Append(WebUtility.HtmlEncode(question.RatingLabel(rating)))
+                    .Append("\"><input type=\"radio\" name=\"").Append(question.Id).Append("\" value=\"").Append(number)
+                    .Append("\" required");
+                if (response.GetRating(index) == rating) content.Append(" checked");
+                content.Append(">").Append(number).Append(question.Category == "Trust" ? "%" : string.Empty).Append("</label>");
+            }
+            content.Append("</div></fieldset>");
+        }
+        content.Append("</section>");
+        return template.Replace("__PAGE_TITLE__", "Post-condition questionnaire")
+            .Replace("__HEADING__", "Your experience with the drone")
+            .Replace("__INTRO__", "Think only about the condition you have just completed. Answer all " + response.QuestionCount
+                + " questions, then select Submit. You may remove your headset to respond.")
+            .Replace("__QUESTION_COUNT__", response.QuestionCount.ToString(CultureInfo.InvariantCulture))
+            .Replace("__FORM_HELP__", "Select one answer for every question. There are no default answers.")
+            .Replace("__FORM_CONTENT__", content.ToString());
     }
 
     static bool TokenMatches(string expected, string actual)

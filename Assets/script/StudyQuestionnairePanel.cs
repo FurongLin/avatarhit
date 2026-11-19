@@ -23,29 +23,17 @@ public class StudyQuestionnairePanel : MonoBehaviour
     Transform eye;
     HandGestureInput hands;
     StudyQuestionnaireResponse response;
-    string contextTitle, errorText = string.Empty;
+    string contextTitle, errorText;
     int page, choiceCount, footerStart;
     bool submitting;
 
     public StudyQuestionnaireResponse Response => response;
     public bool Visible => panel != null && panel.Visible;
     public int CurrentPage => page;
-    public int PageCount => response == null ? 0 : response.Comparative ? 2 :
-        (response.QuestionCount + ConditionRowsPerPage - 1) / ConditionRowsPerPage;
-    public bool CanSubmit
-    {
-        get
-        {
-            if (response == null)
-                return false;
-            if (!response.Comparative)
-                return response.IsComplete;
-            for (int question = 0; question < 4; question++)
-                if (response.GetOption(question) < 0)
-                    return false;
-            return true;
-        }
-    }
+    int RowsPerPage => response.Comparative ? ComparisonRowsPerPage : ConditionRowsPerPage;
+    int OptionsPerQuestion => response.Comparative ? StudyQuestionnaireData.ComparisonOptions.Count : StudyQuestionnaireData.RatingLabels.Count;
+    public int PageCount => response == null ? 0 : (response.QuestionCount + RowsPerPage - 1) / RowsPerPage;
+    public bool CanSubmit => response != null && response.IsComplete;
 
     public void Show(Transform viewer, HandGestureInput handInput, StudyQuestionnaireResponse answers, string title)
     {
@@ -69,11 +57,11 @@ public class StudyQuestionnairePanel : MonoBehaviour
         submitting = false;
     }
 
-    public void ShowSaveError(string message)
+    public void ShowSaveError()
     {
         submitting = false;
-        errorText = response != null && response.Comparative
-            ? "Unable to continue. Select Continue to web question to try again, or ask the researcher for help."
+        errorText = response.Comparative
+            ? "Your choices could not be saved. Select your preferred method again to retry, or ask the researcher for help."
             : "Your answers could not be saved. Select Submit to try again, or ask the researcher for help.";
         RefreshSelection();
     }
@@ -96,10 +84,9 @@ public class StudyQuestionnairePanel : MonoBehaviour
         panel.pressDelaySeconds = pressDelaySeconds;
         var rows = new List<StudyPanel.Row>();
         choiceCount = 0;
-        int count = response.Comparative ? ComparisonRowsPerPage : ConditionRowsPerPage;
-        int first = page * count;
-        int last = Mathf.Min(first + count, response.Comparative ? 4 : response.QuestionCount);
-        int options = response.Comparative ? 3 : 7;
+        int first = page * RowsPerPage;
+        int last = Mathf.Min(first + RowsPerPage, response.QuestionCount);
+        int options = OptionsPerQuestion;
         for (int question = first; question < last; question++)
         {
             var choices = new StudyPanel.Button[options];
@@ -111,12 +98,13 @@ public class StudyQuestionnairePanel : MonoBehaviour
                 choices[option] = new StudyPanel.Button(label, detail, selected: selected);
             }
             StudyQuestionnaireQuestion item = response.Questions[question];
-            rows.Add(new StudyPanel.Row(item.Id + ". " + item.Text, choices, 300f, 96f));
+            string number = (response.Comparative ? "Q" : string.Empty) + (question + 1);
+            rows.Add(new StudyPanel.Row(number + ". " + item.Text, choices, 300f, response.Comparative ? 96f : 128f));
             choiceCount += options;
         }
         footerStart = choiceCount;
         var footer = Footer();
-        string title = (response.Comparative ? "Compare the interaction methods" : "Your experience: " + contextTitle);
+        string title = response.Comparative ? "Compare the interaction methods" : "Your experience: " + contextTitle;
         if (show)
             panel.ShowRows(eye, hands, title, Instructions(), rows.ToArray(), footer);
         else
@@ -137,13 +125,14 @@ public class StudyQuestionnairePanel : MonoBehaviour
     StudyPanel.Button[] Footer()
     {
         bool last = page == PageCount - 1;
-        return new[]
+        var buttons = new List<StudyPanel.Button>
         {
             new StudyPanel.Button("Previous", "Review earlier answers", Key.None, page > 0 && !submitting),
-            new StudyPanel.Button("Next", "Continue to the next page", Key.None, !last && !submitting),
-            new StudyPanel.Button(response.Comparative ? "Continue to web question" : "Submit",
-                response.Comparative ? "Complete the final written response" : "Save and continue", Key.F6, CanSubmit && !submitting)
+            new StudyPanel.Button("Next", "Continue to the next page", Key.None, !last && !submitting)
         };
+        if (!response.Comparative)
+            buttons.Add(new StudyPanel.Button("Submit", "Save and continue", Key.F6, CanSubmit && !submitting));
+        return buttons.ToArray();
     }
 
     string Instructions()
@@ -157,12 +146,11 @@ public class StudyQuestionnairePanel : MonoBehaviour
         }
         else
             text.Append("Think about all three methods. Select one method for each question.\n")
-                .Append("Answer four questions here. The final written response will be completed in a web browser.\n")
-                .Append("You can review and change your answers before continuing. ");
-        text.Append("Answered ").Append(response.AnsweredCount).Append('/').Append(response.Comparative ? 4 : response.QuestionCount);
+                .Append("Answer the first three, then select your preferred method to finish.\n");
+        text.Append("Answered ").Append(response.AnsweredCount).Append('/').Append(response.QuestionCount);
         text.Append("   |   Page ").Append(page + 1).Append('/').Append(PageCount);
-        if (!CanSubmit)
-            text.Append(response.Comparative ? "   |   Answer all four questions to continue." : "   |   Answer every question to submit.");
+        if (!response.Comparative && !CanSubmit)
+            text.Append("   |   Answer every question to submit.");
         if (!string.IsNullOrEmpty(errorText))
             text.Append('\n').Append(errorText);
         return text.ToString();
@@ -172,20 +160,20 @@ public class StudyQuestionnairePanel : MonoBehaviour
     {
         if (response == null || panel == null)
             return;
+        int options = OptionsPerQuestion;
+        int first = page * RowsPerPage;
+        for (int button = 0; button < choiceCount; button++)
         {
-            int options = response.Comparative ? 3 : 7;
-            int first = page * (response.Comparative ? ComparisonRowsPerPage : ConditionRowsPerPage);
-            for (int button = 0; button < choiceCount; button++)
-            {
-                int question = first + button / options;
-                bool selected = response.Comparative ? response.GetOption(question) == button % options
-                    : response.GetRating(question) == button % options + 1;
-                panel.SetButtonState(button, !submitting, selected);
-            }
+            int question = first + button / options;
+            bool selected = response.Comparative ? response.GetOption(question) == button % options
+                : response.GetRating(question) == button % options + 1;
+            bool enabled = !submitting && (!response.Comparative || response.CanChooseComparisonOption(question));
+            panel.SetButtonState(button, enabled, selected);
         }
         panel.SetButtonState(footerStart, page > 0 && !submitting, false);
         panel.SetButtonState(footerStart + 1, page < PageCount - 1 && !submitting, false);
-        panel.SetButtonState(footerStart + 2, CanSubmit && !submitting, false);
+        if (!response.Comparative)
+            panel.SetButtonState(footerStart + 2, CanSubmit && !submitting, false);
         panel.SetBody(Instructions());
     }
 
@@ -205,7 +193,7 @@ public class StudyQuestionnairePanel : MonoBehaviour
                     if (page < PageCount - 1) { page++; RenderPage(false); }
                     break;
                 case 2:
-                    if (!CanSubmit)
+                    if (response.Comparative || !CanSubmit)
                         break;
                     submitting = true;
                     errorText = string.Empty;
@@ -215,16 +203,19 @@ public class StudyQuestionnairePanel : MonoBehaviour
             }
             return;
         }
+        int options = OptionsPerQuestion;
+        int question = page * RowsPerPage + button / options;
         errorText = string.Empty;
+        if (response.Comparative)
         {
-            int options = response.Comparative ? 3 : 7;
-            int question = page * (response.Comparative ? ComparisonRowsPerPage : ConditionRowsPerPage) + button / options;
-            if (response.Comparative)
-                response.SetOption(question, button % options);
-            else
-                response.SetRating(question, button % options + 1);
+            if (!response.SetOption(question, button % options)) return;
+            submitting = question == response.QuestionCount - 1 && response.IsComplete;
         }
+        else
+            response.SetRating(question, button % options + 1);
         RefreshSelection();
+        if (submitting)
+            SubmitRequested?.Invoke();
     }
 
     void OnDisable() => Hide();
